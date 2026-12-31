@@ -57,3 +57,17 @@
 - Chọn: Bật mặc định, SPEECH_ENGLISH_STT=tinyasr để bỏ
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu. Tiếng Anh sai ít hơn (6,91% so với 10,14% trên 50 câu). Chấp nhận RAM đỉnh 2,5 GiB và khoảng 4 giây mỗi câu tiếng Anh.
 - Đường lùi: Đặt SPEECH_ENGLISH_STT=tinyasr và khởi động lại.
+
+### D-009 · 2026-12-31T11:05:42+00:00 · Chuyển máy chủ sang Rust native theo cách nào?
+
+- Phương án: (1) Viết lại toàn bộ, gọi thẳng mô hình trong một tệp chạy · (2) Giữ HTTP bằng Python, chỉ chuyển suy luận
+- Chọn: Viết lại toàn bộ, gọi thẳng mô hình trong một tệp chạy
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu Rust native. Hai mô hình mặc định vốn là Rust. Đầu ra đã đối chiếu trùng với bản Python.
+- Đường lùi: Dựng lại image từ mã f7fd157, trọng số giữ nguyên.
+
+### D-010 · 2026-12-31T11:12:00+00:00 · Lấy mã TinyASR, DongLao và sea-g2p từ đâu?
+
+- Phương án: (1) Chép vào vendor/ và ghim bản · (2) Phụ thuộc git · (3) crates.io
+- Chọn: Chép vào vendor/ và ghim bản
+- Lý do (tiêu chí chất lượng cuối): Bản tinyasr trên crates.io theo GPL-3.0, kho git kèm 1,4 GB trọng số. Bản chép ghim mã Apache-2.0 đã thử.
+- Đường lùi: Đổi đường dẫn trong Cargo.toml sang phụ thuộc git.

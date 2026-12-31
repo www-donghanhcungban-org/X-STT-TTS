@@ -9,7 +9,7 @@ Máy chủ nhận dạng và tổng hợp giọng nói tiếng Việt, tiếng A
 | Dùng Whisper và Kokoro | Cấu hình `bilingual`: Whisper large-v3-turbo INT8, Kokoro 82M INT8 (bốn giọng Anh), VAIS-1000 (giọng Việt nháp, hai bộ STT nghe sai 27–29% âm tiết) |
 | Luyện nói tiếng Việt trên CPU | Tùy chọn Zipformer 30M INT8. Trọng số CC BY-NC-ND 4.0, **không dùng cho mục đích thương mại** |
 | Lời đọc Việt 48 kHz | Nối VieNeu v3 Turbo cục bộ, dùng được với mọi cấu hình |
-| GPU NVIDIA | Cấu hình `bilingual`, faster-whisper với thư mục CTranslate2 trên máy. Có thể chạy VieNeu trên GPU riêng |
+| GPU NVIDIA | Cấu hình `bilingual`, Whisper chạy bằng CTranslate2 với thư mục mô hình trên máy. **Chưa thử trên GPU thật.** Có thể chạy VieNeu trên GPU riêng |
 
 Xem [so sánh các mô hình và kết quả đo](docs/research/models.md), [hướng dẫn tích hợp](docs/integration.md), [giấy phép](NOTICE) và [vận hành](SECURITY.md). Bản Xgold cũ ở [archive/xgold](archive/xgold), không nằm trong image giọng nói.
 
@@ -18,7 +18,7 @@ Xem [so sánh các mô hình và kết quả đo](docs/research/models.md), [hư
 Cần Docker Compose v2. Dùng một khóa ngẫu nhiên cho kết nối nội bộ. Lệnh sau giữ khóa trong phiên shell, không ghi đè cấu hình đang có.
 
 ```bash
-export SPEECH_API_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export SPEECH_API_KEY="$(openssl rand -hex 32)"
 docker compose up --build -d
 docker compose logs -f models
 curl -fsS http://127.0.0.1:8766/readyz
@@ -26,19 +26,22 @@ curl -fsS http://127.0.0.1:8766/readyz
 
 Lần đầu, bộ cài tải khoảng 700 MB (150 MB nếu bỏ Whisper) từ GitHub và Hugging Face, đối chiếu SHA-256 rồi ghi vào volume `weights`. Chờ dịch vụ `models` kết thúc thành công và `speech` báo ready. Nếu muốn dùng lại khóa sau khi đóng terminal, lưu trong kho bí mật hoặc tệp `.env` riêng với quyền đọc hạn chế, theo [.env.example](.env.example). Dừng bằng `docker compose down` để giữ trọng số.
 
-## Chạy bằng Python
+## Chạy trực tiếp, không dùng Docker
 
-Dùng CPython 3.13, uv, FFmpeg có libmp3lame và libopus. Cần thêm Git và Rust 1.85 trở lên để build TinyASR một lần. Dockerfile là cấu hình Linux tham chiếu.
+Máy chủ là một tệp chạy viết bằng Rust. Cần Rust 1.89 trở lên, trình biên dịch C++, curl và FFmpeg có libmp3lame, libopus. Đã dịch và chạy trên Linux x86-64. Có gói thư viện cho Linux aarch64 nhưng chưa thử.
 
 ```bash
-uv sync --locked
-export SPEECH_API_KEY="$(uv run --locked python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-bash scripts/build-tinyasr.sh models
-uv run --locked python -m xspeech.models
-uv run --locked python -m xspeech
+bash scripts/fetch-sherpa.sh
+cargo build --release --locked --bin xspeech
+export PATH="$PWD/target/release:$PATH"
+export SPEECH_API_KEY="$(openssl rand -hex 32)"
+xspeech models
+xspeech
 ```
 
-Bỏ trống `model` để máy chủ chọn theo ngôn ngữ. Dùng giọng như `dl-bich-tinh` (Bắc), `dl-an-duyen` (Nam), `dl-nora-grant` (Anh). Có dấu câu, mốc từng từ trong `verbose_json` khi TinyASR xử lý, tự nhận ngôn ngữ và 655 giọng tổng hợp. `uv run donglaotts voices` liệt kê giới tính và vùng miền của từng giọng. WER tiếng Việt là 5,17% trên 100 câu, xem [cách đo](docs/research/models.md).
+`scripts/fetch-sherpa.sh` tải thư viện Sherpa-ONNX dịch sẵn (khoảng 20 MB) và đối chiếu SHA-256. `xspeech --help` liệt kê các lệnh khác.
+
+Bỏ trống `model` để máy chủ chọn theo ngôn ngữ. Dùng giọng như `dl-bich-tinh` (Bắc), `dl-an-duyen` (Nam), `dl-nora-grant` (Anh). Có dấu câu, mốc từng từ trong `verbose_json` khi TinyASR xử lý, tự nhận ngôn ngữ và 655 giọng tổng hợp. `xspeech voices` liệt kê giới tính và vùng miền của từng giọng. WER tiếng Việt là 5,17% trên 100 câu, xem [cách đo](docs/research/models.md).
 
 ## Hai mô hình nhận dạng và dự phòng
 
@@ -68,7 +71,7 @@ export SPEECH_PROFILE=bilingual
 docker compose up --build -d
 ```
 
-Dùng `model=whisper-1` và các giọng `vi-vais`, `af_heart`, `am_michael`, `bf_emma`, `bm_george`. Để thử Zipformer, đặt thêm `SPEECH_ZIPFORMER=1` **trước cả bước cài và chạy**. Dùng model `zipformer-vi` và `language=vi`. Máy cách ly có thể chép thư mục `models` đã chuẩn bị, hoặc đặt `SPEECH_BUNDLES` trỏ đến thư mục chứa các gói nguyên bản trong [danh sách băm](xspeech/models.py). Đường dẫn có sẵn được coi là đã cài, chỉ dùng thư mục đáng tin cậy. Dùng `uv run --offline --locked` khi đã lưu sẵn các phụ thuộc. Dịch vụ không tự tải trọng số lúc nhận yêu cầu.
+Dùng `model=whisper-1` và các giọng `vi-vais`, `af_heart`, `am_michael`, `bf_emma`, `bm_george`. Để thử Zipformer, đặt thêm `SPEECH_ZIPFORMER=1` **trước cả bước cài và chạy**. Dùng model `zipformer-vi` và `language=vi`. Máy cách ly có thể chép thư mục `models` đã chuẩn bị, hoặc đặt `SPEECH_BUNDLES` trỏ đến thư mục chứa các gói nguyên bản trong [danh sách băm](src/models.rs). Đường dẫn có sẵn được coi là đã cài, chỉ dùng thư mục đáng tin cậy. Dịch vụ không tự tải trọng số lúc nhận yêu cầu.
 
 ## Cấu hình gọn cho máy chỉ phục vụ tiếng Việt
 
@@ -78,8 +81,8 @@ Trọng số Zipformer cấm dùng thương mại. Chọn `compact` nếu cần 
 
 ```bash
 export SPEECH_PROFILE=vi-cpu SPEECH_ZIPFORMER=1 SPEECH_THREADS=1
-uv run --locked python -m xspeech.models
-uv run --locked python -m xspeech
+xspeech models
+xspeech
 ```
 
 Trên máy thử, cấu hình này dùng khoảng 331–333 MiB RAM đỉnh của tiến trình chính. Xem [số đo và phân loại](docs/research/models.md) trước khi chọn. Nếu cần tiếng Anh, bỏ `SPEECH_PROFILE` và `SPEECH_ZIPFORMER`, cài trọng số của cấu hình mặc định và khởi động lại. Đổi cấu hình không xóa trọng số đã có.
@@ -105,7 +108,7 @@ curl -fsS "$base/audio/transcriptions" -H "Authorization: Bearer $SPEECH_API_KEY
 | `GET /v1/models`, `GET /v1/audio/voices` | Danh sách theo cấu hình đang chạy |
 | `POST /v1/audio/speech` | JSON `input` tối đa 4.000 ký tự, `voice`, `model=x-tts` hoặc `tts-1`, `speed` 0,5–2. MP3 mặc định, WAV hoặc PCM s16le mono 24 kHz. Tối đa 600 giây trước đổi tốc độ |
 | `POST /v1/audio/transcriptions` | Multipart `file` tối đa 10 MiB và 300 giây, `language=vi/en/auto`, bỏ trống `model` để dùng mô hình chính của cấu hình. Hỗ trợ WAV, MP3, WebM/Opus, Ogg, FLAC, AAC và M4A tương thích đọc tuần tự |
-| `GET /openapi.json` | Đặc tả sinh từ mã, bản lưu ở [docs/openapi.json](docs/openapi.json). Tất cả trừ hai đường kiểm tra sức khỏe yêu cầu Bearer |
+| `GET /openapi.json` | Đặc tả trong [docs/openapi.json](docs/openapi.json). Tất cả trừ hai đường kiểm tra sức khỏe yêu cầu Bearer |
 
 Ví dụ trên dùng cấu hình mặc định. Với `bilingual`, dùng `vi-vais` và `whisper-1`. Với `vi-cpu`, dùng `vi-vais` và `zipformer-vi`.
 
@@ -115,7 +118,7 @@ Lỗi theo RFC 9457 (`application/problem+json`), có `request_id` và `trace_id
 
 ## Biến môi trường
 
-Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến trình thoát với mã 2 và chỉ in tên biến. Danh sách nằm ở [xspeech/config.py](xspeech/config.py).
+Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến trình thoát với mã 2 và chỉ in tên biến. Danh sách nằm ở [src/config.rs](src/config.rs).
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
@@ -124,44 +127,53 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_HOST`, `SPEECH_PORT` | `127.0.0.1`, `8766` | Địa chỉ lắng nghe. Image đặt `0.0.0.0`, Compose chỉ mở loopback |
 | `SPEECH_THREADS` | `2` | Số luồng mỗi mô hình, 1–32 |
 | `SPEECH_QUEUE`, `SPEECH_QUEUE_SECONDS` | `4`, `10` | Số yêu cầu chờ mỗi tuyến và thời gian chờ tối đa. `0` là từ chối ngay |
-| `SPEECH_TMP_SIZE` (chỉ Compose) | `160m` | Chỗ tạm cho tệp đang chờ. Cần ít nhất 22 MB × (1 + `SPEECH_QUEUE`) |
 | `SPEECH_RATE_PER_MINUTE` | `120` | Hạn mức mỗi địa chỉ IP mỗi phút |
 | `SPEECH_DRAIN_SECONDS` | `60` | Thời gian chờ yêu cầu đang chạy khi nhận SIGTERM |
 | `SPEECH_MODELS`, `SPEECH_BUNDLES` | `models`, trống | Thư mục trọng số và thư mục gói tải sẵn |
-| `SPEECH_TINYASR_LIB` | `libtinyasr.so` trong `SPEECH_MODELS` | Thư viện của cấu hình `compact` |
 | `SPEECH_ENGLISH_STT` | `whisper` | `tinyasr` để bỏ Whisper, chỉ với `compact` |
 | `SPEECH_ZIPFORMER`, `SPEECH_CT2_DIR`, `SPEECH_DEVICE` | `0`, trống, `cpu` | Backend tùy chọn |
 | `VIENEU_URL`, `VIENEU_API_KEY` | trống | Máy chủ VieNeu nội bộ |
 
 ## Cấu hình tăng chất lượng
 
-- **Whisper trên GPU NVIDIA.** Chuẩn bị CUDA/cuDNN tương thích CTranslate2 và một thư mục model đa ngôn ngữ đã chuyển đổi, ví dụ large-v3. Cần `model.bin`, `config.json`, `tokenizer.json`, `preprocessor_config.json` cùng từ vựng của checkpoint. Chạy bằng Python theo khối dưới. Đặt `SPEECH_DEVICE=cpu` để dùng cùng backend với INT8. API công bố `whisper-local` khi dùng CT2.
+- **Whisper trên GPU NVIDIA.** Chuẩn bị CUDA/cuDNN tương thích CTranslate2 và một thư mục model đa ngôn ngữ đã chuyển đổi, ví dụ large-v3. Cần `model.bin`, `config.json` cùng tệp từ vựng của checkpoint. Dịch riêng bản có CUDA theo khối dưới, cần thêm CMake. Image Docker không có phần này. Đặt `SPEECH_DEVICE=cpu` và dịch với `--features accelerated` để dùng cùng backend với INT8 trên CPU. API công bố `whisper-local` khi dùng CT2.
 - **Giọng Việt chất lượng cao.** Dùng VieNeu v3 Turbo tự chạy trên máy tin cậy, theo [cấu hình riêng](docs/integration.md). Bản CPU mặc định không cần tiến trình này. Không có chức năng đăng ký hoặc sao chép giọng người qua API này.
 
 ```bash
 export SPEECH_PROFILE=bilingual
 export SPEECH_CT2_DIR=/srv/weights/whisper-large-v3
 export SPEECH_DEVICE=cuda
-uv sync --locked --extra accelerated
-uv run --locked --extra accelerated python -m xspeech.models
-uv run --locked --extra accelerated python -m xspeech
+cargo build --release --locked --bin xspeech --features cuda
+xspeech models
+xspeech
 ```
 
 ## Kiểm thử
 
 ```bash
-uv sync --locked
-bash scripts/dev-task.sh gate
+bash scripts/fetch-sherpa.sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
 # Cần máy chủ đang chạy và khóa trong môi trường
-uv run --locked python -m scripts.smoke
-# Sau khi đổi API
-uv run --locked python -m scripts.export_openapi
-uv run --locked python -m scripts.benchmark recordings/labels.csv --language vi --models tinyasr
+xspeech smoke
+xspeech benchmark recordings/labels.csv vi tinyasr whisper-1
 ```
 
-CSV có ba cột `file,language,reference`. Đường dẫn tệp tương đối với CSV. Bỏ trống `reference` nếu chỉ đo thời gian. Script benchmark chỉ gọi loopback. Dùng một môi trường Python khác để đo nếu dịch vụ đang chạy cùng bộ phụ thuộc GPU, hoặc thêm `--extra accelerated` vào lệnh uv. Xem [cách đọc số đo](docs/research/models.md).
+`cargo test` không cần trọng số. Kiểm thử phần nối với mô hình cần trọng số thật của cả ba cấu hình trong cùng một thư mục:
 
-Đo RAM đỉnh, thời gian nạp và trung vị STT/TTS trên Linux bằng `uv run --locked python -m scripts.profile_cpu recordings/labels.csv`. Chạy từng cấu hình trong tiến trình mới với cùng CSV tiếng Việt. Mặc định công cụ đo Zipformer, ba lượt và đọc câu có nhãn đầu tiên bằng VAIS. Với `compact` thêm `--model tinyasr`, với `bilingual` có thể dùng `--model whisper-large-v3-turbo`. Không cần chạy HTTP khi đo theo cách này.
+```bash
+export SPEECH_MODELS="$PWD/models"
+xspeech models
+SPEECH_PROFILE=bilingual SPEECH_ZIPFORMER=1 xspeech models
+cargo test --features weights
+```
+
+[docs/openapi.json](docs/openapi.json) là hợp đồng HTTP, máy chủ trả đúng tệp này. Khi đổi API, sửa tệp đó cùng mã, `cargo test` đối chiếu hai bên.
+
+CSV có ba cột `file,language,reference`. Đường dẫn tệp tương đối với CSV. Bỏ trống `reference` nếu chỉ đo thời gian. Lệnh benchmark chỉ gọi loopback. Xem [cách đọc số đo](docs/research/models.md).
+
+Đo RAM đỉnh, thời gian nạp và trung vị STT/TTS trên Linux bằng `xspeech profile recordings/labels.csv vi tinyasr`. Lệnh nạp mô hình trong tiến trình riêng, đo ba lượt và đọc câu có nhãn đầu tiên, không cần máy chủ đang chạy.
 
 Xem [vận hành](docs/ops/RUNBOOK.md) khi triển khai hoặc có sự cố, và [bảo mật](SECURITY.md) để báo lỗ hổng.
 

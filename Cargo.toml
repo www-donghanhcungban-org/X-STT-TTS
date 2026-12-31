@@ -1,0 +1,95 @@
+[package]
+name = "x-stt-tts"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+description = "Self-hosted Vietnamese and English speech API for X-Studio and DHCB"
+repository = "https://github.com/www-donghanhcungban-org/X-STT-TTS"
+publish = false
+
+[lib]
+name = "xspeech"
+
+[[bin]]
+name = "xspeech"
+path = "src/main.rs"
+
+# A server without models, for the contract and shutdown tests. Never part of the image.
+[[bin]]
+name = "fake_server"
+path = "tests/support/fake_server.rs"
+
+[[test]]
+name = "weights"
+required-features = ["weights"]
+
+[features]
+# Whisper from a local CTranslate2 directory. Compiles CTranslate2, needs CMake and a C++ compiler.
+accelerated = ["dep:ct2rs-sys", "dep:realfft"]
+# The same on an NVIDIA GPU. Needs the CUDA toolkit and cuDNN.
+cuda = ["accelerated", "ct2rs-sys/cuda", "ct2rs-sys/cudnn"]
+# Tests with the real weights, see tests/weights.rs.
+weights = []
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+bzip2 = "0.6"
+csv = "1"
+donglaotts = { path = "vendor/donglaotts" }
+flate2 = "1"
+getrandom = "0.3"
+http-body-util = "0.1"
+jiff = { version = "0.2", default-features = false, features = ["std"] }
+multer = { version = "3", features = ["tokio-io"] }
+realfft = { version = "3.5", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+# The exact release that scripts/fetch-sherpa.sh verifies.
+sherpa-onnx = "=1.13.8"
+sherpa-onnx-sys = "=1.13.8"
+subtle = "2"
+tar = "0.4"
+tempfile = "3"
+tinyasr = { path = "vendor/tinyasr" }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+unicode-normalization = "0.1"
+ureq = { version = "3", default-features = false, features = ["json", "platform-verifier", "rustls"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[dependencies.ct2rs-sys]
+version = "0.12"
+optional = true
+default-features = false
+features = ["ruy"]
+
+[dev-dependencies]
+futures-core = "0.3"
+http-body = "1"
+tokio = { version = "1", features = ["test-util"] }
+tower = { version = "0.5", features = ["util"] }
+
+[workspace]
+exclude = ["vendor"]
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+
+# Speech models are too slow to try without optimization. sea-g2p has word tables that take minutes
+# to compile at level 2 with debug information.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.sea-g2p-rs]
+opt-level = 0
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+dbg_macro = "deny"
+todo = "deny"

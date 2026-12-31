@@ -331,7 +331,7 @@ def create_app(
 
     app = FastAPI(
         title="X-STT-TTS",
-        version="0.1.0",
+        version="0.2.0",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,

@@ -9,11 +9,15 @@
 
 ### Thay đổi
 
+- **Máy chủ viết lại bằng Rust, khi vận hành không cần Python.** Một tệp chạy `xspeech` gọi thẳng các mô hình. Hợp đồng HTTP, tên mô hình, giọng và biến môi trường giữ nguyên. Lệnh mới: `xspeech`, `xspeech models`, `xspeech smoke`, `xspeech benchmark`, `xspeech profile`, `xspeech voices`.
+- Bỏ `SPEECH_TINYASR_LIB` và `SPEECH_TMP_SIZE`: TinyASR nằm trong tệp chạy, tệp tải lên chỉ ở trong RAM.
+- Không còn đọc `X-Forwarded-For`. Hạn mức luôn tính theo địa chỉ kết nối thật.
+- Whisper qua CTranslate2 phải dịch với `--features accelerated` hoặc `cuda`.
 - **Phá vỡ tương thích:** cấu hình mặc định đổi từ `bilingual` sang `compact`. Tên model `whisper-1` và các giọng `vi-vais`, `af_heart`… chỉ có khi đặt `SPEECH_PROFILE=bilingual`.
 - TinyASR và Whisper tự tăng âm lượng bản ghi nhỏ tiếng để không mất câu.
 - Lỗi trả theo RFC 9457 với `request_id`, `trace_id`. Trường `error` giữ nguyên.
 - Yêu cầu đến khi máy bận được xếp hàng ngắn theo thứ tự thay vì nhận 429 ngay.
-- Khởi động bằng `python -m xspeech`. Biến môi trường sai thì thoát mã 2.
+- Biến môi trường sai thì thoát mã 2 và chỉ in tên biến.
 - Log dạng JSON, không chứa nội dung yêu cầu. Compose giới hạn log ở 50 MB.
 
 - Gốc repo chuyển từ ứng dụng Xgold sang máy chủ STT và TTS. Giữ bản nguồn, test và migration Xgold trong archive/xgold.

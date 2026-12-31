@@ -100,12 +100,14 @@ Khi tắt hàng đợi và gửi ba câu tiếng Anh cùng lúc, Whisper xử l�
 
 - **Đã chạy trên CPU và có API** gồm TinyASR và DongLao Việt/Anh (mặc định), STT Whisper Turbo Việt/Anh và Zipformer 30M Việt tùy chọn, bộ tách tiếng Silero, TTS VAIS Việt và Kokoro Anh. Dùng giọng nháp trước khi nghe duyệt.
 - **Đã chạy đối chứng** có STT Whisper Small INT8. Chưa cung cấp trong API.
-- **Đã có phần kết nối và kiểm thử bằng dữ liệu mô phỏng** gồm STT faster-whisper/CT2 chạy CPU INT8 hoặc CUDA FP16 và TTS VieNeu v3 Turbo chạy tiến trình riêng. Chưa đánh giá chất lượng giọng, độ trễ và VRAM của hai tuyến này.
+- **Đã có phần kết nối** gồm STT CT2 (đã chạy thật trên CPU với Whisper tiny, chưa chạy CUDA) và, bằng dữ liệu mô phỏng, TTS VieNeu v3 Turbo chạy tiến trình riêng. Chưa đánh giá chất lượng giọng, độ trễ và VRAM của hai tuyến này.
 - **Đủ thông tin để lập danh sách thử tiếp** gồm STT TinyASR cho tiếng Anh, Eliana và Zipformer 150M cho tiếng Việt, TTS VieNeu Nano cho CPU, VoxCPM2 hoặc MOSS-TTS cho GPU. Kiểm quyền từng gói trước khi thử trên dữ liệu thật. Các bảng bên dưới tách phép đo nội bộ khỏi điểm công bố của bên khác.
 
 Chưa có mô hình thắng trên tất cả tiêu chí. Đặc biệt, các kết quả STT có thể thay đổi khi đổi giọng, nguồn âm thanh, cách chuẩn hóa số, ngôn ngữ ép buộc hoặc cách cắt câu. Không xếp hạng TTS chỉ theo khả năng một mô hình STT nghe lại giọng tổng hợp.
 
 ## Đo trên CPU thực tế
+
+Số đo dưới đây lấy từ bản Python trước [ADR 0018](../adr/0018-rust-server.md). Bản Rust dùng cùng mô hình và cùng thư viện suy luận, hai lượt smoke cho tốc độ và RAM gần như nhau.
 
 Linux x86-64, CPU báo Xeon Platinum 8573C, hạn mức 4 CPU và 16 GiB RAM, 2 luồng suy luận mỗi model. CTranslate2 báo 0 GPU CUDA. Python 3.13.18, sherpa-onnx và sherpa-onnx-core 1.13.8, NumPy 2.6.0. Đã thử Sherpa 2.0.4, bản này bỏ frontend âm vị tích hợp của VITS nên câu Việt không tạo được mẫu âm thanh. Chọn 1.13.8 cho gói hiện tại. Không nâng riêng một trong hai thư viện.
 

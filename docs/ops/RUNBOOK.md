@@ -11,8 +11,10 @@ docker compose build
 docker tag x-stt-tts:local "x-stt-tts:$(git rev-parse --short HEAD)"
 docker compose up -d
 curl -fsS http://127.0.0.1:8766/readyz
-uv run --locked python -m scripts.smoke
+xspeech smoke
 ```
+
+`xspeech smoke` chạy trên máy có tệp chạy, hoặc trong container bằng `docker compose exec speech xspeech smoke`.
 
 ## Quay lại bản trước
 
@@ -35,7 +37,7 @@ docker stats --no-stream
 Chỉ xem lỗi, hoặc theo dõi trực tiếp bằng cách thêm `--follow`:
 
 ```bash
-docker compose logs --no-log-prefix --since 24h speech | grep -E '"level": "(WARNING|ERROR|CRITICAL)"'
+docker compose logs --no-log-prefix --since 24h speech | grep -E '"level":"(WARNING|ERROR)"'
 ```
 
 Tìm mọi dòng của một yêu cầu, dùng mã mà bên gọi nhận được trong tiêu đề `X-Request-ID`:
@@ -44,19 +46,19 @@ Tìm mọi dòng của một yêu cầu, dùng mã mà bên gọi nhận đượ
 docker compose logs --no-log-prefix speech | grep -F '<mã yêu cầu>'
 ```
 
-Mỗi yêu cầu có một dòng `http.request` với mã HTTP và thời gian xử lý. Mỗi lỗi có loại ngoại lệ và vị trí trong mã. Log không chứa câu chữ, âm thanh hay khóa. Compose giữ tối đa 5 tệp, mỗi tệp 10 MB. `docker compose down` xóa log cùng container, nên hãy lưu ra ngoài trước nếu đang điều tra sự cố.
+Mỗi yêu cầu có một dòng `http.request` với mã HTTP và thời gian xử lý. Mỗi lỗi có loại lỗi và mô tả cố định, lỗi chưa lường trước có thêm vị trí trong mã. Log không chứa câu chữ, âm thanh hay khóa. Compose giữ tối đa 5 tệp, mỗi tệp 10 MB. `docker compose down` xóa log cùng container, nên hãy lưu ra ngoài trước nếu đang điều tra sự cố.
 
 | Dấu hiệu | Nguyên nhân thường gặp | Việc cần làm |
 |---|---|---|
 | Tiến trình thoát mã 2 | Biến môi trường sai | Đọc tên biến ở stderr, sửa rồi chạy lại |
-| `Missing …` khi khởi động | Chưa cài trọng số cho cấu hình đang chọn | Chạy lại dịch vụ `models` với cùng `SPEECH_PROFILE` |
+| `cannot load the models` khi khởi động | Chưa cài trọng số cho cấu hình đang chọn | Chạy lại dịch vụ `models` với cùng `SPEECH_PROFILE` |
 | `SHA-256 mismatch` | Tải hỏng hoặc nguồn thay đổi | Không bỏ qua phép kiểm. Tải lại, nếu vẫn sai thì dừng và kiểm tra nguồn |
 | 429 `engine_busy` | Hàng đợi đầy | Xem `duration_ms`, giảm tải hoặc thêm một máy chủ |
 | `STT failure in …` nhưng bên gọi vẫn nhận 200 | Mô hình chính lỗi hoặc bận, mô hình thứ hai đã làm thay | Xem `X-Speech-Model`. Nếu lặp lại, kiểm RAM và tải của mô hình chính |
 | 429 `rate_limited` | Một địa chỉ vượt hạn mức | Tìm bên gọi lặp. Sau proxy, mọi người dùng chung một địa chỉ nên cần tăng `SPEECH_RATE_PER_MINUTE` |
 | 502 `voice_unavailable` | VieNeu không trả lời | Kiểm tra tiến trình VieNeu, tạm chuyển giọng khác |
-| 503 | Lỗi suy luận hoặc đang nạp | Tìm `exception.type` theo `request_id`, kiểm RAM |
-| 500 `internal_error` | Lỗi chưa lường trước | Mở issue kèm `request_id` và phần stack |
+| 503 | Lỗi suy luận hoặc đang nạp | Tìm trường `error` theo `request_id`, kiểm RAM |
+| 500 `internal_error` | Lỗi chưa lường trước | Mở issue kèm `request_id` và `exception.location` |
 
 ## Đổi khóa
 

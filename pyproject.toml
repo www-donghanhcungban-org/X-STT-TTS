@@ -1,6 +1,6 @@
 [project]
 name = "x-stt-tts"
-version = "0.1.0"
+version = "0.2.0"
 description = "Self-hosted Vietnamese and English speech API for X-Studio and DHCB"
 requires-python = ">=3.13,<3.14"
 license = "MIT"
