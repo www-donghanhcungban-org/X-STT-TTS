@@ -171,6 +171,14 @@ class Busy(Exception):
     """The model's queue is full or the wait took too long."""
 
 
+# Fixed texts, so that no request value ever reaches a log message.
+STT_FAILED = {
+    "tinyasr": "STT failure in tinyasr",
+    "zipformer-vi": "STT failure in zipformer-vi",
+    "whisper-1": "STT failure in whisper",
+    "whisper-local": "STT failure in whisper",
+    "whisper-large-v3-turbo": "STT failure in whisper",
+}
 FAILURES = (RuntimeError, ValueError, OSError, subprocess.SubprocessError)
 
 
@@ -485,7 +493,7 @@ def create_app(
             except (audio.TooLong, audio.InvalidAudio):
                 raise
             except (Busy, *FAILURES) as exc:
-                logger.error("STT failure in %s", name, exc_info=exc)
+                logger.error(STT_FAILED[name], exc_info=exc)
                 if position == len(order):
                     if isinstance(exc, Busy):
                         raise

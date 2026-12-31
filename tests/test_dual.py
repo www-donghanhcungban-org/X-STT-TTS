@@ -115,6 +115,13 @@ def test_second_model_takes_over(broken, form, model, caplog):
         assert failed.status_code == 503 and "private" not in failed.text
 
 
+def test_every_model_has_a_log_text():
+    form = api.create_app(Fake, Settings.load(DUAL)).openapi()["components"]["schemas"]
+    body = next(v for k, v in form.items() if k.startswith("Body_"))
+    names = next(o["enum"] for o in body["properties"]["model"]["anyOf"] if "enum" in o)
+    assert set(names) == set(api.STT_FAILED)
+
+
 def test_a_named_model_never_falls_back():
     fake, client = serve()
     fake.broken = {"whisper-1"}
