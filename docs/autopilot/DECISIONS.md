@@ -85,3 +85,17 @@
 - Chọn: Gỡ, vi-cpu dùng TinyASR
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án duyệt ngày 31/12/2026. Trọng số CC BY-NC-ND cấm thương mại, TinyASR sai ít hơn (5,17% so với 5,93%).
 - Đường lùi: Lấy lại từ 37d2e6a.
+
+### D-013 · 2026-12-31T12:20:48+00:00 · gitleaks bắt khóa giả trong commit 3e7bad3, xử lý thế nào?
+
+- Phương án: (1) Miễn trừ đúng một dấu vân tay trong .gitleaksignore và bỏ chuỗi đó khỏi mã · (2) Viết lại lịch sử nhánh
+- Chọn: Miễn trừ đúng một dấu vân tay trong .gitleaksignore và bỏ chuỗi đó khỏi mã
+- Lý do (tiêu chí chất lượng cuối): Chuỗi 0123456789abcdef lặp hai lần chỉ dùng cho máy chủ thử cục bộ. Quy tắc cấm force-push. Bộ quét vẫn chạy đủ cho mọi commit khác.
+- Đường lùi: Xóa .gitleaksignore.
+
+### D-014 · 2026-12-31T12:20:48+00:00 · DHCB chạy X-STT-TTS thay dhcb-voice ngay không?
+
+- Phương án: (1) Chưa thay. Thử X-STT-TTS trên ARM64 trong CI, giữ dhcb-voice cho tới khi có số đo giọng người học · (2) Thay ngay
+- Chọn: Chưa thay. Thử X-STT-TTS trên ARM64 trong CI, giữ dhcb-voice cho tới khi có số đo giọng người học
+- Lý do (tiêu chí chất lượng cuối): VPS DHCB là ARM64 và dhcb-voice dùng cùng mô hình cùng phiên bản, nên thay không làm tăng độ chính xác.
+- Đường lùi: Bỏ job speech-arm64.

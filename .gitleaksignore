@@ -1,0 +1,2 @@
+# A made-up key for a local test server ("0123456789abcdef" twice). Later commits build it at run time.
+3e7bad362028494562b00ced659558ed2535a58d:tests/weights.rs:generic-api-key:159

@@ -101,6 +101,25 @@ jobs:
       - run: cargo clippy --locked --all-targets --features weights,accelerated -- -D warnings
       - run: cargo test --locked --lib --features accelerated
 
+  # Máy chủ của DHCB dùng ARM64. Trọng số không tải trong CI.
+  speech-arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            .native
+            target
+          key: arm64-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: rustup toolchain install
+      - run: bash scripts/fetch-sherpa.sh
+      - run: cargo test --locked
+      - run: docker build -t x-stt-tts:ci .
+      - run: docker run --rm --network=none --read-only --cap-drop ALL x-stt-tts:ci xspeech --help
+
   quality:
     defaults:
       run:

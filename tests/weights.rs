@@ -156,7 +156,7 @@ fn the_program_serves_and_stops() {
     let xspeech = || {
         let mut command = Command::new(env!("CARGO_BIN_EXE_xspeech"));
         command.env("SPEECH_ENGLISH_STT", "tinyasr").env("SPEECH_PORT", &port);
-        command.env("SPEECH_API_KEY", "0123456789abcdef0123456789abcdef").env_remove("SPEECH_CT2_DIR");
+        command.env("SPEECH_API_KEY", "test-only ".trim().repeat(3)).env_remove("SPEECH_CT2_DIR");
         command
     };
     let refused = xspeech().output().unwrap();
