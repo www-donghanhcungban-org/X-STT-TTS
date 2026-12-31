@@ -406,7 +406,7 @@ mod tests {
         assert!(open(&[]).contains("xspeech models"));
         assert!(open(&[("SPEECH_PROFILE", "bilingual")]).contains("xspeech models"));
         assert!(open(&[("SPEECH_PROFILE", "vi-cpu")]).contains("xspeech models"));
-        assert!(open(&[("VIENEU_URL", "ftp://x"), ("VIENEU_API_KEY", "k")]).contains("VIENEU_URL"));
+        assert!(open(&[("VIENEU_URL", "https://x?y"), ("VIENEU_API_KEY", "k")]).contains("VIENEU_URL"));
         #[cfg(not(feature = "accelerated"))]
         {
             let ct2 = open(&[("SPEECH_PROFILE", "bilingual"), ("SPEECH_CT2_DIR", root)]);

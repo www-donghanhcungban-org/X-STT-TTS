@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 use std::fmt;
+use std::net::IpAddr;
 use std::ops::RangeInclusive;
 use std::path::PathBuf;
 
@@ -78,6 +79,31 @@ impl std::error::Error for Invalid {}
 
 fn invalid<T>(message: impl Into<String>) -> Result<T, Invalid> {
     Err(Invalid(message.into()))
+}
+
+/// Whether the address is encrypted, or stays on this machine or a private network. A name without a
+/// dot is one that Docker or the local network gives.
+fn private_address(url: &str) -> bool {
+    if url.starts_with("https://") {
+        return true;
+    }
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    // Credentials before an @ can disguise the real host.
+    if authority.contains('@') {
+        return false;
+    }
+    let host = match authority.strip_prefix('[') {
+        Some(rest) => rest.split(']').next().unwrap_or(""),
+        None => authority.split(':').next().unwrap_or(""),
+    };
+    match host.parse() {
+        Ok(IpAddr::V4(address)) => address.is_loopback() || address.is_private(),
+        Ok(IpAddr::V6(address)) => address.is_loopback() || address.is_unique_local(),
+        Err(_) => !host.is_empty() && !host.contains(['.', ':']),
+    }
 }
 
 struct Source(HashMap<String, String>);
@@ -171,6 +197,10 @@ impl Settings {
         let vieneu = match (env.optional("VIENEU_URL"), env.optional("VIENEU_API_KEY")) {
             (None, _) => None,
             (Some(_), None) => return invalid("VIENEU_API_KEY is required with VIENEU_URL"),
+            // Texts and the key must not cross a network in the clear.
+            (Some(url), Some(_)) if !private_address(url) => {
+                return invalid("VIENEU_URL must use https outside this machine and its private network");
+            }
             (Some(url), Some(key)) => Some((url.to_owned(), Secret::new(key))),
         };
         Ok(Self {
@@ -241,6 +271,33 @@ mod tests {
         assert!(load(&[("SPEECH_ZIPFORMER", "1")]).unwrap_err().0.contains("TinyASR"));
         let gpu = [("SPEECH_PROFILE", "bilingual"), ("SPEECH_DEVICE", "cuda")];
         assert!(load(&gpu).unwrap_err().0.contains("SPEECH_CT2_DIR"));
+    }
+
+    #[test]
+    fn the_voice_server_is_private_or_encrypted() {
+        let open = |url| load(&[("VIENEU_URL", url), ("VIENEU_API_KEY", "hush")]);
+        for url in [
+            "https://voice.example.org",
+            "http://127.0.0.1:8000",
+            "http://[::1]:8000",
+            "http://10.0.0.5:8000",
+            "http://vieneu:8000",
+            "http://localhost:8000/x",
+        ] {
+            assert!(open(url).is_ok(), "{url}");
+        }
+        for url in [
+            "http://voice.example.org",
+            "http://8.8.8.8:8000",
+            "http://[2001:db8::1]:80",
+            "http://localhost@voice.example.org",
+            "http://",
+            "ftp://vieneu",
+            "vieneu:8000",
+        ] {
+            let message = open(url).unwrap_err().0;
+            assert!(message.contains("https") && !message.contains(url), "{message}");
+        }
     }
 
     #[test]

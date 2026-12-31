@@ -9,6 +9,8 @@
 
 ### Thay đổi
 
+- Log lỗi có `exception.message`, `exception.causes`, `exception.stacktrace`.
+- **Phá vỡ tương thích:** `VIENEU_URL` dùng `http` chỉ được trỏ tới loopback, mạng riêng hoặc tên nội bộ không có dấu chấm.
 - `SPEECH_PARALLEL` cho TinyASR và DongLao xử lý nhiều câu cùng lúc, dùng chung trọng số.
 - `scripts/install-vps.sh` cài và cập nhật máy chủ trên VPS, có HTTPS khi dùng tên miền. Compose tự khởi động lại dịch vụ.
 - Bốn giọng có tên riêng trong cấu hình `compact`: `bao-an`, `my-duyen`, `anna`, `joseph`.

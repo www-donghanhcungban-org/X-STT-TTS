@@ -409,6 +409,35 @@ async fn dhcb_gets_transcripts() {
     }
 }
 
+/// Leaving a field out, an empty value, zero and null are four different things.
+#[tokio::test]
+async fn absent_empty_and_zero_differ() {
+    let app = serve(&single(), &[]);
+    let status = async |body: Value| speak(&app, &body).await.status;
+    let mut bare = sentence();
+    bare.as_object_mut().unwrap().retain(|name, _| ["input", "voice"].contains(&name.as_str()));
+    assert_eq!(status(bare).await, 200);
+    for field in ["model", "input", "voice", "speed", "response_format"] {
+        for value in [Value::Null, json!(""), json!(0), json!([])] {
+            assert_eq!(status(with(json!({field: value}))).await, 422, "{field}={value}");
+        }
+    }
+    // Empty form fields count as absent, as the contract says. Zero is a value, and a wrong one.
+    for field in ["model", "language", "response_format"] {
+        assert_eq!(hear(&app, &[(field, "")]).await.status, 200, "{field}");
+        assert_eq!(hear(&app, &[(field, "0")]).await.status, 422, "{field}");
+    }
+}
+
+/// Vietnamese and an emoji of two code points reach the model unchanged.
+#[tokio::test]
+async fn text_stays_utf8() {
+    let fake = single();
+    let app = serve(&fake, &[]);
+    assert_eq!(speak(&app, &with(json!({"input": "Tiếng Việt 🇻🇳"}))).await.status, 200);
+    assert!(fake.calls()[0].contains("Tiếng Việt 🇻🇳"), "{:?}", fake.calls());
+}
+
 #[tokio::test]
 async fn malformed_uploads_are_refused() {
     let fake = single();
@@ -438,6 +467,13 @@ async fn model_errors_stay_private() {
         let answer = hear(&app, &[]).await;
         assert_eq!((answer.status, answer.code().as_str()), (status, code));
         assert!(!answer.text().contains("inner detail"));
+        // The log has the detail that the caller does not get.
+        if status == 503 {
+            let lines = logged(answer.header("x-request-id"));
+            assert_eq!(lines[0]["exception.message"], "inner detail");
+            assert_eq!(lines[0]["exception.causes"], json!([]));
+            assert!(lines[0]["exception.stacktrace"].as_str().unwrap().contains("log_failure"));
+        }
     }
     for (error, status, code) in [
         (Error::Upstream("inner detail"), 502, "voice_unavailable"),

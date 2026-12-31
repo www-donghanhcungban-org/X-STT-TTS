@@ -10,4 +10,4 @@ Máy chủ nội bộ nhận âm thanh và trả chữ hoặc phụ đề, nhậ
 - Có thể chạy container không nối mạng với trọng số chuẩn bị sẵn. Kiểm thử tự động không phụ thuộc tải trọng số.
 - Quyết định đổi model dựa trên cùng tập kiểm thử có nhãn, đo độ trễ, nghe thử và xác nhận quyền sử dụng. Chưa tuyên bố đạt SLA production.
 
-Ngoài phạm vi đợt này gồm đăng ký giọng, nhận dạng người nói, dịch lời nói, dịch vụ công cộng và sửa mã hai ứng dụng tiêu thụ.
+Ngoài phạm vi gồm đăng ký giọng, nhận dạng người nói, dịch lời nói và dịch vụ công cộng.

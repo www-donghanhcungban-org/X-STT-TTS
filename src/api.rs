@@ -296,7 +296,12 @@ where
 }
 
 fn log_failure(level: Level, message: &str, trace: &Trace, error: Error) {
-    let fields = json!({"exception.type": error.kind(), "error": error.to_string()});
+    let mut fields = telemetry::exception(error.kind(), &error);
+    fields["error"] = error.to_string().into();
+    // Callers cause these two in numbers. A stack would cost time and say nothing.
+    if !matches!(error, Error::Busy | Error::InvalidAudio) {
+        fields["exception.stacktrace"] = telemetry::stack().into();
+    }
     telemetry::log(level, message, Some(trace), fields);
 }
 

@@ -10,16 +10,34 @@ Ghép mục `tts` của [media.yaml mẫu](../examples/media.yaml) vào cấu h�
 
 ## DHCB
 
-Đối chiếu phiên bản `c05205b`. Module nhận dạng hiện chọn URL cố định theo khóa Groq hoặc OpenAI. Chỉ đổi `STT_MODEL` không đổi được máy chủ. [Adapter Node](../examples/dhcb.mjs) cung cấp `transcribeAudio(ArrayBuffer, mime, lang)` và `generateAudio(text, lang)` trả MP3 dạng ArrayBuffer, dùng môi trường server `SPEECH_URL=http://127.0.0.1:8766` và `SPEECH_API_KEY`. Node 22 trở lên. Không đưa khóa vào Vite.
+DHCB gọi máy chủ này từ [mô-đun xSpeech trong repo dhcb](https://github.com/www-donghanhcungban-org/dhcb/blob/main/packages/core-ai/xSpeech.ts). Mặc định tắt. Khai báo trong `.env` của DHCB:
 
-1. Thêm provider nội bộ sau xác thực và kiểm hạn mức hiện tại. Gọi adapter STT tại điểm provider nhận audio đã giải mã. Với cấu hình mặc định, TinyASR nhận dạng tiếng Việt, Whisper nhận dạng tiếng Anh. Giữ thời hạn 45 giây và kiểm tra thực tế trên phần cứng dự kiến.
-2. Đặt provider TTS vào điểm sinh audio, trước mã hóa và lưu cache. Thêm mã provider, phiên bản giọng, ngôn ngữ và tốc độ vào khóa cache. Dùng đuôi MP3, không gắn nhãn WAV của Gemini. Không tạo dữ liệu khẩu hình giả.
-3. Thử bằng bài mẫu công khai hoặc câu tự viết, đo độ trễ và tỷ lệ lỗi. Mở theo cờ tính năng nội bộ sau khi kiểm tra. Giữ provider cũ để quay lại khi cần, không tự chuyển bản ghi sang nơi khác khi có lỗi.
-4. Với bài luyện nói, văn bản STT chỉ cho biết nội dung nghe được. Không dùng WER làm điểm phát âm, đặc biệt với giọng vùng miền và người học.
+```bash
+X_SPEECH_SERVERS="http://127.0.0.1:8766|KHOA_1 https://voice.example.org|KHOA_2"
+X_SPEECH_TTS=1
+X_SPEECH_STT=1
+```
 
-Máy chủ mặc định dùng Whisper cho tiếng Anh, khoảng 4 giây mỗi câu trên 2 luồng. Adapter không gửi tên model nên được chọn mô hình và dự phòng tự động. Đọc tiêu đề `X-Speech-Model` nếu cần biết mô hình nào đã nhận dạng.
+- `X_SPEECH_TTS=1` chỉ đọc thay khi nhà cung cấp chính của DHCB lỗi. Nên bật cờ này trước.
+- `X_SPEECH_STT=1` đưa bản ghi của người học qua X-STT-TTS trước, lỗi thì quay về nhà cung cấp. Đo trên giọng người học thật trước khi bật.
+- Khóa nằm trong `.env.speech.local` của từng VPS. Không đưa khóa vào Vite hay trình duyệt.
+- Văn bản STT chỉ cho biết nội dung nghe được. Không dùng WER làm điểm phát âm.
 
-Adapter và media.yaml mẫu khớp với cấu hình mặc định `compact`: máy chủ tự chọn model, adapter dùng `my-duyen` và `anna`, media.yaml dùng `dl-bich-tinh`, `dl-nora-grant` và `dl-ethan-vance`. Nếu máy chủ chạy `bilingual`, đặt `SPEECH_PROFILE=bilingual` ở cả phía adapter và đổi media.yaml sang `vi-vais`, `af_heart`, `am_michael`. Gửi tên model hoặc giọng không có trong cấu hình đang chạy sẽ nhận 422.
+Ứng dụng Node khác có thể dùng [adapter mẫu](../examples/dhcb.mjs), cung cấp `transcribeAudio(ArrayBuffer, mime, lang)` và `generateAudio(text, lang)`, với `SPEECH_URL` và `SPEECH_API_KEY`. Cần Node 22 trở lên.
+
+Adapter và media.yaml mẫu khớp với cấu hình `compact`. Nếu máy chủ chạy `bilingual`, đặt `SPEECH_PROFILE=bilingual` ở cả phía adapter và đổi media.yaml sang `vi-vais`, `af_heart`, `am_michael`. Tên model hoặc giọng không có trong cấu hình đang chạy sẽ nhận 422.
+
+### Một hoặc nhiều VPS
+
+Cài từng máy bằng `scripts/install-vps.sh` theo README. Các máy độc lập, không chia sẻ dữ liệu, mỗi máy một khóa. Ứng dụng gọi là bên chia việc:
+
+1. Đưa yêu cầu vào máy đang có ít việc nhất.
+2. Máy trả 429, 5xx hoặc không trả lời thì thử máy kế và tạm nghỉ máy đó 30 giây.
+3. Đặt một hạn chờ chung cho cả lượt, để người học không chờ lâu hơn vì có nhiều máy.
+
+DHCB đã làm đúng ba bước này. Thử ngày 31/12/2026 với hai máy chủ và 12 yêu cầu cùng lúc: chia 6/6, tắt một máy thì máy kia trả đủ 12. Thêm hoặc bớt máy chỉ cần sửa `X_SPEECH_SERVERS` rồi khởi động lại DHCB.
+
+Địa chỉ `http` chỉ dùng khi máy chủ nằm cùng máy với ứng dụng. Giữa hai máy phải có HTTPS vì bản ghi là giọng người thật. Nếu VPS ở nước khác hoặc của nhà cung cấp khác, xem lại chính sách quyền riêng tư trước.
 
 ### Bốn giọng chính
 
@@ -56,7 +74,7 @@ RAM đỉnh tăng từ 302 lên 382 MiB, vì các câu dùng chung trọng số.
 
 DHCB chuyển từ dịch vụ riêng `dhcb-voice` sang máy chủ này theo quyết định của chủ dự án (D-016, thay D-014).
 
-Hai repo ứng dụng và cấu hình production chưa thay đổi. Chỉ worker hoặc backend gọi dịch vụ.
+Chỉ worker hoặc backend gọi dịch vụ, không gọi từ trình duyệt.
 
 ## VieNeu nội bộ
 

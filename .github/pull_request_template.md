@@ -20,6 +20,7 @@ Nội dung bám theo Definition of Done (KHUNG-1) + cổng commit/merge (KHUNG-2
 
 - [ ] Đối chiếu tiêu chí trong PROJECT.md và ghi kết quả của `scripts/dev-task.sh gate`.
 - [ ] Nếu đổi mô hình, đính kèm bản quyền trọng số, cấu hình máy, RTF, WER và kết quả nghe thử.
+- [ ] Phụ thuộc mới: tên · giấy phép · lý do · thay thế đã xét (không có thì ghi "không").
 - [ ] Nếu đổi API, kiểm tra hợp đồng X-Studio và DHCB, bao gồm cả lỗi và giới hạn tải.
 - [ ] Nếu sửa giao diện Xgold, kiểm tra Lighthouse, axe, desktop, mobile và cả hai theme.
 - [ ] Không còn **bí mật** hay **code rác** (console.log debug, code chết)

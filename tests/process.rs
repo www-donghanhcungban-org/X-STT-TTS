@@ -54,9 +54,16 @@ fn missing_weights_stop_the_start() {
 fn commands_explain_themselves() {
     let (code, output, _) = xspeech(&["--help"], &[]);
     assert!(code == 0 && output.contains("healthcheck"));
-    for wrong in [&["other"][..], &["benchmark"], &["benchmark", "a.csv", "fr", "tinyasr"]] {
+    // Secrets come from the environment only: an argument would show in the process list.
+    for wrong in [
+        &["other"][..],
+        &["serve", "--key", KEY],
+        &["--api-key", KEY],
+        &["benchmark"],
+        &["benchmark", "a.csv", "fr", "tinyasr"],
+    ] {
         let (code, _, errors) = xspeech(wrong, &[]);
-        assert!(code == 2 && errors.contains("Usage"), "{wrong:?}");
+        assert!(code == 2 && errors.contains("Usage") && !errors.contains(KEY), "{wrong:?}");
     }
     // Nothing listens on this port.
     let (code, _, errors) = xspeech(&["healthcheck"], &[("SPEECH_PORT", &free_port().to_string())]);

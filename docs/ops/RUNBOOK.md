@@ -6,6 +6,14 @@ Khóa `SPEECH_API_KEY` và `VIENEU_API_KEY` nằm trong kho bí mật của máy
 
 ## Triển khai
 
+Trên VPS dùng một lệnh cho cả cài mới và cập nhật, thêm `--domain` khi ứng dụng ở máy khác:
+
+```bash
+bash scripts/install-vps.sh
+```
+
+Với bản cài này, thêm `--env-file .env.speech.local` vào mọi lệnh `docker compose` bên dưới. Có tên miền thì thêm cả `-f compose.yaml -f compose.https.yaml`. Triển khai thủ công:
+
 ```bash
 docker compose build
 docker tag x-stt-tts:local "x-stt-tts:$(git rev-parse --short HEAD)"
@@ -46,7 +54,7 @@ Tìm mọi dòng của một yêu cầu, dùng mã mà bên gọi nhận đượ
 docker compose logs --no-log-prefix speech | grep -F '<mã yêu cầu>'
 ```
 
-Mỗi yêu cầu có một dòng `http.request` với mã HTTP và thời gian xử lý. Mỗi lỗi có loại lỗi và mô tả cố định, lỗi chưa lường trước có thêm vị trí trong mã. Log không chứa câu chữ, âm thanh hay khóa. Compose giữ tối đa 5 tệp, mỗi tệp 10 MB. `docker compose down` xóa log cùng container, nên hãy lưu ra ngoài trước nếu đang điều tra sự cố.
+Mỗi yêu cầu có một dòng `http.request` với mã HTTP và thời gian xử lý. Mỗi lỗi có `exception.type`, `exception.message` cố định, `exception.causes` và `exception.stacktrace`. Lỗi chưa lường trước có thêm `exception.location`, còn mô tả bị giữ lại vì có thể nhắc lại câu chữ. Log không chứa câu chữ, âm thanh hay khóa. Compose giữ tối đa 5 tệp, mỗi tệp 10 MB. `docker compose down` xóa log cùng container, nên hãy lưu ra ngoài trước nếu đang điều tra sự cố.
 
 | Dấu hiệu | Nguyên nhân thường gặp | Việc cần làm |
 |---|---|---|
