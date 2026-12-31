@@ -140,4 +140,4 @@
 - Phương án: (1) Tự dịch FFmpeg 8.1.4 chỉ có âm thanh, nền Debian 13 · (2) Giữ gói Debian và miễn trừ từng CVE · (3) Chỉ chuyển sang gói FFmpeg của Debian 13
 - Chọn: Tự dịch FFmpeg 8.1.4 chỉ có âm thanh, nền Debian 13
 - Lý do (tiêu chí chất lượng cuối): Trivy báo 18 mục CRITICAL trong image. mbedtls và libxml2 của Debian 13 vẫn chưa vá. Bản tự dịch bỏ hẳn các thư viện đó, không có mạng và video. Trivy không quét được bản tự dịch nên checks.yml kiểm bản vá mới hằng tuần.
-- Đường lùi: Trả lại hai dòng FROM và gói ffmpeg trong Dockerfile.
+- Đường lùi: Trả lại Dockerfile trước D-020 (bỏ cả giai đoạn `ffmpeg` và hai dòng `COPY --from=ffmpeg`).

@@ -1,6 +1,6 @@
 FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS ffmpeg
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl gcc libc6-dev libmp3lame-dev make nasm xz-utils \
+    ca-certificates curl gcc libc6-dev libmp3lame-dev libopus-dev make nasm pkg-config xz-utils \
     && rm -rf /var/lib/apt/lists/*
 COPY scripts/build-ffmpeg.sh /
 RUN bash /build-ffmpeg.sh /build /out
@@ -16,7 +16,7 @@ RUN cargo build --release --locked --bin xspeech
 
 FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 ENV SPEECH_MODELS=/models SPEECH_HOST=0.0.0.0
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libmp3lame0 libstdc++6 \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libmp3lame0 libopus0 libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 10001 --create-home speech \
     && install -d -o speech -g speech /models

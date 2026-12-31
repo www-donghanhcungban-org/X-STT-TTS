@@ -1,0 +1,47 @@
+name: Pull request
+
+# Kiểm những thứ nằm ngoài mã: tiêu đề, mô tả và nhãn. Tách khỏi checks.yml để chạy lại ngay khi chúng đổi.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+env:
+  REDOCLY: redocly/cli@sha256:6f343e8c70bb5a1419abe420ab89f83d644acfbadd9a87ac90fb0699f5ec121b # 2.99.0
+  OASDIFF: tufin/oasdiff@sha256:67581554d27e2ea46d16723da327be473d4d5480541f57dabb91fee8a7ae06cf # 1.46.0
+
+jobs:
+  api-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: docker run --rm --network none -v "$PWD/docs:/spec:ro" "$REDOCLY" lint openapi.json
+      - name: Không phá vỡ hợp đồng
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'api-breaking-approved') }}
+        run: |
+          mkdir spec
+          git show "$BASE:docs/openapi.json" > spec/base.json
+          cp docs/openapi.json spec/head.json
+          docker run --rm --network none -v "$PWD/spec:/spec:ro" "$OASDIFF" \
+            breaking /spec/base.json /spec/head.json --fail-on ERR || [ "$ALLOWED" = true ]
+
+  commits:
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/check-commits.sh
