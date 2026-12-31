@@ -214,3 +214,56 @@ def test_local_voice_dispatch(monkeypatch):
     )
     assert len(service.speak("chào", engine.VAIS, "wav", 1)) == 364
     assert len(service.speak("hello", "af_heart", "wav", 1)) == 524
+
+
+@pytest.mark.parametrize(
+    "profile,enabled,device,ct2",
+    [
+        ("bad", "1", "cpu", ""),
+        ("bilingual", "yes", "cpu", ""),
+        ("vi-cpu", "0", "cpu", ""),
+        ("vi-cpu", "1", "cuda", ""),
+        ("vi-cpu", "1", "cpu", "local"),
+    ],
+)
+def test_invalid_profile_fails_before_install(monkeypatch, profile, enabled, device, ct2):
+    monkeypatch.setenv("SPEECH_PROFILE", profile)
+    monkeypatch.setenv("SPEECH_ZIPFORMER", enabled)
+    monkeypatch.setenv("SPEECH_DEVICE", device)
+    monkeypatch.setenv("SPEECH_CT2_DIR", ct2)
+    monkeypatch.setattr(models, "install", lambda *_: pytest.fail("unexpected install"))
+    with pytest.raises(ValueError):
+        models.main()
+    with pytest.raises(ValueError):
+        engine.Engine()
+
+
+def test_vi_only_profile(monkeypatch):
+    monkeypatch.setenv("SPEECH_PROFILE", "vi-cpu")
+    monkeypatch.setenv("SPEECH_ZIPFORMER", "1")
+    monkeypatch.setenv("SPEECH_DEVICE", "cpu")
+    monkeypatch.delenv("SPEECH_CT2_DIR", raising=False)
+    monkeypatch.delenv("VIENEU_URL", raising=False)
+    installed = []
+    monkeypatch.setattr(models, "install", lambda root, name: installed.append(name))
+    models.main()
+    assert set(installed) == {models.ZIP, models.VAD, models.VI, models.TN}
+    monkeypatch.setattr(engine, "zipformer", lambda *args: object())
+
+    def lookup(folder, filename):
+        assert folder.name not in {models.EN, models.WHISPER}
+        return str(folder / filename)
+
+    monkeypatch.setattr(engine, "path", lookup)
+    monkeypatch.setattr(engine.sherpa, "VoiceActivityDetector", lambda *a, **kw: Vad())
+    monkeypatch.setattr(engine.sherpa, "OfflineTtsConfig", lambda **kw: Box(validate=lambda: True))
+    monkeypatch.setattr(engine.sherpa, "OfflineTts", lambda config: object())
+    service = engine.Engine()
+    assert service.stt_models == ["zipformer-vi"]
+    assert service.voices == [engine.VAIS]
+    assert service.whisper is None and service.en is None
+    with pytest.raises(ValueError, match="Voice disabled"):
+        service.speak("Hello", "af_heart", "wav", 1)
+    monkeypatch.setattr(audio, "decode", lambda _: np.zeros(6000, dtype=np.float32))
+    with pytest.raises(ValueError, match="Whisper disabled"):
+        service.transcribe(b"audio", "vi", "whisper-1")

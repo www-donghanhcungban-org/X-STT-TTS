@@ -64,8 +64,28 @@ def install(root: Path, name: str) -> None:
         (Path(tmp) / name).rename(target)
 
 
+def vietnamese_only() -> bool:
+    """Keep the provisioned bundles and the running service in sync."""
+    profile = os.getenv("SPEECH_PROFILE", "bilingual")
+    if profile not in {"bilingual", "vi-cpu"}:
+        raise ValueError("SPEECH_PROFILE must be bilingual or vi-cpu")
+    enabled = os.getenv("SPEECH_ZIPFORMER", "0")
+    if enabled not in {"0", "1"}:
+        raise ValueError("SPEECH_ZIPFORMER must be 0 or 1")
+    if profile == "vi-cpu":
+        if enabled != "1":
+            raise ValueError("vi-cpu requires SPEECH_ZIPFORMER=1")
+        if os.getenv("SPEECH_CT2_DIR") or os.getenv("SPEECH_DEVICE", "cpu") != "cpu":
+            raise ValueError("vi-cpu is incompatible with CT2 or GPU")
+        return True
+    return False
+
+
 def main() -> None:
+    vi_only = vietnamese_only()
     for name in ARTIFACTS:
+        if vi_only and name in {WHISPER, EN}:
+            continue
         if name == ZIP and os.getenv("SPEECH_ZIPFORMER") != "1":
             continue
         if name == WHISPER and os.getenv("SPEECH_CT2_DIR"):

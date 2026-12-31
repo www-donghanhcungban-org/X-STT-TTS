@@ -7,10 +7,17 @@ Ngày đối chiếu và thử nghiệm 31/12/2026. Chỉ xét mô hình có đ�
 | Tình huống | Dùng để bắt đầu | Đối chứng đáng thử | Tiêu chí quyết định |
 |---|---|---|---|
 | DHCB, câu Việt ngắn | Zipformer 30M sau khi duyệt quyền trọng số. Trong lúc chờ dùng Whisper với language=vi | Zipformer 150M, Eliana 2, ViStreamASR | Bỏ sót từ cuối, sai thanh điệu, độ trễ trên máy đích |
-| DHCB, học tiếng Anh | Whisper Turbo và Kokoro af_heart, am_michael | Distil-Whisper, Parakeet, KittenTTS | Âm cuối, tên riêng, giọng Anh/Mỹ, người Việt nói tiếng Anh |
+| DHCB, học tiếng Anh | Whisper Turbo và Kokoro af_heart, am_michael | TinyASR tiếng Anh INT8, Distil-Whisper, Parakeet, KittenTTS | Âm cuối, tên riêng, giọng Anh/Mỹ, người Việt nói tiếng Anh |
 | X-Studio, tạo phụ đề | Whisper đa ngữ với VAD. Khi có GPU thử large-v3 và turbo cùng CT2 | PhoWhisper, Qwen3-ASR, ChunkFormer, căn chỉnh thêm bằng WhisperX | Sai tên, chữ số, độ lệch mốc và thời gian biên tập |
 | X-Studio, lời đọc Việt dài | VAIS cho bản nháp. Thử nghe VieNeu v3 Turbo qua adapter nội bộ | ZeroTTS trên CPU, VoxCPM2 và MOSS-TTS v1.5 trên GPU | Đọc đủ câu, ngữ điệu nhất quán, âm sắc và quyền thương mại |
 | Máy yếu, ngoại tuyến | Zipformer INT8 và giọng VITS. Server hiện cũng nạp Whisper để phục vụ tiếng Anh | Kokoro-Vietnamese-Lite và VieNeu Nano | RAM thực tế, thời gian khởi động, nhịp đọc số và chữ viết tắt |
+
+### Mức sẵn sàng của từng nhóm
+
+- **Đã chạy trên CPU và có API** gồm STT Whisper Turbo Việt/Anh và Zipformer 30M Việt tùy chọn, bộ tách tiếng Silero, TTS VAIS Việt và Kokoro Anh. Dùng giọng nháp trước khi nghe duyệt.
+- **Đã chạy đối chứng** có STT Whisper Small INT8. Chưa cung cấp trong API.
+- **Đã có phần kết nối và kiểm thử bằng dữ liệu mô phỏng** gồm STT faster-whisper/CT2 chạy CPU INT8 hoặc CUDA FP16 và TTS VieNeu v3 Turbo chạy tiến trình riêng. Chưa đánh giá chất lượng giọng, độ trễ và VRAM của hai tuyến này.
+- **Đủ thông tin để lập danh sách thử tiếp** gồm STT TinyASR cho tiếng Anh, Eliana và Zipformer 150M cho tiếng Việt, TTS VieNeu Nano cho CPU, VoxCPM2 hoặc MOSS-TTS cho GPU. Kiểm quyền từng gói trước khi thử trên dữ liệu thật. Các bảng bên dưới tách phép đo nội bộ khỏi điểm công bố của bên khác.
 
 Chưa có mô hình thắng trên tất cả tiêu chí. Đặc biệt, các kết quả STT có thể thay đổi khi đổi giọng, nguồn âm thanh, cách chuẩn hóa số, ngôn ngữ ép buộc hoặc cách cắt câu. Không xếp hạng TTS chỉ theo khả năng một mô hình STT nghe lại giọng tổng hợp.
 
@@ -39,6 +46,27 @@ Ba WAV nằm trong `test_wavs` của gói Zipformer, không kèm nhãn chuẩn. 
 - **Kiểm thử Việt và Anh qua WebM.** Ở lần đầu dùng 3 luồng, VAIS tạo MP3 2,351 s trong 1,490 s. Kokoro af_heart tạo MP3 3,888 s trong 27,387 s. Đổi thành WebM/Opus để thử đường MediaRecorder. Whisper nhận đúng 11/11 từ Anh, câu Việt bị cắt cuối. Sau khi thêm 0,5 s đệm cho Whisper và chạy lại trên MP3, nhận đủ câu Việt và Anh. Trên máy này, riêng Kokoro có thể vượt thời hạn DHCB khi đọc dài.
 - **Kiểm thử tiếng Anh nói tự nhiên.** Whisper nhận đúng toàn bộ câu trong tệp 8 kHz dài 4,825 s theo `test_wavs/trans.txt` của chính gói Whisper, sau khi bỏ hoa thường và dấu câu. Thời gian một lượt 21,810 s.
 - **Giới hạn.** Đã thử CPU, không có số đo GPU, tải đồng thời cao, MOS hoặc WER tổng thể. CT2 có kiểm thử hợp đồng chọn thiết bị và nạp từ đĩa. VieNeu có kiểm thử hợp đồng PCM với phản hồi mô phỏng. Chưa chạy hai backend này với trọng số thật.
+
+### Cấu hình CPU theo tải
+
+Dùng Zipformer 30M nhận dạng đúng bốn tệp như trên, sau đó dùng VAIS tạo một MP3 từ câu Việt có nhãn. Mỗi cấu hình chạy trong tiến trình Linux mới. Bảng dưới đo trực tiếp trong tiến trình, có FFmpeg và VAD, không gồm HTTP. Nạp là một lần khởi tạo Engine. RAM là RSS đỉnh của tiến trình chính qua `ru_maxrss` sau cả ba lượt, không cộng tiến trình FFmpeg. Hai cột cuối là trung vị ba lượt. Máy chia sẻ tài nguyên nên mức chênh nhỏ cần được kiểm lại.
+
+| Cấu hình | Luồng | Nạp | RAM đỉnh | STT 4 tệp | TTS 1 câu |
+|---|---:|---:|---:|---:|---:|
+| Song ngữ + Zipformer | 2 | 26,175 s | 1.601 MiB | 2,211 s | 1,299 s |
+| Chỉ Việt | 2 | 4,887 s | 334 MiB | 2,832 s | 1,716 s |
+| Chỉ Việt | 1 | 3,824 s | 331 MiB | 1,437 s | 0,586 s |
+| Chỉ Việt | 3 | 6,248 s | 333 MiB | 3,936 s | 2,192 s |
+
+Ở hai luồng, bỏ Whisper và Kokoro giảm 79% RAM đỉnh và 81% thời gian nạp. Sau khi nạp, hai luồng cho kết quả chậm hơn bản song ngữ trong lần đo này. Một luồng cho thời gian tốt nhất trong ba mức đã thử ở cấu hình chỉ Việt. Văn bản của cả bốn tệp giống nhau qua các lượt. Không suy diễn điểm chất lượng TTS từ thời gian chạy. Đo lại cấu hình một luồng với [công cụ trong repo](../../scripts/profile_cpu.py) cho RAM đỉnh 333 MiB, trung vị STT 1,489 giây và TTS 0,665 giây. Cùng phép đo một luồng trên máy chủ song ngữ có bật Zipformer đạt 1.594 MiB, nạp 22,897 giây, STT 1,313 giây và TTS 0,471 giây. Lợi ích chính của cấu hình thuần Việt là tiết kiệm RAM và thời gian nạp.
+
+- **DHCB thuần Việt** có thể thử `vi-cpu` với một luồng sau khi kiểm quyền Zipformer. Bốn gói cần thiết sau giải nén chiếm khoảng 117 MiB trên máy này. Chọn một tiến trình để tránh nhân bản bộ nhớ.
+- **DHCB có bài tiếng Anh** cần cấu hình song ngữ. Dùng Zipformer cho câu Việt khi được phép và Whisper cho câu Anh. Thử TinyASR tiếng Anh khi có trọng số đã kiểm tra.
+- **X-Studio** giữ song ngữ để xuất phụ đề và thoại hai tiếng. Dùng VAIS cho bản nháp, so sánh mù với VieNeu Turbo trên bản dựng cuối. Trên GPU thử CT2 FP16 với cùng tập và kiểm tra số, tên, thanh điệu trước khi đổi cấu hình. Không có số đo GPU tại đây.
+
+### Thử thêm Whisper Small INT8
+
+Dùng gói `sherpa-onnx-whisper-small` trong [danh mục ASR](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models), bộ mã hóa và giải mã INT8, cùng Silero, hai luồng và benchmark HTTP như Turbo. Một lượt hết 27,095 giây, RTF 2,698, yêu cầu lâu nhất 8,650 giây. Trên câu tổng hợp duy nhất có nhãn, cần 4 phép sửa trên 12 âm tiết, gồm thiếu “Việt” ở cuối. Đây là phép đo bằng phiên bản thử cục bộ. Giữ Turbo trong máy chủ mặc định. Không xếp hạng Small cho các giọng còn lại từ một câu.
 
 ## STT chuyên tiếng Việt và đa ngữ
 
@@ -76,6 +104,18 @@ Dữ liệu tham khảo trước khi thử cục bộ lấy từ [vi-asr-bench](
 | nemotron-3.5-asr-streaming-0.6b | 15.43 | 27.25 | — | — | Cần đo riêng độ trễ streaming |
 | whisper-large-v3-turbo | 28.72 | 81.21 | — | — | Mốc song ngữ, kiểm tra lặp từ và im lặng |
 | whisper-large-v3 | 37.30 | 103.50 | — | — | Đối chứng GPU, rà hallucination |
+
+### TinyASR của Telegram và VieNeu
+
+**TinyASR** là ứng viên nhận dạng lời nói cho DHCB. Trong bản lưu của [danh mục ASR của Sherpa-ONNX](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) ngày 31/12/2026 có 32 gói mang tên `tiny-asr`. Mỗi mã dưới đây có một gói thường và một gói INT8. Đây là danh sách của bên chuyển đổi. Chưa xác minh riêng nguồn trọng số gốc của Telegram và điều kiện phân phối.
+
+- **Zipformer** có `de`, `en`, `es`, `fr`, `it`, `pt`, `zh-hans` và `zh-hant`.
+- **Zapformer** có `ja`, `kk`, `ko`, `ky`, `lo`, `lt`, `lv` và `th`.
+- **Tiếng Anh trên CPU** là cấu hình nên thử trước. Gói `sherpa-onnx-tiny-asr-zipformer-en-int8.tar.bz2` ghi 52,4 MB, bản thường 225 MB. Đây là dung lượng gói nén, chưa phải RAM lúc chạy. SHA-256 do danh mục công bố cho bản INT8 là `f14caa607a675f2e90251b2416630333e4fa08b2b2ce46093ddc4cdbee1ccdf1`.
+- **Tiếng Việt** chưa thấy mã `vi` trong 32 gói này. Phạm vi gói chuyển đổi chưa đủ để kết luận về mọi bản gốc. Tuyến `zipformer-vi` của server dùng checkpoint 30M khác. Kết quả đo của tuyến này không áp dụng cho TinyASR.
+- **Tình trạng** mới đối chiếu tên gói và siêu dữ liệu có sẵn. Chưa có trọng số TinyASR trên máy, chưa bật API hay đo CPU/GPU. Để đưa vào DHCB cần đối chiếu giấy phép, cấu trúc encoder/decoder, bộ token và phiên bản runtime, sau đó so với Whisper trên cùng câu ngắn của người Việt nói tiếng Anh. Ưu tiên tỷ lệ sót âm cuối, sai tên và độ trễ p95. Giữ riêng khỏi bảng WER tiếng Việt.
+
+**VieNeu** phục vụ chiều tổng hợp giọng Việt. Đã có [bộ kết nối v3 Turbo](../integration.md) cho hai giọng có sẵn và phép thử hợp đồng với âm thanh giả lập. Nano là ứng viên cho CPU. Chưa nạp trọng số thật của hai bản. Mẫu Việt trong thí nghiệm này do Mimic 3 VAIS tạo.
 
 ### Kiểm tra chéo và điều kiện thay đổi
 

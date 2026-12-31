@@ -17,6 +17,8 @@ Ghép mục `tts` của [media.yaml mẫu](../examples/media.yaml) vào cấu h�
 3. Thử bằng bài mẫu công khai hoặc câu tự viết, đo độ trễ và tỷ lệ lỗi. Mở theo cờ tính năng nội bộ sau khi kiểm tra. Giữ provider cũ để quay lại khi cần, không tự chuyển bản ghi sang nơi khác khi có lỗi.
 4. Với bài luyện nói, văn bản STT chỉ cho biết nội dung nghe được. Không dùng WER làm điểm phát âm, đặc biệt với giọng vùng miền và người học.
 
+Chỉ trỏ DHCB vào `vi-cpu` khi đã tách riêng bài Việt và đặt `SPEECH_ZIPFORMER=1` trong adapter. Các bài Anh tiếp tục dùng dịch vụ song ngữ. [TinyASR và VieNeu](research/models.md) có trạng thái thử nghiệm riêng. Không dùng tên TinyASR làm ID API khi chưa cài và kiểm trọng số.
+
 Hai repo ứng dụng và cấu hình production chưa thay đổi. Chỉ worker hoặc backend gọi dịch vụ.
 
 ## VieNeu nội bộ

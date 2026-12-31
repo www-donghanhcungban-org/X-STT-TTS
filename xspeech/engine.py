@@ -51,13 +51,21 @@ def path(root: Path, filename: str) -> str:
     return str(item)
 
 
-def local_tts(root: Path, threads: int) -> tuple[Any, Any]:
+def local_tts(root: Path, threads: int, vi_only: bool) -> tuple[Any, Any]:
     vi, en = root / models.VI, root / models.EN
     vits = sherpa.OfflineTtsVitsModelConfig(
         model=path(vi, "vi_VN-vais1000_low.onnx"),
         tokens=path(vi, "tokens.txt"),
         data_dir=path(vi, "espeak-ng-data"),
     )
+    vietnamese = sherpa.OfflineTtsConfig(
+        model=sherpa.OfflineTtsModelConfig(vits=vits, num_threads=threads),
+        rule_fsts=path(root / models.TN, "vietnamese_tn.fst"),
+    )
+    if not vietnamese.validate():
+        raise RuntimeError("Invalid Vietnamese TTS configuration")
+    if vi_only:
+        return sherpa.OfflineTts(vietnamese), None
     kokoro = sherpa.OfflineTtsKokoroModelConfig(
         model=path(en, "model.int8.onnx"),
         voices=path(en, "voices.bin"),
@@ -65,14 +73,10 @@ def local_tts(root: Path, threads: int) -> tuple[Any, Any]:
         data_dir=path(en, "espeak-ng-data"),
         lexicon=path(en, "lexicon-us-en.txt"),
     )
-    vietnamese = sherpa.OfflineTtsConfig(
-        model=sherpa.OfflineTtsModelConfig(vits=vits, num_threads=threads),
-        rule_fsts=path(root / models.TN, "vietnamese_tn.fst"),
-    )
     english = sherpa.OfflineTtsConfig(
         model=sherpa.OfflineTtsModelConfig(kokoro=kokoro, num_threads=threads)
     )
-    if not vietnamese.validate() or not english.validate():
+    if not english.validate():
         raise RuntimeError("Invalid TTS configuration")
     return sherpa.OfflineTts(vietnamese), sherpa.OfflineTts(english)
 
@@ -209,19 +213,21 @@ class Engine:
             raise ValueError("SPEECH_THREADS must be in 1..32")
         url = os.getenv("VIENEU_URL")
         self.remote = VieNeu(url, os.getenv("VIENEU_API_KEY", "")) if url else None
-        self.voices = [VAIS, *KOKORO, *(VIENEU if self.remote else {})]
-        if os.getenv("SPEECH_ZIPFORMER", "0") not in {"0", "1"}:
-            raise ValueError("SPEECH_ZIPFORMER must be 0 or 1")
+        vi_only = models.vietnamese_only()
+        self.voices = [VAIS, *([] if vi_only else KOKORO), *(VIENEU if self.remote else {})]
         self.zip = (
             zipformer(root / models.ZIP, threads) if os.getenv("SPEECH_ZIPFORMER") == "1" else None
         )
         device = os.getenv("SPEECH_DEVICE", "cpu")
         ct2 = os.getenv("SPEECH_CT2_DIR")
-        self.stt_models = ["whisper-local" if ct2 else "whisper-large-v3-turbo"]
+        self.stt_models: list[str] = []
+        if not vi_only:
+            self.stt_models.append("whisper-local" if ct2 else "whisper-large-v3-turbo")
         if self.zip:
             self.stt_models.append("zipformer-vi")
         self.ct2 = accelerated_whisper(Path(ct2), device, threads) if ct2 else None
-        if not ct2:
+        self.whisper: Any = None
+        if not ct2 and not vi_only:
             if device != "cpu":
                 raise ValueError("GPU requires SPEECH_CT2_DIR and the accelerated extra")
             files = root / models.WHISPER
@@ -242,12 +248,14 @@ class Engine:
             )
         )
         self.vad = sherpa.VoiceActivityDetector(config, buffer_size_in_seconds=30)
-        self.vi, self.en = local_tts(root, threads)
+        self.vi, self.en = local_tts(root, threads, vi_only)
 
     def speak(self, text: str, voice: str, fmt: audio.Format, speed: float) -> bytes:
         if voice in VIENEU and self.remote:
             return audio.encode(self.remote.generate(text, voice), 48000, fmt, speed)
         tts = self.vi if voice == VAIS else self.en
+        if tts is None:
+            raise ValueError("Voice disabled")
         pcm, rate = synthesize_local(tts, KOKORO.get(voice, 0), text, speed)
         return audio.encode(pcm, rate, fmt)
 
@@ -259,6 +267,8 @@ class Engine:
         if use_zip:
             language = "vi"
         elif self.ct2 is None:
+            if self.whisper is None:
+                raise ValueError("Whisper disabled")
             # Sherpa 1.13 reads language from the recognizer. The HTTP boundary
             # admits one STT request at a time. Always reset after a forced language.
             config = self.whisper.config

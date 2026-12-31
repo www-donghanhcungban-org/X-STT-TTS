@@ -34,6 +34,9 @@ def main() -> None:
     headers = {"Authorization": "Bearer " + os.environ["SPEECH_API_KEY"]}
     with httpx.Client(base_url=root, headers=headers, timeout=300, trust_env=False) as client:
         client.get("/readyz").raise_for_status()
+        catalog = client.get("/v1/models").raise_for_status().json()["data"]
+        vi_only = {entry["id"] for entry in catalog} == {"zipformer-vi", "x-tts"}
+        default_vi = "zipformer-vi" if vi_only else "whisper-1"
         for lang, voice, sentence in [
             (
                 "vi",
@@ -46,6 +49,8 @@ def main() -> None:
                 "Welcome to our first English lesson. Let us practice speaking together.",
             ),
         ]:
+            if vi_only and lang == "en":
+                continue
             before = time.monotonic()
             speech = client.post(
                 TTS,
@@ -88,7 +93,7 @@ def main() -> None:
                 STT,
                 files={"file": ("sample.webm", webm, "audio/webm")},
                 data={
-                    "model": os.getenv("SMOKE_VI_MODEL", "whisper-1")
+                    "model": os.getenv("SMOKE_VI_MODEL", default_vi)
                     if lang == "vi"
                     else "whisper-1",
                     "language": lang,

@@ -173,3 +173,26 @@ def test_no_silent_model_fallback(client, monkeypatch):
     monkeypatch.setattr(client.app.state.engine, "stt_models", ["zipformer-vi"])
     response = client.post(api.STT, files=FILES, data={"model": "zipformer-vi", "language": "en"})
     assert response.json()["error"]["code"] == "unsupported_language"
+
+
+def test_vi_only_requires_supported_model_and_voice(client, monkeypatch):
+    engine = client.app.state.engine
+    monkeypatch.setattr(engine, "stt_models", ["zipformer-vi"])
+    monkeypatch.setattr(engine, "voices", ["vi-vais"])
+    selected = []
+
+    def hear(data, language, model):
+        selected.append(model)
+        return Transcript(text="Chào", duration=1, language="vi", segments=[])
+
+    monkeypatch.setattr(engine, "transcribe", hear)
+    response = client.post(api.STT, files=FILES)
+    assert response.json() == {"text": "Chào"}
+    assert client.post(api.STT, files=FILES, data={"language": "en"}).status_code == 422
+    for model in ("whisper-1", "whisper-large-v3-turbo", "whisper-local"):
+        result = client.post(api.STT, files=FILES, data={"model": model})
+        assert result.status_code == 422
+        assert result.json()["error"]["code"] == "model_not_enabled"
+    assert selected == ["zipformer-vi"]
+    assert client.post(api.TTS, json={**PAYLOAD, "voice": "af_heart"}).status_code == 422
+    assert client.get("/v1/audio/voices").json() == {"voices": ["vi-vais"]}

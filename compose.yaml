@@ -3,6 +3,7 @@ services:
     build: .
     image: x-stt-tts:local
     environment:
+      SPEECH_PROFILE: ${SPEECH_PROFILE:-bilingual}
       SPEECH_ZIPFORMER: ${SPEECH_ZIPFORMER:-0}
     command: ["python", "-m", "xspeech.models"]
     volumes:
@@ -17,6 +18,7 @@ services:
         condition: service_completed_successfully
     environment:
       SPEECH_API_KEY: ${SPEECH_API_KEY:?generate a random key in .env}
+      SPEECH_PROFILE: ${SPEECH_PROFILE:-bilingual}
       SPEECH_ZIPFORMER: ${SPEECH_ZIPFORMER:-0}
       SPEECH_THREADS: ${SPEECH_THREADS:-2}
       VIENEU_URL: ${VIENEU_URL:-}

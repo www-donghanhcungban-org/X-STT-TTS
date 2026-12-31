@@ -23,3 +23,7 @@ Chọn phương án 1, giữ lựa chọn CT2 và VieNeu tự host. Cho phép ch
 ## Hệ quả và đường lùi
 
 Không nạp lại model mỗi câu, đổi lại cần bộ nhớ thường trực. Tải vượt giới hạn trả 429, chưa có hàng đợi bền. Ghim Sherpa 1.13.8 vì bản 2.0.4 cần frontend âm vị khác cho giọng Việt. Tắt các lựa chọn tăng tốc để dùng lại CPU. Nếu cần Xgold, dùng nhánh từ 426ffc4 với cấu hình cũ riêng. Chưa chuyển provider production hay ghi dữ liệu người dùng.
+
+## Cập nhật D-004
+
+Máy chỉ phục vụ tiếng Việt có thể bật `SPEECH_PROFILE=vi-cpu` cùng quyền chọn Zipformer. Không cài hoặc nạp Whisper và Kokoro. Từ chối yêu cầu rõ cho tiếng Anh và cấu hình CT2 trong chế độ này. Tránh nạp lười vì yêu cầu đầu tiên có thể chạm thời hạn của DHCB. Giữ song ngữ làm mặc định. Có thể khôi phục bằng cách chọn lại `bilingual`, cài bổ sung gói và khởi động lại.

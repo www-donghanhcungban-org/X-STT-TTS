@@ -38,6 +38,20 @@ uv run --locked uvicorn xspeech.api:create_app --factory --host 127.0.0.1 --port
 
 Để thử Zipformer, đặt `SPEECH_ZIPFORMER=1` **trước cả bước cài và chạy**. Dùng model `zipformer-vi` và `language=vi`. Máy cách ly có thể chép thư mục `models` đã chuẩn bị, hoặc đặt `SPEECH_BUNDLES` trỏ đến thư mục chứa các gói nguyên bản trong [danh sách băm](xspeech/models.py). Đường dẫn có sẵn được coi là đã cài, chỉ dùng thư mục đáng tin cậy. Dùng `uv run --offline --locked` khi đã lưu sẵn các phụ thuộc. Dịch vụ không tự tải trọng số lúc nhận yêu cầu.
 
+## Cấu hình gọn cho máy chỉ phục vụ tiếng Việt
+
+Dùng sau khi kiểm quyền trọng số Zipformer. Cấu hình này bỏ tải và nạp Whisper, Kokoro. Chỉ cung cấp STT `zipformer-vi`, giọng `vi-vais` và các giọng VieNeu nếu đã cấu hình. Khi bỏ trống trường model, API dùng Zipformer. Yêu cầu rõ `whisper-1`, tiếng Anh hoặc giọng chưa bật sẽ trả 422. Không dùng CT2 trong cấu hình này.
+
+Đặt các biến trong cùng shell trước khi cài **và** chạy. Với Compose, đặt chúng trước `docker compose up --build -d`. Cần khóa như phần trên.
+
+```bash
+export SPEECH_PROFILE=vi-cpu SPEECH_ZIPFORMER=1 SPEECH_THREADS=1
+uv run --locked python -m xspeech.models
+uv run --locked uvicorn xspeech.api:create_app --factory --host 127.0.0.1 --port 8766 --no-access-log
+```
+
+Trên máy thử, cấu hình này dùng khoảng 331–333 MiB RAM đỉnh của tiến trình chính. Xem [số đo và phân loại](docs/research/models.md) trước khi chọn. Nếu cần tiếng Anh, đặt lại `SPEECH_PROFILE=bilingual`, cài bổ sung các gói và khởi động lại. Đổi cấu hình không xóa trọng số đã có.
+
 ## Thử một vòng Việt → giọng nói → phụ đề
 
 Chạy trong terminal có cùng `SPEECH_API_KEY`. Chỉ dùng các câu hoặc bản ghi có quyền sử dụng.
@@ -60,6 +74,8 @@ curl -fsS "$base/audio/transcriptions" -H "Authorization: Bearer $SPEECH_API_KEY
 | `POST /v1/audio/speech` | JSON `input` tối đa 4.000 ký tự, `voice`, `model=x-tts` hoặc `tts-1`, `speed` 0,5–2. MP3 mặc định, WAV hoặc PCM s16le mono 24 kHz. Tối đa 600 giây trước đổi tốc độ |
 | `POST /v1/audio/transcriptions` | Multipart `file` tối đa 10 MiB và 300 giây, `language=vi/en/auto`, `model=whisper-1` chọn Whisper đã nạp. Hỗ trợ WAV, MP3, WebM/Opus, Ogg, FLAC, AAC và M4A tương thích đọc tuần tự |
 | `GET /openapi.json` | Đặc tả sinh từ mã. Tất cả trừ hai đường kiểm tra sức khỏe yêu cầu Bearer |
+
+Ví dụ trên dùng cấu hình song ngữ. Với `vi-cpu`, thay `model=whisper-1` bằng `model=zipformer-vi`.
 
 STT trả `{"text":"…"}` mặc định. Các dạng `text`, `verbose_json`, `srt`, `vtt` dùng chung văn bản. Mốc phụ đề theo **đoạn có tiếng nói**, chưa căn từng từ hay xác định người nói. Khoảng im lặng có thể trả chuỗi rỗng. Với video dài, tách cảnh trước khi gọi và cộng lại mốc đầu cảnh. Các endpoint này xử lý tệp hoàn chỉnh.
 
@@ -87,5 +103,7 @@ uv run --locked python -m scripts.benchmark recordings/labels.csv --language vi 
 ```
 
 CSV có ba cột `file,language,reference`. Đường dẫn tệp tương đối với CSV. Bỏ trống `reference` nếu chỉ đo thời gian. Script benchmark chỉ gọi loopback. Dùng một môi trường Python khác để đo nếu dịch vụ đang chạy cùng bộ phụ thuộc GPU, hoặc thêm `--extra accelerated` vào lệnh uv. Xem [cách đọc số đo](docs/research/models.md).
+
+Đo RAM đỉnh, thời gian nạp và trung vị STT/TTS trên Linux bằng `uv run --locked python -m scripts.profile_cpu recordings/labels.csv`. Chạy từng cấu hình trong tiến trình mới với cùng CSV tiếng Việt. Mặc định công cụ đo Zipformer, ba lượt và đọc câu có nhãn đầu tiên bằng VAIS. Có thể chọn `--model whisper-large-v3-turbo` với cấu hình song ngữ. Không cần chạy HTTP khi đo theo cách này.
 
 Mã dịch vụ theo MIT. Giọng và model tải riêng có điều khoản riêng. [NOTICE](NOTICE) có mẫu ghi công.

@@ -4,11 +4,13 @@
 
 Đã triển khai API nội bộ và thử CPU. Chưa triển khai production. Xgold được chuyển nguyên mã và migration từ 426ffc4 vào archive/xgold. Không có thao tác CSDL.
 
+Đã thêm cấu hình CPU thuần Việt, phân loại TinyASR và VieNeu, đo thêm Whisper Small và tài nguyên theo số luồng.
+
 ## Bằng chứng
 
 - [Đo STT và TTS](docs/research/models.md). Container chạy với UID 10001, mạng tắt và hệ thống tệp chỉ đọc, dùng thư mục model đã tải. Một lượt tổng hợp Việt đọc lại sai một âm tiết.
 - `bash scripts/dev-task.sh gate` kiểm bản wheel, mypy strict, Ruff, pytest và coverage cả nhánh. Các phép thử model thật riêng biệt trong README.
-- [D-001 đến D-003](docs/autopilot/DECISIONS.md) và [ADR 0016](docs/adr/0016-local-speech.md).
+- [D-001 đến D-004](docs/autopilot/DECISIONS.md) và [ADR 0016](docs/adr/0016-local-speech.md).
 
 ## Còn mở trước khi phục vụ thật
 

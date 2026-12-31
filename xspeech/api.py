@@ -222,8 +222,9 @@ def create_app(factory: Callable[[], Engine] = Engine) -> FastAPI:
     def transcriptions(
         file: Annotated[UploadFile, File()],
         model: Annotated[
-            Literal["whisper-large-v3-turbo", "whisper-1", "zipformer-vi", "whisper-local"], Form()
-        ] = "whisper-1",
+            Literal["whisper-large-v3-turbo", "whisper-1", "zipformer-vi", "whisper-local"] | None,
+            Form(),
+        ] = None,
         language: Annotated[Language, Form()] = "auto",
         response_format: Annotated[
             Literal["json", "text", "verbose_json", "srt", "vtt"], Form()
@@ -233,6 +234,11 @@ def create_app(factory: Callable[[], Engine] = Engine) -> FastAPI:
         if len(data) > MAX_UPLOAD:
             return error(413, "request_too_large")
         engine: Engine = app.state.engine
+        has_whisper = any(name.startswith("whisper-") for name in engine.stt_models)
+        if model is None:
+            model = "whisper-1" if has_whisper else "zipformer-vi"
+        if model == "whisper-1" and not has_whisper:
+            return error(422, "model_not_enabled")
         if model != "whisper-1" and model not in engine.stt_models:
             return error(422, "model_not_enabled")
         if model == "zipformer-vi" and language == "en":
