@@ -6,11 +6,11 @@ PR #54 (nháp, nhánh `feat/speech-server`) có API giọng nói nội bộ vớ
 
 Cấu hình `compact` dùng TinyASR và DongLao-TTS. Chủ dự án yêu cầu chuyển thành mặc định ngày 31/12/2026.
 
-`SPEECH_ENGLISH_STT=whisper` thêm Whisper cho tiếng Anh chạy song song, có dự phòng hai chiều. Tắt theo mặc định.
+Mặc định nạp thêm Whisper cho tiếng Anh, chạy song song và dự phòng hai chiều. `SPEECH_ENGLISH_STT=tinyasr` để bỏ.
 
 ## Bằng chứng
 
-- [Phép đo và 10 ứng viên](docs/research/models.md), [ADR 0017](docs/adr/0017-compact-profile.md), [D-001 đến D-007](docs/autopilot/DECISIONS.md).
+- [Phép đo và 10 ứng viên](docs/research/models.md), [ADR 0017](docs/adr/0017-compact-profile.md), [D-001 đến D-008](docs/autopilot/DECISIONS.md).
 - `bash scripts/dev-task.sh gate` xanh. `scripts.smoke` chạy với trọng số thật cho cả ba cấu hình.
 - `xt.py blueprint-status BLUEPRINT.md --run` chạy lại lệnh bằng chứng của từng mục đã tick.
 

@@ -4,7 +4,7 @@ Ngày đối chiếu và thử nghiệm 31/12/2026. Chỉ xét mô hình có đ�
 
 ## So sánh ngày 31/12/2026 với dữ liệu có nhãn
 
-**Kết luận.** Trên CPU, dùng TinyASR để nhận dạng và DongLao-TTS để đọc. Hai mô hình này tốt nhất hoặc ngang nhóm tốt nhất trong các phép đo dưới đây, nhẹ nhất và có giấy phép cho phép dùng thương mại. Cấu hình mặc định `compact` đóng gói cả hai. Giọng vẫn cần người nghe duyệt trước khi xuất bản.
+**Kết luận.** Trên CPU, dùng TinyASR để nhận dạng tiếng Việt, Whisper Turbo cho tiếng Anh và DongLao-TTS để đọc. TinyASR và DongLao tốt nhất hoặc ngang nhóm tốt nhất trong các phép đo dưới đây, nhẹ nhất và có giấy phép cho phép dùng thương mại. Cấu hình mặc định `compact` đóng gói cả ba. Giọng vẫn cần người nghe duyệt trước khi xuất bản.
 
 ### Nhận dạng
 
@@ -23,7 +23,7 @@ Tập kiểm thử [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC B
 - Các lượt chạy song song trên máy 4 CPU nên RTF chỉ để so tương đối. Whisper chỉ có 16 câu, sai số lớn.
 - Chênh lệch dưới 1 điểm giữa ba mô hình đầu chưa chắc có ý nghĩa thống kê với 100 câu. FLEURS là giọng đọc, chưa đại diện cho học viên, tiếng ồn hay điện thoại.
 - Zipformer nêu có dùng FLEURS khi huấn luyện. TinyASR nêu dữ liệu chính là YODAS v3. Tác giả TinyASR công bố WER 6,8% trên toàn bộ FLEURS tiếng Việt.
-- **Với tiếng Anh, Whisper Turbo chính xác hơn TinyASR** trên cùng 50 câu (6,91% so với 10,14%) nhưng chậm hơn khoảng 20 lần. TinyASR sai chủ yếu ở tên riêng và từ hiếm. Nếu bài học tiếng Anh cần độ chính xác hơn tốc độ, đặt `SPEECH_ENGLISH_STT=whisper`.
+- **Với tiếng Anh, Whisper Turbo chính xác hơn TinyASR** trên cùng 50 câu (6,91% so với 10,14%) nhưng chậm hơn khoảng 20 lần. TinyASR sai chủ yếu ở tên riêng và từ hiếm. Cấu hình mặc định dùng Whisper cho tiếng Anh. Đặt `SPEECH_ENGLISH_STT=tinyasr` nếu cần nhanh và nhẹ.
 - TinyASR bỏ mất một phần câu khi bản ghi rất nhỏ tiếng. Máy chủ tự tăng âm lượng khi đỉnh dưới 0,1. Trên 100 câu, WER tiếng Anh giảm từ 9,50% xuống 8,73%, tiếng Việt từ 5,17% xuống 5,07%. Khi hạ đỉnh xuống 0,005, tiếng Anh giảm từ 12,33% xuống 9,14% và số câu bị cắt giảm từ 4 xuống 0. Nhiễu trắng, nhiễu trầm và tiếng ù ở bốn mức âm lượng không sinh ra chữ. Các dòng TinyASR trong bảng đo trước khi có bước này.
 - Bước tăng âm lượng cũng áp dụng cho Whisper: trên cùng 50 câu tiếng Anh, WER giảm từ 6,91% xuống 5,62%.
 - WER tiếng Anh bao gồm khác biệt cách viết số, ví dụ “one-hundred percent” và “100%”.
@@ -59,7 +59,7 @@ Máy chủ HTTP trong không gian mạng chỉ có loopback, 2 luồng: sẵn s�
 
 Mỗi mức 16 yêu cầu, một câu ngắn hoặc một tệp FLEURS. Trước khi có hàng đợi, mức 4 người dùng có yêu cầu chờ tới 8,9 giây.
 
-Khi thêm `SPEECH_ENGLISH_STT=whisper` (hai mô hình song song, 2 luồng mỗi mô hình), RAM đỉnh là 2.541 MiB.
+Hai bảng trên đo với riêng TinyASR (`SPEECH_ENGLISH_STT=tinyasr`). Mặc định nạp thêm Whisper cho tiếng Anh, 2 luồng mỗi mô hình, RAM đỉnh là 2.541 MiB.
 
 | Tình huống | Trung vị | Lâu nhất |
 |---|---:|---:|
@@ -91,10 +91,10 @@ Khi tắt hàng đợi và gửi ba câu tiếng Anh cùng lúc, Whisper xử l�
 | Tình huống | Dùng để bắt đầu | Đối chứng đáng thử | Tiêu chí quyết định |
 |---|---|---|---|
 | DHCB, câu Việt ngắn | TinyASR trong cấu hình compact | Zipformer 150M, Eliana 2, ViStreamASR | Bỏ sót từ cuối, sai thanh điệu, độ trễ trên máy đích |
-| DHCB, học tiếng Anh | Cấu hình compact nếu cần nhanh, Whisper Turbo nếu cần chính xác. Giọng Anh của DongLao | Whisper Turbo và Kokoro, Distil-Whisper, Parakeet, KittenTTS | Âm cuối, tên riêng, giọng Anh/Mỹ, người Việt nói tiếng Anh |
+| DHCB, học tiếng Anh | Whisper Turbo trong cấu hình mặc định, TinyASR nếu cần nhanh. Giọng Anh của DongLao | Whisper Turbo và Kokoro, Distil-Whisper, Parakeet, KittenTTS | Âm cuối, tên riêng, giọng Anh/Mỹ, người Việt nói tiếng Anh |
 | X-Studio, tạo phụ đề | Whisper đa ngữ với VAD. Khi có GPU thử large-v3 và turbo cùng CT2 | PhoWhisper, Qwen3-ASR, ChunkFormer, căn chỉnh thêm bằng WhisperX | Sai tên, chữ số, độ lệch mốc và thời gian biên tập |
 | X-Studio, lời đọc Việt dài | DongLao. Thử nghe VieNeu v3 Turbo qua adapter nội bộ | ZeroTTS trên CPU, VoxCPM2 và MOSS-TTS v1.5 trên GPU | Đọc đủ câu, ngữ điệu nhất quán, âm sắc và quyền thương mại |
-| Máy yếu, ngoại tuyến | Cấu hình compact | Kokoro-Vietnamese-Lite và VieNeu Nano | RAM thực tế, thời gian khởi động, nhịp đọc số và chữ viết tắt |
+| Máy yếu, ngoại tuyến | Cấu hình compact với `SPEECH_ENGLISH_STT=tinyasr` | Kokoro-Vietnamese-Lite và VieNeu Nano | RAM thực tế, thời gian khởi động, nhịp đọc số và chữ viết tắt |
 
 ### Mức sẵn sàng của từng nhóm
 

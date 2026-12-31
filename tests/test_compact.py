@@ -149,7 +149,7 @@ def test_compact_engine(monkeypatch, root):
         "donglaotts.voices": Box(voice_ids=lambda: ["bich-tinh"]),
     }
     monkeypatch.setattr(compact.importlib, "import_module", modules.__getitem__)
-    settings = Settings.load({"SPEECH_PROFILE": "compact", "SPEECH_MODELS": str(root)})
+    settings = Settings.load({"SPEECH_ENGLISH_STT": "tinyasr", "SPEECH_MODELS": str(root)})
     service = engine.Engine(settings)
     assert service.stt_models == ["tinyasr"] and service.voices == ["dl-bich-tinh"]
     pcm, rate = service.donglao.generate("chào", "dl-bich-tinh")
@@ -170,6 +170,7 @@ def test_compact_engine(monkeypatch, root):
 def test_compact_installs_only_its_files(monkeypatch, tmp_path):
     seen = []
     monkeypatch.setenv("SPEECH_PROFILE", "compact")
+    monkeypatch.setenv("SPEECH_ENGLISH_STT", "tinyasr")
     monkeypatch.delenv("SPEECH_ZIPFORMER", raising=False)
     monkeypatch.setattr(models, "install", lambda *a: pytest.fail("sherpa bundle"))
     monkeypatch.setattr(models, "install_file", lambda root, name, cache: seen.append(name))

@@ -256,7 +256,7 @@ class Engine:
             self.tiny = TinyAsr(library, root, threads)
             self.donglao = DongLao(root, threads)
             self.stt_models.append("tinyasr")
-            if settings.english_stt == "whisper":
+            if settings.whisper_for_english:
                 self.whisper = whisper_turbo(root / models.WHISPER, threads)
                 self.vad = voice_detector(root)
                 self.stt_models.append("whisper-large-v3-turbo")

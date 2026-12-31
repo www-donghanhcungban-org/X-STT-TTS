@@ -111,7 +111,7 @@ def main() -> None:
     if settings.profile == "compact":
         for name in FILES:
             install_file(settings.models, name, settings.bundles)
-        if settings.english_stt == "whisper":
+        if settings.whisper_for_english:
             for name in (WHISPER, VAD):
                 install(settings.models, name, settings.bundles)
         return

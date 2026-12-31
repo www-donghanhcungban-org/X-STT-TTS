@@ -330,7 +330,7 @@ def create_app(
     )
     slots = {route: Slot(settings.queue, settings.queue_seconds) for route in (STT, TTS)}
     lanes = None
-    if settings.english_stt == "whisper":
+    if settings.whisper_for_english:
         lanes = Lanes(settings.queue, settings.queue_seconds)
         slots[STT] = lanes.entrance
 

@@ -22,7 +22,7 @@
 ### Thêm
 
 - Cấu hình `compact`: TinyASR và DongLao-TTS cho tiếng Việt và Anh, có mốc từng từ.
-- `SPEECH_ENGLISH_STT=whisper` chạy Whisper cho tiếng Anh song song với TinyASR cho tiếng Việt, tự chuyển sang mô hình còn lại khi lỗi hoặc bận. Tiêu đề `X-Speech-Model` ghi mô hình đã dùng.
+- Whisper cho tiếng Anh chạy song song với TinyASR cho tiếng Việt, bật mặc định, tắt bằng `SPEECH_ENGLISH_STT=tinyasr`. Tự chuyển sang mô hình còn lại khi lỗi hoặc bận. Tiêu đề `X-Speech-Model` ghi mô hình đã dùng.
 - Đặc tả `docs/openapi.json` và kiểm thử hợp đồng bằng Schemathesis.
 
 - Nhận dạng Whisper và Zipformer, Silero VAD, xuất JSON, chữ và phụ đề.

@@ -18,7 +18,7 @@ Giọng Việt mặc định khó nghe rõ, Whisper Turbo chậm trên CPU và s
 
 ## Quyết định
 
-Chọn phương án 1 làm cấu hình `compact`. Phương án này có WER thấp nhất, RAM thấp nhất và giấy phép rõ nhất trong [phép đo](../research/models.md). Ban đầu cấu hình này là tùy chọn. Cùng ngày, chủ dự án xem số đo và yêu cầu chuyển thành mặc định (D-006). `bilingual` và `vi-cpu` vẫn dùng được khi đặt rõ `SPEECH_PROFILE`.
+Chọn phương án 1 làm cấu hình `compact`. Phương án này có WER thấp nhất, RAM thấp nhất và giấy phép rõ nhất trong [phép đo](../research/models.md). Ban đầu cấu hình này là tùy chọn. Cùng ngày, chủ dự án xem số đo và yêu cầu chuyển thành mặc định (D-006). Chủ dự án sau đó yêu cầu thêm Whisper cho tiếng Anh, có dự phòng hai chiều, và bật mặc định (D-007, D-008). `SPEECH_ENGLISH_STT=tinyasr` trả về bản nhẹ khoảng 350 MiB RAM. `bilingual` và `vi-cpu` vẫn dùng được khi đặt rõ `SPEECH_PROFILE`.
 
 - TinyASR không có bản đóng gói cho Python. Build thư viện từ commit cố định và gọi qua C API, kiểm phiên bản lúc nạp. Trọng số lấy cùng commit, có SHA-256.
 - DongLao dùng gói `donglaotts-rs` ghim phiên bản. Chỉ mở các giọng dựng sẵn. Không mở chức năng sao chép giọng.

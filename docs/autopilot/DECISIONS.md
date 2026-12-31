@@ -50,3 +50,10 @@
 - Chọn: Nạp hai mô hình trong một tiến trình, mỗi mô hình một hàng đợi, dự phòng hai chiều, bật bằng SPEECH_ENGLISH_STT
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu chạy song song và có dự phòng. Bên gọi không phải đổi mã. Để tùy chọn vì RAM đỉnh đo được là 2,5 GiB, mức mà X-Studio không cần.
 - Đường lùi: Bỏ SPEECH_ENGLISH_STT và khởi động lại.
+
+### D-008 · 2026-12-31T09:27:28+00:00 · Có bật Whisper cho tiếng Anh theo mặc định không?
+
+- Phương án: (1) Bật mặc định, SPEECH_ENGLISH_STT=tinyasr để bỏ · (2) Giữ là tùy chọn
+- Chọn: Bật mặc định, SPEECH_ENGLISH_STT=tinyasr để bỏ
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu. Tiếng Anh sai ít hơn (6,91% so với 10,14% trên 50 câu). Chấp nhận RAM đỉnh 2,5 GiB và khoảng 4 giây mỗi câu tiếng Anh.
+- Đường lùi: Đặt SPEECH_ENGLISH_STT=tinyasr và khởi động lại.

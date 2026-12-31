@@ -15,7 +15,7 @@ from xspeech.engine import Transcript
 
 KEY = secrets.token_hex(16)
 FILES = {"file": ("a.wav", b"en", "audio/wav")}
-DUAL = {"SPEECH_API_KEY": KEY, "SPEECH_ENGLISH_STT": "whisper"}
+DUAL = {"SPEECH_API_KEY": KEY}
 
 
 class Fake:
@@ -146,9 +146,13 @@ def test_each_model_runs_one_request_at_a_time():
 
 
 def test_only_the_compact_profile_can_add_whisper():
-    assert Settings.load({}).english_stt == "tinyasr"
+    assert Settings.load({}).whisper_for_english
+    # Compose passes an empty value when the variable is unset.
+    assert Settings.load({"SPEECH_ENGLISH_STT": ""}).whisper_for_english
+    assert not Settings.load({"SPEECH_ENGLISH_STT": "tinyasr"}).whisper_for_english
+    assert not Settings.load({"SPEECH_PROFILE": "bilingual"}).whisper_for_english
     with pytest.raises(ValueError, match="SPEECH_PROFILE=compact"):
-        Settings.load({**DUAL, "SPEECH_PROFILE": "bilingual"})
+        Settings.load({"SPEECH_ENGLISH_STT": "whisper", "SPEECH_PROFILE": "bilingual"})
     with pytest.raises(ValueError, match="SPEECH_ENGLISH_STT"):
         Settings.load({"SPEECH_ENGLISH_STT": "other"})
 
@@ -156,11 +160,15 @@ def test_only_the_compact_profile_can_add_whisper():
 def test_installer_adds_whisper(monkeypatch):
     bundles = []
     monkeypatch.delenv("SPEECH_PROFILE", raising=False)
-    monkeypatch.setenv("SPEECH_ENGLISH_STT", "whisper")
+    monkeypatch.delenv("SPEECH_ENGLISH_STT", raising=False)
     monkeypatch.setattr(models, "install_file", lambda *a: None)
     monkeypatch.setattr(models, "install", lambda root, name, cache: bundles.append(name))
     models.main()
     assert bundles == [models.WHISPER, models.VAD]
+    bundles.clear()
+    monkeypatch.setenv("SPEECH_ENGLISH_STT", "tinyasr")
+    models.main()
+    assert bundles == []
 
 
 def test_engine_loads_both(monkeypatch, tmp_path):
