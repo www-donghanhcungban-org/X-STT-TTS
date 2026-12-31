@@ -5,6 +5,7 @@
 ### Bảo mật
 
 - Ghi rõ trọng số Zipformer 30M cấm dùng thương mại (CC BY-NC-ND 4.0).
+- Image dùng Debian 13 và FFmpeg 8.1.4 tự dịch chỉ có âm thanh, bỏ 18 mục CRITICAL. Image không còn đọc WMA, DTS, TrueHD và QDM2.
 - Hạn mức theo địa chỉ IP, tính trước khi kiểm khóa. Ghim digest cho image nền.
 
 ### Thay đổi

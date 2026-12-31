@@ -1,0 +1,91 @@
+name: Checks
+
+# Phần kiểm bổ sung cho ci.yml: image và giấy phép. Lịch hằng tuần bắt những thứ
+# đổi khi mã đứng yên: lỗ hổng mới, liên kết chết, bản Rust cũ, bước cài đặt hỏng.
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TRIVY: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 # 0.77.0
+  LYCHEE: lycheeverse/lychee@sha256:8ee9f98d9812310c5b20b14b8f805df0360acce988ea3cb50fcb3a6a8505643f # 0.25.0
+
+jobs:
+  image-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t x-stt-tts:scan .
+      - run: docker save x-stt-tts:scan -o "$RUNNER_TEMP/image.tar"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: FFmpeg của image đọc được các định dạng nhận vào
+        run: bash scripts/check-image-audio.sh docker run --rm -i --network none x-stt-tts:scan ffmpeg
+      - name: Không có lỗ hổng nghiêm trọng
+        run: >
+          docker run --rm -v "$RUNNER_TEMP:/scan:ro" "$TRIVY"
+          image --input /scan/image.tar --severity CRITICAL --exit-code 1
+
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
+          key: licenses-${{ runner.os }}-0.22.3
+      - run: rustup toolchain install
+      - run: cargo install --locked cargo-deny@0.22.3
+      - run: cargo deny --locked check licenses
+
+  # Cài như trên VPS rồi nói và nghe thật hai câu, với trọng số tải mới.
+  install:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/install-vps.sh
+      - run: docker compose --env-file .env.speech.local exec -T speech xspeech smoke
+
+  weekly:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - run: cargo install --locked cargo-audit@0.23.0
+      - run: cargo audit
+      - name: Rust ghim không cũ hơn bản ổn định quá hai bản
+        if: success() || failure()
+        run: |
+          pinned=$(sed -n 's/^channel = "1\.\([0-9]*\)\..*/\1/p' rust-toolchain.toml)
+          stable=$(curl -fsS https://static.rust-lang.org/dist/channel-rust-stable.toml \
+            | sed -n '/^\[pkg.rustc\]/,/^version/s/^version = "1\.\([0-9]*\)\..*/\1/p')
+          echo "pinned 1.$pinned, stable 1.$stable"
+          [ -n "$pinned" ] && [ -n "$stable" ] && [ $((stable - pinned)) -le 2 ]
+      # Trivy không thấy FFmpeg tự dịch, nên phải theo bản vá của nhánh đang ghim ở đây.
+      - name: FFmpeg ghim là bản vá mới nhất của nhánh
+        if: success() || failure()
+        run: |
+          pinned=$(sed -n 's/^version=//p' scripts/build-ffmpeg.sh)
+          latest=$(git ls-remote --refs --tags https://github.com/FFmpeg/FFmpeg "n${pinned%.*}.*" \
+            | sed 's#.*/n##' | grep -xE '[0-9.]+' | sort -V | tail -1)
+          echo "pinned $pinned, latest $latest"
+          [ -n "$latest" ] && [ "$pinned" = "$latest" ]
+          # Nhánh hết được vá thì biến khỏi trang tải.
+          curl -fsS https://ffmpeg.org/download.html | grep -F "ffmpeg-$pinned.tar.xz" > /dev/null
+      - name: Liên kết ra ngoài còn sống
+        if: success() || failure()
+        run: >
+          docker run --rm -v "$PWD:/repo:ro" -w /repo "$LYCHEE"
+          --no-progress --accept '200..=299,403,429' README.md CONTRIBUTING.md SECURITY.md docs/integration.md docs/ops docs/research

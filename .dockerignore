@@ -5,6 +5,7 @@
 !LICENSE
 !NOTICE
 !docs/openapi.json
+!scripts/build-ffmpeg.sh
 !scripts/fetch-sherpa.sh
 !src/
 !tests/*.rs
