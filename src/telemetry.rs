@@ -118,12 +118,33 @@ pub fn log(level: Level, message: &str, trace: Option<&Trace>, fields: Value) {
     let _ = writeln!(std::io::stderr().lock(), "{text}");
 }
 
+/// Standard fields for an error, with the errors that led to it.
+pub fn exception(kind: &str, error: &dyn std::error::Error) -> Value {
+    let causes: Vec<String> =
+        std::iter::successors(error.source(), |cause| cause.source()).map(ToString::to_string).collect();
+    json!({
+        "exception.type": kind,
+        "exception.message": error.to_string(),
+        "exception.causes": causes,
+    })
+}
+
+/// Names of the functions that led here. Holds no values.
+pub fn stack() -> String {
+    std::backtrace::Backtrace::force_capture().to_string()
+}
+
 /// Log where a panic happened, not its message: libraries may quote their input.
 pub fn install_panic_hook() {
     std::panic::set_hook(Box::new(|info| {
         let place = info.location().map(|at| format!("{}:{}", at.file(), at.line()));
         let trace = Trace::current();
-        let fields = json!({"exception.type": "panic", "exception.location": place});
+        let fields = json!({
+            "exception.type": "panic",
+            "exception.message": "withheld, it may quote the request",
+            "exception.location": place,
+            "exception.stacktrace": stack(),
+        });
         log(Level::Error, "unhandled error", trace.as_ref(), fields);
     }));
 }
@@ -161,6 +182,34 @@ mod tests {
         assert_eq!(trace.clone().scope(Trace::current), Some(trace.clone()));
         let _ = std::panic::catch_unwind(|| trace.scope(|| std::panic::resume_unwind(Box::new(1))));
         assert_eq!(Trace::current(), None);
+    }
+
+    #[test]
+    fn an_error_keeps_its_causes() {
+        #[derive(Debug)]
+        struct Outer(std::io::Error);
+        impl std::fmt::Display for Outer {
+            fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("cannot load")
+            }
+        }
+        impl std::error::Error for Outer {
+            fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+                Some(&self.0)
+            }
+        }
+        let fields = exception("Load", &Outer(std::io::Error::other("disk is full")));
+        assert_eq!(fields["exception.type"], "Load");
+        assert_eq!(fields["exception.message"], "cannot load");
+        assert_eq!(fields["exception.causes"], json!(["disk is full"]));
+        assert!(stack().contains("an_error_keeps_its_causes"));
+    }
+
+    #[test]
+    fn times_are_utc() {
+        let entry: Value = serde_json::from_str(&line(Level::Info, "m", None, &json!({}))).unwrap();
+        let time = entry["time"].as_str().unwrap();
+        assert!(time.ends_with('Z') && time.parse::<jiff::Timestamp>().is_ok(), "{time}");
     }
 
     #[test]

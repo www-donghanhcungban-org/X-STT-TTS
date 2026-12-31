@@ -39,13 +39,16 @@ fn run_server() -> ExitCode {
     let fields = json!({"profile": settings.profile.name(), "threads": settings.threads});
     telemetry::log(Level::Info, "starting", None, fields);
     let served = Engine::open(&settings)
-        .map_err(|error| ("cannot load the models", error.to_string()))
+        .map_err(|error| ("cannot load the models", telemetry::exception("Load", &error)))
         .map(|engine| api::router(Arc::new(engine), &settings, &key))
         .and_then(|router| {
-            serve::run(router, &settings).map_err(|error| ("cannot serve", error.to_string()))
+            serve::run(router, &settings)
+                .map_err(|error| ("cannot serve", telemetry::exception("Serve", &error)))
         });
-    if let Err((message, error)) = served {
-        telemetry::log(Level::Error, message, None, json!({"error": error}));
+    if let Err((message, mut fields)) = served {
+        fields["error"] = fields["exception.message"].clone();
+        fields["exception.stacktrace"] = telemetry::stack().into();
+        telemetry::log(Level::Error, message, None, fields);
         return ExitCode::FAILURE;
     }
     // A call that outlived the drain period may still run. Do not wait for it.
