@@ -82,8 +82,8 @@ jobs:
       - run: bash scripts/dev-task.sh gate
       - run: cargo audit
       - run: node --check examples/dhcb.mjs
-      - run: docker build -t x-stt-tts:ci .
-      - run: docker run --rm --network=none --read-only --cap-drop ALL x-stt-tts:ci xspeech --help
+      - run: docker build -t x-speech:ci .
+      - run: docker run --rm --network=none --read-only --cap-drop ALL x-speech:ci xspeech --help
 
   # Phần Whisper qua CTranslate2 dịch lâu nên tách riêng. Không cần trọng số hay GPU.
   speech-accelerated:
@@ -119,8 +119,8 @@ jobs:
       - run: rustup toolchain install
       - run: bash scripts/fetch-sherpa.sh
       - run: cargo test --locked
-      - run: docker build -t x-stt-tts:ci .
-      - run: docker run --rm --network=none --read-only --cap-drop ALL x-stt-tts:ci xspeech --help
+      - run: docker build -t x-speech:ci .
+      - run: docker run --rm --network=none --read-only --cap-drop ALL x-speech:ci xspeech --help
 
   quality:
     defaults:

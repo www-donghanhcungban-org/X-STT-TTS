@@ -6,7 +6,7 @@
 
 ## 1. Dự án này
 
-- **Tên / mục tiêu:** X-STT-TTS — máy chủ giọng nói Việt và Anh trên CPU hoặc GPU do người dùng tự vận hành cho X-Studio và DHCB.
+- **Tên / mục tiêu:** X-Speech — máy chủ giọng nói Việt và Anh trên CPU hoặc GPU do người dùng tự vận hành cho X-Studio và DHCB.
 - **Hồ sơ khung:** `api-service` · **Quy mô:** S.
 - **Blueprint:** `BLUEPRINT.md` (sinh bằng `python3 .xtemplates/scripts/xt.py compose ...`) — phạm vi chất lượng đã thống nhất.
 - **Stack thật:** đọc `package.json` / `pyproject.toml` / `go.mod` / CI — **không hỏi người điều đã có trong code**. Lệnh chuẩn ở `xt.yaml`.

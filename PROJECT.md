@@ -1,4 +1,4 @@
-# Phạm vi X-STT-TTS
+# Phạm vi X-Speech
 
 Máy chủ nội bộ nhận âm thanh và trả chữ hoặc phụ đề, nhận chữ và trả âm thanh. Ưu tiên Việt–Anh, tự vận hành được trên CPU, có đường dùng trọng số cục bộ trên GPU. Không yêu cầu dịch vụ AI bên ngoài. Mốc này không chuyển lưu lượng người dùng thật.
 

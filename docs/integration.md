@@ -19,7 +19,7 @@ X_SPEECH_STT=1
 ```
 
 - `X_SPEECH_TTS=1` chỉ đọc thay khi nhà cung cấp chính của DHCB lỗi. Nên bật cờ này trước.
-- `X_SPEECH_STT=1` đưa bản ghi của người học qua X-STT-TTS trước, lỗi thì quay về nhà cung cấp. Đo trên giọng người học thật trước khi bật.
+- `X_SPEECH_STT=1` đưa bản ghi của người học qua X-Speech trước, lỗi thì quay về nhà cung cấp. Đo trên giọng người học thật trước khi bật.
 - Khóa nằm trong `.env.speech.local` của từng VPS. Không đưa khóa vào Vite hay trình duyệt.
 - Văn bản STT chỉ cho biết nội dung nghe được. Không dùng WER làm điểm phát âm.
 
@@ -78,9 +78,9 @@ Chỉ worker hoặc backend gọi dịch vụ, không gọi từ trình duyệt.
 
 ## VieNeu nội bộ
 
-Chọn [VieNeu v3 Turbo](https://github.com/pnnbao97/VieNeu-TTS/blob/63aead5deb7b21c1301c6e4dcd6be1edf19a1bbb/apps/openai_speech.py) với các trọng số cục bộ và giọng đã được phép sử dụng. Trong repo VieNeu đã cài, chạy `uv run python -m apps.openai_speech`, cấu hình CPU hoặc GPU theo repo đó. Giới hạn địa chỉ lắng nghe và đặt khóa riêng `VIENEU_API_KEY`. Tại X-STT-TTS, đặt cùng khóa VieNeu và `VIENEU_URL` là URL gốc nội bộ, ví dụ `http://127.0.0.1:8000` nếu hai tiến trình chung máy. Không thêm `/v1`. Chỉ bật khi đã kiểm tra chính sách lưu dữ liệu và quyền giọng.
+Chọn [VieNeu v3 Turbo](https://github.com/pnnbao97/VieNeu-TTS/blob/63aead5deb7b21c1301c6e4dcd6be1edf19a1bbb/apps/openai_speech.py) với các trọng số cục bộ và giọng đã được phép sử dụng. Trong repo VieNeu đã cài, chạy `uv run python -m apps.openai_speech`, cấu hình CPU hoặc GPU theo repo đó. Giới hạn địa chỉ lắng nghe và đặt khóa riêng `VIENEU_API_KEY`. Tại X-Speech, đặt cùng khóa VieNeu và `VIENEU_URL` là URL gốc nội bộ, ví dụ `http://127.0.0.1:8000` nếu hai tiến trình chung máy. Không thêm `/v1`. Chỉ bật khi đã kiểm tra chính sách lưu dữ liệu và quyền giọng.
 
-Hai ID `vi-haidang`, `vi-maianh` chọn Hải Đăng và Mai Anh. Yêu cầu dùng PCM 48 kHz để tránh WAV có độ dài chưa xác định. FFmpeg đổi tốc độ và đóng gói cho X-Studio. Không chuyển tiếp khóa gọi X-STT-TTS sang VieNeu. Không dùng dịch vụ trả phí. Nếu chỉ muốn xử lý trong một tiến trình, để trống hai biến VieNeu.
+Hai ID `vi-haidang`, `vi-maianh` chọn Hải Đăng và Mai Anh. Yêu cầu dùng PCM 48 kHz để tránh WAV có độ dài chưa xác định. FFmpeg đổi tốc độ và đóng gói cho X-Studio. Không chuyển tiếp khóa gọi X-Speech sang VieNeu. Không dùng dịch vụ trả phí. Nếu chỉ muốn xử lý trong một tiến trình, để trống hai biến VieNeu.
 
 ## Phục hồi và giới hạn
 

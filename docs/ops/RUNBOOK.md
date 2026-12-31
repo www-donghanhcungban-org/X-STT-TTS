@@ -16,7 +16,7 @@ Với bản cài này, thêm `--env-file .env.speech.local` vào mọi lệnh `d
 
 ```bash
 docker compose build
-docker tag x-stt-tts:local "x-stt-tts:$(git rev-parse --short HEAD)"
+docker tag x-speech:local "x-speech:$(git rev-parse --short HEAD)"
 docker compose up -d
 curl -fsS http://127.0.0.1:8766/readyz
 xspeech smoke
@@ -26,10 +26,10 @@ xspeech smoke
 
 ## Quay lại bản trước
 
-Giữ image và volume trọng số của bản trước. Không có cơ sở dữ liệu nên không cần khôi phục dữ liệu.
+Giữ image và volume trọng số của bản trước. Bản dựng trước khi đổi tên dự án mang nhãn `x-stt-tts:<commit>`. Không có cơ sở dữ liệu nên không cần khôi phục dữ liệu.
 
 ```bash
-docker tag x-stt-tts:<commit trước> x-stt-tts:local
+docker tag x-speech:<commit trước> x-speech:local
 docker compose up -d --no-build
 curl -fsS http://127.0.0.1:8766/readyz
 ```

@@ -1,4 +1,4 @@
-# X-STT-TTS
+# X-Speech
 
 @AGENTS.md
 

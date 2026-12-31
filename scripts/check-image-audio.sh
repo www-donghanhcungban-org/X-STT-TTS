@@ -39,14 +39,17 @@ reads float.wav -c:a pcm_f32le
 reads ima.wav -c:a adpcm_ima_wav
 reads g722.wav -c:a adpcm_g722 -ar 16000
 reads g726.wav -c:a adpcm_g726 -ar 8000
+reads gsm.wav -c:a libgsm_ms -ar 8000
 reads mp3.mp3
 reads opus.ogg -c:a libopus
 reads vorbis.ogg -c:a libvorbis
+reads speex.ogg -c:a libspeex -ar 16000
 reads flac.flac
 reads aac.aac -c:a aac
 reads opus.webm -c:a libopus
 reads vorbis.webm -c:a libvorbis
 reads aac.mkv -c:a aac
+reads ac3.mkv -c:a ac3
 reads aac.m4a -c:a aac -movflags faststart
 reads fragments.mp4 -c:a aac -movflags frag_keyframe+empty_moov
 reads alac.m4a -c:a alac -movflags faststart
