@@ -36,3 +36,21 @@ next-env.d.ts
 
 # Công cụ quy trình: trạng thái autopilot cục bộ, settings cá nhân
 .claude/settings.local.json
+
+# Python, bộ trọng số và dữ liệu giọng nói cục bộ
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+dist/
+/models/
+/recordings/
+*.onnx
+*.wav
+*.mp3
+*.webm
+*.m4a
+*.ogg

@@ -1,2 +1,7 @@
-npx lint-staged
-npm run type-check
+set -e
+bash scripts/dev-task.sh gate
+if ! git diff --cached --quiet -- archive/xgold; then
+  cd archive/xgold
+  npx --no-install lint-staged
+  npm run type-check
+fi

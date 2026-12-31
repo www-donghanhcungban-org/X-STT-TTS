@@ -1,0 +1,59 @@
+# Nhật ký quyết định tự duyệt
+
+> Ghi bởi `xt.py loop decide`. Phiên chính tự duyệt điểm quyết định theo tiêu chí chất lượng cuối (`LOOP-STOP-018`, ADR-0008 của khung). Người xem lại bất cứ lúc nào; đổi ý → quyết định mới ghi "thay D-NNN", không sửa mục cũ. Chủ dự án quyết đề xuất "Khi chạy thật" bằng `xt.py loop decide-prod` (mục mới), không đổi nhãn dòng cũ.
+
+### D-001 · 2026-12-31T05:41:38+00:00 · Đặt dịch vụ giọng nói ở đâu?
+
+- Phương án: (1) Dịch vụ độc lập tại gốc, lưu Xgold trong archive/xgold · (2) Gắn STT/TTS vào Next.js Xgold
+- Chọn: Dịch vụ độc lập tại gốc, lưu Xgold trong archive/xgold
+- Lý do (tiêu chí chất lượng cuối): Hai sản phẩm không chung dữ liệu hay vòng đời. Giữ bản cũ và toàn bộ migration để khôi phục.
+- Đường lùi: Phục hồi cây tại 426ffc4 trên một nhánh riêng, không đụng DB.
+
+### D-002 · 2026-12-31T05:41:44+00:00 · Chọn bộ suy luận nào cho CPU song ngữ?
+
+- Phương án: (1) Whisper turbo + Silero VAD + Mimic3 VAIS + Kokoro qua sherpa-onnx, cho phép VieNeu nội bộ · (2) faster-whisper + Piper Lessac + nhiều runtime riêng
+- Chọn: Whisper turbo + Silero VAD + Mimic3 VAIS + Kokoro qua sherpa-onnx, cho phép VieNeu nội bộ
+- Lý do (tiêu chí chất lượng cuối): Một runtime CPU, trọng số tải có kiểm tra, giọng Việt có ghi rõ CC BY 4.0, tách VieNeu ra để đánh giá chất lượng. Bản Piper của Sherpa dựa trên Lessac.
+- Đường lùi: Thay backend sau hợp đồng HTTP, giữ provider hiện hành của hai ứng dụng.
+
+### D-003 · 2026-12-31T05:54:45+00:00 · Xử lý tiếng Việt trên CPU và tăng tốc GPU như thế nào?
+
+- Phương án: (1) Thêm Zipformer theo lựa chọn rõ ràng và CTranslate2 cục bộ cho CPU hoặc CUDA · (2) Dùng duy nhất Whisper Turbo trên CPU
+- Chọn: Thêm Zipformer theo lựa chọn rõ ràng và CTranslate2 cục bộ cho CPU hoặc CUDA
+- Lý do (tiêu chí chất lượng cuối): Cùng 10,041 giây mẫu Việt, lượt đầu Zipformer chạy 2,846 giây, Whisper 49,198 giây. Giữ quyền chọn theo ngôn ngữ, chờ kiểm tra quyền trên trọng số chuyên Việt và chờ đo GPU thật.
+- Đường lùi: Tắt SPEECH_ZIPFORMER, bỏ SPEECH_CT2_DIR và dùng SPEECH_DEVICE=cpu.
+
+### D-004 · 2026-12-31T06:08:22+00:00 · Giảm tài nguyên cho yêu cầu thuần Việt bằng cách nào?
+
+- Phương án: (1) Cấu hình vi-cpu chỉ nạp Zipformer, VAD, VAIS và luật đọc Việt, giữ song ngữ mặc định · (2) Nạp lười mọi mô hình khi có yêu cầu đầu tiên · (3) Luôn nạp cả hai ngôn ngữ
+- Chọn: Cấu hình vi-cpu chỉ nạp Zipformer, VAD, VAIS và luật đọc Việt, giữ song ngữ mặc định
+- Lý do (tiêu chí chất lượng cuối): Các gói Whisper Turbo và Kokoro chiếm hơn 1 GiB trên đĩa. Cấu hình tường minh giữ thời gian phản hồi ổn định khi chạy, tránh đổi model âm thầm và cho phép kiểm quyền riêng. Vẫn cần bật Zipformer.
+- Đường lùi: Bỏ SPEECH_PROFILE, cài lại các gói song ngữ và khởi động lại.
+
+### D-005 · 2026-12-31T07:50:27+00:00 · Chọn mô hình nào cho cấu hình CPU song ngữ có quyền thương mại?
+
+- Phương án: (1) TinyASR và DongLao-TTS trong cấu hình tùy chọn compact, giữ bilingual mặc định · (2) VietASR 68M và Supertonic 3 trên Sherpa · (3) Đổi mặc định sang compact ngay
+- Chọn: TinyASR và DongLao-TTS trong cấu hình tùy chọn compact, giữ bilingual mặc định
+- Lý do (tiêu chí chất lượng cuối): WER tiếng Việt 5,17% trên 100 câu FLEURS, giọng nghe lại sai 0-3% so với 27-29% của VAIS, RAM 346 MiB, giấy phép Apache-2.0 và MIT. Người dùng muốn tự chọn từ 10 ứng viên và chưa nghe duyệt nên chưa đổi mặc định.
+- Đường lùi: Đặt SPEECH_PROFILE=bilingual và khởi động lại.
+
+### D-006 · 2026-12-31T08:57:45+00:00 · Cấu hình mặc định của máy chủ là gì?
+
+- Phương án: (1) compact (TinyASR và DongLao-TTS) · (2) Giữ bilingual (Whisper, Kokoro, VAIS)
+- Chọn: compact (TinyASR và DongLao-TTS)
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu chuyển sau khi xem số đo. WER tiếng Việt 5,17% so với khoảng 16,5%, giọng Việt nghe lại sai 0-2,8% so với 27-29%, RAM khoảng 350 MiB.
+- Đường lùi: Đặt SPEECH_PROFILE=bilingual, chạy lại bước cài trọng số và khởi động lại.
+
+### D-007 · 2026-12-31T09:23:32+00:00 · Thêm Whisper cho tiếng Anh như thế nào?
+
+- Phương án: (1) Nạp hai mô hình trong một tiến trình, mỗi mô hình một hàng đợi, dự phòng hai chiều, bật bằng SPEECH_ENGLISH_STT · (2) Chạy hai máy chủ và để bên gọi tự chọn · (3) Bật Whisper cho mọi máy chủ compact
+- Chọn: Nạp hai mô hình trong một tiến trình, mỗi mô hình một hàng đợi, dự phòng hai chiều, bật bằng SPEECH_ENGLISH_STT
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu chạy song song và có dự phòng. Bên gọi không phải đổi mã. Để tùy chọn vì RAM đỉnh đo được là 2,5 GiB, mức mà X-Studio không cần.
+- Đường lùi: Bỏ SPEECH_ENGLISH_STT và khởi động lại.
+
+### D-008 · 2026-12-31T09:27:28+00:00 · Có bật Whisper cho tiếng Anh theo mặc định không?
+
+- Phương án: (1) Bật mặc định, SPEECH_ENGLISH_STT=tinyasr để bỏ · (2) Giữ là tùy chọn
+- Chọn: Bật mặc định, SPEECH_ENGLISH_STT=tinyasr để bỏ
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu. Tiếng Anh sai ít hơn (6,91% so với 10,14% trên 50 câu). Chấp nhận RAM đỉnh 2,5 GiB và khoảng 4 giây mỗi câu tiếng Anh.
+- Đường lùi: Đặt SPEECH_ENGLISH_STT=tinyasr và khởi động lại.

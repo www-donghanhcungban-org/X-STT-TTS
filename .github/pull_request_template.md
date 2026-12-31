@@ -18,14 +18,10 @@ Nội dung bám theo Definition of Done (KHUNG-1) + cổng commit/merge (KHUNG-2
 
 ## Cổng chất lượng (Definition of Done)
 
-- [ ] Chạy đúng **tiêu chí chấp nhận** của tính năng (đối chiếu `PROJECT.md`)
-- [ ] `lint` 0 cảnh báo · `type-check` sạch · `format:check` đạt · `build` OK
-- [ ] Có **test** cho logic quan trọng (gồm **ca biên**) và **toàn bộ test xanh**
-- [ ] Xử lý đủ trạng thái **lỗi / rỗng / đang tải** trên UI
-- [ ] Chạy được trên **điện thoại lẫn máy tính** (responsive, vùng chạm ≥ 44px)
-- [ ] Đạt **ngân sách hiệu năng** (Lighthouse CI xanh / Core Web Vitals trong ngưỡng)
-- [ ] **Accessibility**: lint `jsx-a11y` sạch, axe không lỗi nghiêm trọng, dùng được bằng bàn phím
-- [ ] Hiển thị đúng ở **cả hai chế độ nền** (Dark blue mặc định + Light)
+- [ ] Đối chiếu tiêu chí trong PROJECT.md và ghi kết quả của `scripts/dev-task.sh gate`.
+- [ ] Nếu đổi mô hình, đính kèm bản quyền trọng số, cấu hình máy, RTF, WER và kết quả nghe thử.
+- [ ] Nếu đổi API, kiểm tra hợp đồng X-Studio và DHCB, bao gồm cả lỗi và giới hạn tải.
+- [ ] Nếu sửa giao diện Xgold, kiểm tra Lighthouse, axe, desktop, mobile và cả hai theme.
 - [ ] Không còn **bí mật** hay **code rác** (console.log debug, code chết)
 - [ ] Đã **tự review diff** một lượt (đúng mục tiêu, không sửa nhầm)
 

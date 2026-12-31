@@ -1,24 +1,34 @@
-Xgold
+X-STT-TTS
 Copyright (c) 2026 www-donghanhcungban-org
+Mã dịch vụ theo MIT, xem LICENSE. X-Templates thuộc chủ sở hữu tương ứng.
+Xgold có NOTICE riêng trong archive/xgold.
 
-Toàn bộ repo (mã, tài liệu, migration) phát hành theo giấy phép MIT — xem LICENSE.
-Repo không chép mã bên thứ ba vào cây nguồn; thư viện dùng qua npm (package.json, package-lock.json)
-giữ giấy phép gốc của chúng.
+Trọng số tải riêng, không cấp lại theo giấy phép của mã dịch vụ.
+Khi dùng giọng Việt mặc định, giữ ghi công, ví dụ
 
-Phụ thuộc cần ghi công khi phân phối
-------------------------------------
+Giọng tổng hợp từ Mycroft AI Mimic 3 vi_VN/vais1000_low, dựa trên VAIS-1000,
+chuyển đổi sang ONNX qua k2-fsa/sherpa-onnx. Giọng gốc theo CC BY 4.0.
+Âm thanh được tổng hợp từ văn bản mới, có thể thay đổi tốc độ và định dạng.
+https://github.com/MycroftAI/mimic3-voices/tree/b239a9084e21fbaa7ac78ea6e31f5de1c31c8f42/voices/vi_VN/vais1000_low
+https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus
+https://creativecommons.org/licenses/by/4.0/
 
-TradingView Lightweight Charts (lightweight-charts, npm) — Copyright (c) TradingView, Inc.
-  Giấy phép: Apache License 2.0. Giấy phép này yêu cầu ghi công TradingView khi dùng thư viện; chart
-  của Xgold giữ logo ghi công mặc định của thư viện (tuỳ chọn attributionLogo không bị tắt).
+Kokoro-82M (hexgrad), sherpa-onnx (k2-fsa) và quy tắc chuẩn hóa tiếng Việt
+của Tran Hoai Phu theo Apache-2.0. Whisper (OpenAI), Silero VAD và
+faster-whisper dùng MIT. Giữ nguyên giấy phép đi kèm từng gói.
+Đối chiếu nghĩa vụ khi phân phối lại FFmpeg, libmp3lame, eSpeak NG
+(GPL-3.0-or-later), thư viện native và dữ liệu phát âm theo đúng bản build.
+Cấu hình compact dùng:
+- TinyASR (dkaraush/tinyasr, commit c2e03f2), mã và mô hình theo Apache-2.0.
+  Tác giả nêu dữ liệu huấn luyện chính là YODAS v3, CC BY 3.0. Kèm Silero VAD, MIT.
+- DongLao-TTS v1 (DongLaoAI), mã, trọng số và giọng dựng sẵn theo MIT. Tác giả nêu
+  các giọng là giọng tổng hợp, không phải bản ghi người thật. Dữ liệu huấn luyện gồm
+  DongLaoAudio-Vi-5000h (Apache-2.0), DongLaoAudio-Vi-En-2000h (CC BY 4.0) và
+  HiFiTTS-2 (CC BY 4.0, NVIDIA, Langman và cộng sự, arXiv 2506.04152).
+- sea-g2p theo Apache-2.0.
 
-Khung phát triển trong docs/framework/ và .claude/ lấy từ seeker19110/projects-template và
-www-donghanhcungban-org/X-Templates, cùng chủ sở hữu, giấy phép MIT.
-
-Nhãn hiệu
----------
-
-Tên sản phẩm và tổ chức nhắc trong repo (ví dụ TradingView, Supabase, Vercel, Next.js, GitHub, Claude;
-Techcombank, VietQR, NAPAS 247 trên ảnh mã ủng hộ docs/assets/) là nhãn hiệu của chủ sở hữu tương ứng,
-chỉ dùng để gọi đúng tên. Xgold không liên kết với, không được tài trợ hay xác nhận bởi các chủ sở hữu
-đó. Dữ liệu giá hiển thị thuộc nhà cung cấp dữ liệu tương ứng.
+Zipformer 30M (hynt/Zipformer-30M-RNNT-6000h) theo CC BY-NC-ND 4.0: không dùng
+thương mại, không phân phối bản sửa đổi. Tắt theo mặc định.
+Quyền đối với checkpoint CT2, preset VieNeu và quyền nhân thân
+phải được xác minh theo mục đích cụ thể trước khi phát hành.
+Nguồn chi tiết ở docs/research/models.md.

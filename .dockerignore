@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!LICENSE
+!NOTICE
+!xspeech/
+!xspeech/*.py
+!scripts/
+scripts/*
+!scripts/build-tinyasr.sh
+xspeech/__pycache__/

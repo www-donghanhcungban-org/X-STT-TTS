@@ -1,0 +1,12 @@
+# Ghép mục này vào media.yaml hiện có của X-Studio.
+tts:
+  provider: openai
+  base_url: http://127.0.0.1:8766/v1
+  api_key_env: SPEECH_API_KEY
+  model: x-tts
+  voice: dl-bich-tinh
+  voices:
+    alloy: dl-bich-tinh
+    narrator_vi: dl-bich-tinh
+    narrator_en: dl-nora-grant
+    teacher_en: dl-ethan-vance

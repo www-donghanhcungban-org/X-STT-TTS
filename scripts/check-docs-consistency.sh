@@ -14,7 +14,7 @@ fail=0
 # Các file này CỐ Ý chứa tên cũ/đường dẫn chưa-tồn-tại trong repo này: PROGRESS.md ghi lại
 # lịch sử (tên gọi đúng lúc viết), docs/framework/README.md là bảng ánh xạ tên cũ → tên mới,
 # case-study-*.md tường thuật đường dẫn của một dự án demo tạm thời (không phải repo này).
-EXCLUDE_SOURCE=("PROGRESS.md" "docs/framework/README.md" "docs/framework/case-study-greenfield-dry-run.md")
+EXCLUDE_SOURCE=("PROGRESS.md" "archive/xgold/PROGRESS.md" "docs/framework/README.md" "docs/framework/case-study-greenfield-dry-run.md")
 
 # Đường dẫn được nhắc tới trong docs nhưng KHÔNG đóng gói sẵn trong repo khung này:
 # sinh ra tại dự án đích (`/completion`, `/audit-full`), hoặc người dùng tự tạo từ
@@ -49,15 +49,30 @@ grep_files() {
   git grep -l "$@" -- "${DOC_SPECS[@]}" 2>/dev/null || true
 }
 
+# Blueprint sinh từ khung có cả tên file ví dụ và đường dẫn của repo khác trong
+# mã nội dòng. Kiểm đường dẫn đích Markdown theo thư mục chứa từng tài liệu.
+python3 - <<'CHECK_LINKS'
+import re
+from pathlib import Path
+
+for doc in (Path("BLUEPRINT.md"), Path("BLUEPRINT-BACKLOG.md"), Path("README.md"),
+            Path("docs/integration.md"), *Path("docs/research").glob("*.md"), *Path("docs/adr").glob("*.md")):
+    for link in re.findall(r"\]\(([^\s)]+)\)", doc.read_text(encoding="utf-8")):
+        if link.startswith(("https:", "http:", "#", "mailto:")):
+            continue
+        if not (doc.parent / link.split("#")[0]).exists():
+            raise SystemExit(f"{doc}: broken local link {link}")
+CHECK_LINKS
+
 echo "== 1. Đường dẫn file tham chiếu trong backtick =="
 mapfile -t refs < <(
-  git grep -hoE '`[A-Za-z0-9_./-]+\.(md|sh|ps1|json|ts|tsx|yml|cjs|mjs)`' \
-    -- "${DOC_SPECS[@]}" 2>/dev/null \
+  git grep -hoE '`[A-Za-z0-9_./-]+\.(md|sh|ps1|json|ts|tsx|yml|cjs|mjs|py|yaml)`' \
+    -- "${DOC_SPECS[@]}" ':(exclude)BLUEPRINT.md' ':(exclude)BLUEPRINT-BACKLOG.md' 2>/dev/null \
   | tr -d '`' | sort -u
 )
 for ref in "${refs[@]}"; do
   [[ "$ref" == */* ]] || continue
-  [[ -e "$ref" ]] && continue
+  [[ -e "$ref" || -e "archive/xgold/$ref" ]] && continue
   is_in "$ref" "${ALLOW_MISSING_PATH[@]}" && continue
   # Chỉ báo lỗi nếu tham chiếu này KHÔNG xuất phát duy nhất từ file được miễn trừ.
   refFiles=$(grep_files -F -- "\`$ref\`")

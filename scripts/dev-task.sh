@@ -18,6 +18,10 @@ set -uo pipefail
 
 TASK="${1:-}"
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
+# Khi đã cài X-Templates, dùng bản hỗ trợ xt.yaml và gate-fast.
+if [ -f "$ROOT/.xtemplates/scripts/dev-task.sh" ]; then
+  exec bash "$ROOT/.xtemplates/scripts/dev-task.sh" "$@"
+fi
 DECL="$ROOT/.claude/project-commands.sh"
 
 log() { printf '[dev-task] %s\n' "$*" >&2; }

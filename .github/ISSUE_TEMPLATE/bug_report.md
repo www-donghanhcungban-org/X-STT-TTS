@@ -22,9 +22,9 @@ labels: bug
 
 ## Môi trường
 
-- Thiết bị / trình duyệt:
-- Màn hình (mobile/desktop):
-- Chế độ nền (Dark blue / Light):
+- Hệ điều hành, CPU, GPU và RAM/VRAM nếu biết
+- Mô hình, ngôn ngữ, giọng đọc, định dạng, thời lượng
+- Mã HTTP và phiên bản ứng dụng. Không đăng bản ghi riêng tư hay khóa API.
 
 ## Ảnh chụp / log (nếu có)
 

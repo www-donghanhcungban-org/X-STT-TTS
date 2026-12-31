@@ -9,6 +9,9 @@ on:
 
 jobs:
   lighthouse:
+    defaults:
+      run:
+        working-directory: archive/xgold
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +31,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: archive/xgold/package-lock.json
 
       - name: Cài đặt
         if: steps.app.outputs.exists == 'true'

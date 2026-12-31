@@ -7,12 +7,13 @@
 #   Node:   lint: npm run lint · typecheck: npm run typecheck · test: npm test -- --run · build: npm run build · format: npm run format · format_file: npx --no-install prettier --write "{}"
 #   Python: lint: ruff check . · typecheck: pyright · test: pytest -q · build: "" · format: ruff format . · format_file: case "{}" in *.py) ruff format "{}" ;; esac
 #   Go:     lint: go vet ./... · typecheck: "" · test: go test ./... · build: go build ./... · format: gofmt -l -w . · format_file: gofmt -w "{}"
-lint: npm run lint && npm run format:check
-typecheck: npm run type-check
-test: npm run test:coverage
-build: npm run build
-format: npm run format
-format_file: npx --no-install prettier --write "{}"
+setup: uv sync --locked
+lint: uv run --locked ruff check xspeech tests scripts/*.py && uv run --locked ruff format --check xspeech tests scripts/*.py
+typecheck: uv run --locked mypy
+test: uv run --locked pytest -q --cov=xspeech --cov-branch --cov-fail-under=85 --cov-precision=2
+build: uv build --no-sources --wheel && uv pip check
+format: uv run --locked ruff format xspeech tests scripts/*.py
+format_file: case "{}" in *.py) uv run --locked ruff format "{}" ;; esac
 # Merge PR (ADR-0013/0014/0015, LOOP-STOP-022): L3 (mặc định) = mở PR là bật auto-merge của GitHub, merge khi required check
 # xanh (cần bật "Allow auto-merge" + ruleset có required check; ghi miễn trừ WF-REVIEW-007); L2 = máy chỉ tự merge làn nhanh
 # (`xt.py merge-check`); L1 = người merge mọi PR.
@@ -20,8 +21,8 @@ format_file: npx --no-install prettier --write "{}"
 merge_autonomy: L3
 merge_risk_paths: ''
 # Tuỳ chọn, agent đọc và chạy trực tiếp (dev-task không chạy): e2e, audit (dependency), perf (k6/lighthouse), migrate (áp migration local), install, dev, init, smoke
-e2e: npm run test:e2e
-audit: npm audit --omit=dev --audit-level=high
+e2e: uv run --locked python scripts/smoke.py
+audit: uv audit
 
 # Khoá mới của khung (bản 3.48.0 (fe1032c9)) — bật bằng cách bỏ "# "; vắng khoá = hành vi cũ
 # setup: "" # cài phụ thuộc trước mỗi job CI (npm ci · pip install …); trống = bỏ qua

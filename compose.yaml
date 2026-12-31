@@ -1,0 +1,53 @@
+services:
+  models:
+    build: .
+    image: x-stt-tts:local
+    environment:
+      SPEECH_PROFILE: ${SPEECH_PROFILE:-compact}
+      SPEECH_ZIPFORMER: ${SPEECH_ZIPFORMER:-0}
+      SPEECH_ENGLISH_STT: ${SPEECH_ENGLISH_STT:-}
+    command: ["python", "-m", "xspeech.models"]
+    volumes:
+      - weights:/models
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  speech:
+    image: x-stt-tts:local
+    build: .
+    depends_on:
+      models:
+        condition: service_completed_successfully
+    stop_grace_period: 75s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+    environment:
+      SPEECH_API_KEY: ${SPEECH_API_KEY:?generate a random key in .env}
+      SPEECH_PROFILE: ${SPEECH_PROFILE:-compact}
+      SPEECH_ZIPFORMER: ${SPEECH_ZIPFORMER:-0}
+      SPEECH_ENGLISH_STT: ${SPEECH_ENGLISH_STT:-}
+      SPEECH_THREADS: ${SPEECH_THREADS:-2}
+      SPEECH_QUEUE: ${SPEECH_QUEUE:-4}
+      SPEECH_RATE_PER_MINUTE: ${SPEECH_RATE_PER_MINUTE:-120}
+      VIENEU_URL: ${VIENEU_URL:-}
+      VIENEU_API_KEY: ${VIENEU_API_KEY:-}
+    ports:
+      - "127.0.0.1:8766:8766"
+    volumes:
+      - weights:/models:ro
+    read_only: true
+    tmpfs:
+      # Up to 10 uploads of 10 MiB wait here. Raise it together with SPEECH_QUEUE.
+      - /tmp:size=${SPEECH_TMP_SIZE:-160m},mode=1777
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://127.0.0.1:8766/readyz', timeout=3)"]
+      interval: 30s
+      start_period: 120s
+      timeout: 5s
+      retries: 3
+volumes:
+  weights:
