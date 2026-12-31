@@ -10,7 +10,7 @@ Ghép mục `tts` của [media.yaml mẫu](../examples/media.yaml) vào cấu h�
 
 ## DHCB
 
-DHCB gọi máy chủ này từ `packages/core-ai/xSpeech.ts` (repo dhcb, PR 1688). Mặc định tắt. Khai báo trong `.env` của DHCB:
+DHCB gọi máy chủ này từ [mô-đun xSpeech trong repo dhcb](https://github.com/www-donghanhcungban-org/dhcb/blob/main/packages/core-ai/xSpeech.ts). Mặc định tắt. Khai báo trong `.env` của DHCB:
 
 ```bash
 X_SPEECH_SERVERS="http://127.0.0.1:8766|KHOA_1 https://voice.example.org|KHOA_2"
