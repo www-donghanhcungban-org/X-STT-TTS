@@ -10,7 +10,7 @@
 
 ### Thay đổi
 
-- Dự án đổi tên từ X-STT-TTS sang **X-Speech**. Lệnh `xspeech`, API, tên model, giọng và biến môi trường giữ nguyên. Compose cố định tên dự án là `x-speech`: máy đã cài từ thư mục khác tên sẽ tải lại trọng số một lần.
+- Dự án đổi tên từ X-STT-TTS sang **X-Speech**. Lệnh `xspeech`, API, tên model, giọng và biến môi trường giữ nguyên. Máy đã cài cứ cập nhật trong thư mục cũ, đổi tên thư mục thì Compose coi là bản cài mới.
 - Log lỗi có `exception.message`, `exception.causes`, `exception.stacktrace`.
 - **Phá vỡ tương thích:** `VIENEU_URL` dùng `http` chỉ được trỏ tới loopback, mạng riêng hoặc tên nội bộ không có dấu chấm.
 - `SPEECH_PARALLEL` cho TinyASR và DongLao xử lý nhiều câu cùng lúc, dùng chung trọng số.

@@ -1,6 +1,3 @@
-# Fixed, so the volume with the weights keeps its name when the folder is renamed.
-name: x-speech
-
 services:
   models:
     build: .

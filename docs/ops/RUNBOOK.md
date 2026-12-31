@@ -26,7 +26,7 @@ xspeech smoke
 
 ## Quay lại bản trước
 
-Giữ image và volume trọng số của bản trước. Không có cơ sở dữ liệu nên không cần khôi phục dữ liệu.
+Giữ image và volume trọng số của bản trước. Bản dựng trước khi đổi tên dự án mang nhãn `x-stt-tts:<commit>`. Không có cơ sở dữ liệu nên không cần khôi phục dữ liệu.
 
 ```bash
 docker tag x-speech:<commit trước> x-speech:local
