@@ -124,6 +124,7 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_HOST`, `SPEECH_PORT` | `127.0.0.1`, `8766` | Địa chỉ lắng nghe. Image đặt `0.0.0.0`, Compose chỉ mở loopback |
 | `SPEECH_THREADS` | `2` | Số luồng mỗi mô hình, 1–32 |
 | `SPEECH_QUEUE`, `SPEECH_QUEUE_SECONDS` | `4`, `10` | Số yêu cầu chờ mỗi tuyến và thời gian chờ tối đa. `0` là từ chối ngay |
+| `SPEECH_TMP_SIZE` (chỉ Compose) | `160m` | Chỗ tạm cho tệp đang chờ. Cần ít nhất 22 MB × (1 + `SPEECH_QUEUE`) |
 | `SPEECH_RATE_PER_MINUTE` | `120` | Hạn mức mỗi địa chỉ IP mỗi phút |
 | `SPEECH_DRAIN_SECONDS` | `60` | Thời gian chờ yêu cầu đang chạy khi nhận SIGTERM |
 | `SPEECH_MODELS`, `SPEECH_BUNDLES` | `models`, trống | Thư mục trọng số và thư mục gói tải sẵn |
