@@ -111,6 +111,9 @@ def main() -> None:
     if settings.profile == "compact":
         for name in FILES:
             install_file(settings.models, name, settings.bundles)
+        if settings.english_stt == "whisper":
+            for name in (WHISPER, VAD):
+                install(settings.models, name, settings.bundles)
         return
     vi_only = settings.profile == "vi-cpu"
     for name in ARTIFACTS:

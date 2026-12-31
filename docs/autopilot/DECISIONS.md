@@ -43,3 +43,10 @@
 - Chọn: compact (TinyASR và DongLao-TTS)
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu chuyển sau khi xem số đo. WER tiếng Việt 5,17% so với khoảng 16,5%, giọng Việt nghe lại sai 0-2,8% so với 27-29%, RAM khoảng 350 MiB.
 - Đường lùi: Đặt SPEECH_PROFILE=bilingual, chạy lại bước cài trọng số và khởi động lại.
+
+### D-007 · 2026-12-31T09:23:32+00:00 · Thêm Whisper cho tiếng Anh như thế nào?
+
+- Phương án: (1) Nạp hai mô hình trong một tiến trình, mỗi mô hình một hàng đợi, dự phòng hai chiều, bật bằng SPEECH_ENGLISH_STT · (2) Chạy hai máy chủ và để bên gọi tự chọn · (3) Bật Whisper cho mọi máy chủ compact
+- Chọn: Nạp hai mô hình trong một tiến trình, mỗi mô hình một hàng đợi, dự phòng hai chiều, bật bằng SPEECH_ENGLISH_STT
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu chạy song song và có dự phòng. Bên gọi không phải đổi mã. Để tùy chọn vì RAM đỉnh đo được là 2,5 GiB, mức mà X-Studio không cần.
+- Đường lùi: Bỏ SPEECH_ENGLISH_STT và khởi động lại.

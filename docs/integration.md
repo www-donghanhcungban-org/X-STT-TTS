@@ -17,7 +17,9 @@ Ghép mục `tts` của [media.yaml mẫu](../examples/media.yaml) vào cấu h�
 3. Thử bằng bài mẫu công khai hoặc câu tự viết, đo độ trễ và tỷ lệ lỗi. Mở theo cờ tính năng nội bộ sau khi kiểm tra. Giữ provider cũ để quay lại khi cần, không tự chuyển bản ghi sang nơi khác khi có lỗi.
 4. Với bài luyện nói, văn bản STT chỉ cho biết nội dung nghe được. Không dùng WER làm điểm phát âm, đặc biệt với giọng vùng miền và người học.
 
-Adapter và media.yaml mẫu khớp với cấu hình mặc định `compact`: model `tinyasr`, giọng `dl-bich-tinh`, `dl-nora-grant` và `dl-ethan-vance`. Nếu máy chủ chạy `bilingual`, đặt `SPEECH_PROFILE=bilingual` ở cả phía adapter và đổi media.yaml sang `vi-vais`, `af_heart`, `am_michael`. Gửi tên model hoặc giọng không có trong cấu hình đang chạy sẽ nhận 422.
+Với bài luyện nói tiếng Anh, nên bật `SPEECH_ENGLISH_STT=whisper` ở máy chủ. Adapter không cần đổi vì không gửi tên model. Đọc tiêu đề `X-Speech-Model` nếu cần biết mô hình nào đã nhận dạng.
+
+Adapter và media.yaml mẫu khớp với cấu hình mặc định `compact`: máy chủ tự chọn model, giọng `dl-bich-tinh`, `dl-nora-grant` và `dl-ethan-vance`. Nếu máy chủ chạy `bilingual`, đặt `SPEECH_PROFILE=bilingual` ở cả phía adapter và đổi media.yaml sang `vi-vais`, `af_heart`, `am_michael`. Gửi tên model hoặc giọng không có trong cấu hình đang chạy sẽ nhận 422.
 
 Chỉ trỏ DHCB vào `vi-cpu` khi đã tách riêng bài Việt, đặt `SPEECH_PROFILE=vi-cpu` và `SPEECH_ZIPFORMER=1` trong adapter. Các bài Anh dùng một máy chủ `compact` riêng. Trọng số Zipformer cấm dùng thương mại.
 

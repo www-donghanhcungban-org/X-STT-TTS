@@ -23,8 +23,9 @@ Tập kiểm thử [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC B
 - Các lượt chạy song song trên máy 4 CPU nên RTF chỉ để so tương đối. Whisper chỉ có 16 câu, sai số lớn.
 - Chênh lệch dưới 1 điểm giữa ba mô hình đầu chưa chắc có ý nghĩa thống kê với 100 câu. FLEURS là giọng đọc, chưa đại diện cho học viên, tiếng ồn hay điện thoại.
 - Zipformer nêu có dùng FLEURS khi huấn luyện. TinyASR nêu dữ liệu chính là YODAS v3. Tác giả TinyASR công bố WER 6,8% trên toàn bộ FLEURS tiếng Việt.
-- **Với tiếng Anh, Whisper Turbo chính xác hơn TinyASR** trên cùng 50 câu (6,91% so với 10,14%) nhưng chậm hơn khoảng 20 lần. TinyASR sai chủ yếu ở tên riêng và từ hiếm. Nếu bài học tiếng Anh cần độ chính xác hơn tốc độ, chạy thêm một máy chủ `bilingual`.
+- **Với tiếng Anh, Whisper Turbo chính xác hơn TinyASR** trên cùng 50 câu (6,91% so với 10,14%) nhưng chậm hơn khoảng 20 lần. TinyASR sai chủ yếu ở tên riêng và từ hiếm. Nếu bài học tiếng Anh cần độ chính xác hơn tốc độ, đặt `SPEECH_ENGLISH_STT=whisper`.
 - TinyASR bỏ mất một phần câu khi bản ghi rất nhỏ tiếng. Máy chủ tự tăng âm lượng khi đỉnh dưới 0,1. Trên 100 câu, WER tiếng Anh giảm từ 9,50% xuống 8,73%, tiếng Việt từ 5,17% xuống 5,07%. Khi hạ đỉnh xuống 0,005, tiếng Anh giảm từ 12,33% xuống 9,14% và số câu bị cắt giảm từ 4 xuống 0. Nhiễu trắng, nhiễu trầm và tiếng ù ở bốn mức âm lượng không sinh ra chữ. Các dòng TinyASR trong bảng đo trước khi có bước này.
+- Bước tăng âm lượng cũng áp dụng cho Whisper: trên cùng 50 câu tiếng Anh, WER giảm từ 6,91% xuống 5,62%.
 - WER tiếng Anh bao gồm khác biệt cách viết số, ví dụ “one-hundred percent” và “100%”.
 - TinyASR trả danh sách rỗng với 5 giây im lặng và 5 giây nhiễu trắng.
 - Môi trường thử tự thay tệp Whisper Turbo bằng bản đã tối ưu. Số trong bảng đo với tệp gốc (đặt `SANDBOX_SHERPA_ONNX_WHISPER_FILES=0`).
@@ -57,6 +58,16 @@ Máy chủ HTTP trong không gian mạng chỉ có loopback, 2 luồng: sẵn s�
 | 4 | 1,21 / 1,31 s | 1,69 / 1,75 s |
 
 Mỗi mức 16 yêu cầu, một câu ngắn hoặc một tệp FLEURS. Trước khi có hàng đợi, mức 4 người dùng có yêu cầu chờ tới 8,9 giây.
+
+Khi thêm `SPEECH_ENGLISH_STT=whisper` (hai mô hình song song, 2 luồng mỗi mô hình), RAM đỉnh là 2.541 MiB.
+
+| Tình huống | Trung vị | Lâu nhất |
+|---|---:|---:|
+| Câu tiếng Việt, máy rảnh | 0,52 s | |
+| Câu tiếng Việt trong lúc Whisper đang chạy | 0,56 s | 2,10 s |
+| Câu tiếng Anh, máy rảnh | 3,80 s | |
+
+Khi tắt hàng đợi và gửi ba câu tiếng Anh cùng lúc, Whisper xử lý một câu, TinyASR làm thay một câu trong 0,2 giây và câu thứ ba nhận 429.
 
 ### Mười ứng viên để chọn
 

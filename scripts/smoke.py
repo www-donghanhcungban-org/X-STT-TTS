@@ -38,7 +38,8 @@ def main() -> None:
         names = {entry["id"] for entry in catalog}
         vi_only = names == {"zipformer-vi", "x-tts"}
         compact = "tinyasr" in names
-        default_en = "tinyasr" if compact else "whisper-1"
+        # Without a name, compact picks the model for the language.
+        default_en = None if compact else "whisper-1"
         default_vi = "zipformer-vi" if vi_only else default_en
         for lang, voice, sentence in [
             (
@@ -91,14 +92,13 @@ def main() -> None:
                 timeout=30,
                 check=True,
             ).stdout
+            model = os.getenv("SMOKE_VI_MODEL", default_vi or "") if lang == "vi" else default_en
             before = time.monotonic()
             stt = client.post(
                 STT,
                 files={"file": ("sample.webm", webm, "audio/webm")},
                 data={
-                    "model": os.getenv("SMOKE_VI_MODEL", default_vi)
-                    if lang == "vi"
-                    else default_en,
+                    **({"model": model} if model else {}),
                     "language": lang,
                     "response_format": "verbose_json",
                 },

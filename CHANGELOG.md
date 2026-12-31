@@ -10,7 +10,7 @@
 ### Thay đổi
 
 - **Phá vỡ tương thích:** cấu hình mặc định đổi từ `bilingual` sang `compact`. Tên model `whisper-1` và các giọng `vi-vais`, `af_heart`… chỉ có khi đặt `SPEECH_PROFILE=bilingual`.
-- `compact` tự tăng âm lượng bản ghi nhỏ tiếng để không mất câu.
+- TinyASR và Whisper tự tăng âm lượng bản ghi nhỏ tiếng để không mất câu.
 - Lỗi trả theo RFC 9457 với `request_id`, `trace_id`. Trường `error` giữ nguyên.
 - Yêu cầu đến khi máy bận được xếp hàng ngắn theo thứ tự thay vì nhận 429 ngay.
 - Khởi động bằng `python -m xspeech`. Biến môi trường sai thì thoát mã 2.
@@ -22,6 +22,7 @@
 ### Thêm
 
 - Cấu hình `compact`: TinyASR và DongLao-TTS cho tiếng Việt và Anh, có mốc từng từ.
+- `SPEECH_ENGLISH_STT=whisper` chạy Whisper cho tiếng Anh song song với TinyASR cho tiếng Việt, tự chuyển sang mô hình còn lại khi lỗi hoặc bận. Tiêu đề `X-Speech-Model` ghi mô hình đã dùng.
 - Đặc tả `docs/openapi.json` và kiểm thử hợp đồng bằng Schemathesis.
 
 - Nhận dạng Whisper và Zipformer, Silero VAD, xuất JSON, chữ và phụ đề.

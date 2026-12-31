@@ -1,4 +1,4 @@
-"""CPU speech pipeline. The API serializes access to the native model instances."""
+"""CPU speech pipeline. The API serializes access to each native model instance."""
 
 import importlib
 import re
@@ -214,7 +214,33 @@ def zipformer(root: Path, threads: int) -> Any:
     )
 
 
+def whisper_turbo(root: Path, threads: int) -> Any:
+    return sherpa.OfflineRecognizer.from_whisper(
+        encoder=path(root, "turbo-encoder.int8.onnx"),
+        decoder=path(root, "turbo-decoder.int8.onnx"),
+        tokens=path(root, "turbo-tokens.txt"),
+        language="",
+        num_threads=threads,
+    )
+
+
+def voice_detector(root: Path) -> Any:
+    config = sherpa.VadModelConfig(
+        silero_vad=sherpa.SileroVadModelConfig(
+            model=path(root, models.VAD),
+            min_speech_duration=0.12,
+            min_silence_duration=0.5,
+            max_speech_duration=22,
+            window_size=WINDOW,
+        )
+    )
+    return sherpa.VoiceActivityDetector(config, buffer_size_in_seconds=30)
+
+
 class Engine:
+    zip: Any = None
+    ct2: Any = None
+    whisper: Any = None
     tiny: TinyAsr | None = None
     donglao: DongLao | None = None
     remote: VieNeu | None = None
@@ -230,6 +256,10 @@ class Engine:
             self.tiny = TinyAsr(library, root, threads)
             self.donglao = DongLao(root, threads)
             self.stt_models.append("tinyasr")
+            if settings.english_stt == "whisper":
+                self.whisper = whisper_turbo(root / models.WHISPER, threads)
+                self.vad = voice_detector(root)
+                self.stt_models.append("whisper-large-v3-turbo")
             self.voices = [*self.donglao.voices, *(VIENEU if self.remote else {})]
             return
         vi_only = settings.profile == "vi-cpu"
@@ -241,28 +271,11 @@ class Engine:
         if self.zip:
             self.stt_models.append("zipformer-vi")
         self.ct2 = accelerated_whisper(ct2, device, threads) if ct2 else None
-        self.whisper: Any = None
         if not ct2 and not vi_only:
             if device != "cpu":
                 raise ValueError("GPU requires SPEECH_CT2_DIR and the accelerated extra")
-            files = root / models.WHISPER
-            self.whisper = sherpa.OfflineRecognizer.from_whisper(
-                encoder=path(files, "turbo-encoder.int8.onnx"),
-                decoder=path(files, "turbo-decoder.int8.onnx"),
-                tokens=path(files, "turbo-tokens.txt"),
-                language="",
-                num_threads=threads,
-            )
-        config = sherpa.VadModelConfig(
-            silero_vad=sherpa.SileroVadModelConfig(
-                model=path(root, models.VAD),
-                min_speech_duration=0.12,
-                min_silence_duration=0.5,
-                max_speech_duration=22,
-                window_size=WINDOW,
-            )
-        )
-        self.vad = sherpa.VoiceActivityDetector(config, buffer_size_in_seconds=30)
+            self.whisper = whisper_turbo(root / models.WHISPER, threads)
+        self.vad = voice_detector(root)
         self.vi, self.en = local_tts(root, threads, vi_only)
 
     def speak(self, text: str, voice: str, fmt: audio.Format, speed: float) -> bytes:
@@ -277,9 +290,14 @@ class Engine:
         pcm, rate = synthesize_local(tts, KOKORO.get(voice, 0), text, speed)
         return audio.encode(pcm, rate, fmt)
 
+    def identify(self, data: bytes) -> Literal["vi", "en"]:
+        if self.tiny is None:
+            raise RuntimeError("Language detection is disabled")
+        return "en" if self.tiny.detect(louder(audio.decode(data))) == "en" else "vi"
+
     def transcribe(self, data: bytes, language: Language, model: str = "whisper-1") -> Transcript:
         samples = audio.decode(data)
-        if self.tiny:
+        if self.tiny and model == "tinyasr":
             return self.transcribe_tiny(self.tiny, samples, language)
         segments: list[Segment] = []
         detected = set()
@@ -290,7 +308,8 @@ class Engine:
             if self.whisper is None:
                 raise ValueError("Whisper disabled")
             # Sherpa 1.13 reads language from the recognizer. The HTTP boundary
-            # admits one STT request at a time. Always reset after a forced language.
+            # admits one request per model at a time. Always reset after a forced language.
+            samples = louder(samples)
             config = self.whisper.config
             config.model_config.whisper.language = "" if language == "auto" else language
             self.whisper.recognizer.set_config(config)

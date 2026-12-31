@@ -5,6 +5,7 @@ services:
     environment:
       SPEECH_PROFILE: ${SPEECH_PROFILE:-compact}
       SPEECH_ZIPFORMER: ${SPEECH_ZIPFORMER:-0}
+      SPEECH_ENGLISH_STT: ${SPEECH_ENGLISH_STT:-tinyasr}
     command: ["python", "-m", "xspeech.models"]
     volumes:
       - weights:/models
@@ -21,6 +22,7 @@ services:
       SPEECH_API_KEY: ${SPEECH_API_KEY:?generate a random key in .env}
       SPEECH_PROFILE: ${SPEECH_PROFILE:-compact}
       SPEECH_ZIPFORMER: ${SPEECH_ZIPFORMER:-0}
+      SPEECH_ENGLISH_STT: ${SPEECH_ENGLISH_STT:-tinyasr}
       SPEECH_THREADS: ${SPEECH_THREADS:-2}
       SPEECH_QUEUE: ${SPEECH_QUEUE:-4}
       SPEECH_RATE_PER_MINUTE: ${SPEECH_RATE_PER_MINUTE:-120}

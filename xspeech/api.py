@@ -7,7 +7,7 @@ import subprocess
 import time
 import unicodedata
 from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager
+from contextlib import AbstractAsyncContextManager, asynccontextmanager, nullcontext
 from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, File, Form, Request, Security, UploadFile
@@ -147,11 +147,11 @@ class Quota:
 
 
 class Slot:
-    """One running call per route, plus a short first-come queue in front of it."""
+    """A few running calls (one by default), plus a short first-come queue in front of them."""
 
-    def __init__(self, depth: int, seconds: float) -> None:
+    def __init__(self, depth: int, seconds: float, width: int = 1) -> None:
         self.depth, self.seconds = depth, seconds
-        self.lock = asyncio.Lock()
+        self.lock = asyncio.Semaphore(width)
         self.waiting = 0
 
     async def acquire(self) -> bool:
@@ -165,6 +165,32 @@ class Slot:
             return False
         finally:
             self.waiting -= 1
+
+
+class Busy(Exception):
+    """The model's queue is full or the wait took too long."""
+
+
+FAILURES = (RuntimeError, ValueError, OSError, subprocess.SubprocessError)
+
+
+class Lanes:
+    """One queue per STT model, so a slow Whisper call never holds up TinyASR."""
+
+    def __init__(self, depth: int, seconds: float) -> None:
+        self.slots = {name: Slot(depth, seconds) for name in ("tinyasr", "whisper-1")}
+        # The request body is read before its language is known. Admit enough to fill both queues.
+        self.entrance = Slot(0, seconds, len(self.slots) * (1 + depth))
+
+    @asynccontextmanager
+    async def use(self, name: str) -> AsyncIterator[None]:
+        slot = self.slots["tinyasr" if name == "tinyasr" else "whisper-1"]
+        if not await slot.acquire():
+            raise Busy
+        try:
+            yield
+        finally:
+            slot.lock.release()
 
 
 class Boundary:
@@ -302,11 +328,21 @@ def create_app(
         redirect_slashes=False,
         responses=problems(422),
     )
+    slots = {route: Slot(settings.queue, settings.queue_seconds) for route in (STT, TTS)}
+    lanes = None
+    if settings.english_stt == "whisper":
+        lanes = Lanes(settings.queue, settings.queue_seconds)
+        slots[STT] = lanes.entrance
+
+    def lane(name: str) -> AbstractAsyncContextManager[None]:
+        # With one model, Boundary already admits a single request.
+        return lanes.use(name) if lanes else nullcontext()
+
     app.add_middleware(
         Boundary,
         key=settings.api_key.get_secret_value(),
         quota=Quota(settings.rate_per_minute),
-        slots={route: Slot(settings.queue, settings.queue_seconds) for route in (STT, TTS)},
+        slots=slots,
     )
     # Documents the scheme. Boundary has already rejected a missing or wrong key.
     secured = [Security(HTTPBearer(auto_error=False))]
@@ -330,6 +366,10 @@ def create_app(
     @app.exception_handler(audio.InvalidAudio)
     async def bad_audio(request: Request, exc: audio.InvalidAudio) -> Response:
         return error(400, "invalid_audio")
+
+    @app.exception_handler(Busy)
+    async def busy(request: Request, exc: Busy) -> Response:
+        return error(429, "engine_busy")
 
     @app.exception_handler(UpstreamError)
     async def unavailable(request: Request, exc: UpstreamError) -> Response:
@@ -398,7 +438,7 @@ def create_app(
             },
         },
     )
-    def transcriptions(
+    async def transcriptions(
         file: Annotated[UploadFile, File()],
         model: Annotated[
             Literal[
@@ -412,7 +452,7 @@ def create_app(
             Literal["json", "text", "verbose_json", "srt", "vtt"], Form()
         ] = "json",
     ) -> Response:
-        data = file.file.read(MAX_UPLOAD + 1)
+        data = await file.read(MAX_UPLOAD + 1)
         if len(data) > MAX_UPLOAD:
             return error(413, "request_too_large")
         engine: Engine = app.state.engine
@@ -424,14 +464,33 @@ def create_app(
             return error(422, "model_not_enabled")
         if name == "zipformer-vi" and language == "en":
             return error(422, "unsupported_language")
-        try:
-            result = engine.transcribe(data, language, name)
-        except (audio.TooLong, audio.InvalidAudio):
-            raise
-        except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
-            logger.error("STT failure", exc_info=exc)
-            return error(503, "transcription_failed")
-        headers = {"Cache-Control": "no-store"}
+        order = [name]
+        if model is None and has_whisper and "tinyasr" in engine.stt_models:
+            # Both models are loaded and the caller named none: the language decides,
+            # and the other model takes over when the first one fails or stays busy.
+            order = ["whisper-1", "tinyasr"]
+            if language == "auto":
+                try:
+                    async with lane("tinyasr"):
+                        language = await run_in_threadpool(engine.identify, data)
+                except (Busy, *FAILURES) as exc:
+                    logger.warning("Language detection failure", exc_info=exc)
+            if language == "vi":
+                order.reverse()
+        for position, name in enumerate(order, 1):
+            try:
+                async with lane(name):
+                    result = await run_in_threadpool(engine.transcribe, data, language, name)
+                break
+            except (audio.TooLong, audio.InvalidAudio):
+                raise
+            except (Busy, *FAILURES) as exc:
+                logger.error("STT failure in %s", name, exc_info=exc)
+                if position == len(order):
+                    if isinstance(exc, Busy):
+                        raise
+                    return error(503, "transcription_failed")
+        headers = {"Cache-Control": "no-store", "X-Speech-Model": name}
         if response_format == "text":
             return PlainTextResponse(result.text, headers=headers)
         if response_format in {"srt", "vtt"}:

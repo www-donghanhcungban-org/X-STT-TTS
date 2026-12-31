@@ -5,6 +5,7 @@ Máy chủ nhận dạng và tổng hợp giọng nói tiếng Việt, tiếng A
 | Nhu cầu | Cấu hình |
 |---|---|
 | **Việt và Anh trên CPU (mặc định)** | Cấu hình `compact`: TinyASR nhận dạng, DongLao-TTS đọc, khoảng 350 MiB RAM |
+| Tiếng Anh chính xác hơn | Thêm `SPEECH_ENGLISH_STT=whisper`: Whisper nhận dạng tiếng Anh, TinyASR nhận dạng tiếng Việt, mô hình này lỗi thì mô hình kia làm thay |
 | Dùng Whisper và Kokoro | Cấu hình `bilingual`: Whisper large-v3-turbo INT8, Kokoro 82M INT8 (bốn giọng Anh), VAIS-1000 (giọng Việt nháp, hai bộ STT nghe sai 27–29% âm tiết) |
 | Luyện nói tiếng Việt trên CPU | Tùy chọn Zipformer 30M INT8. Trọng số CC BY-NC-ND 4.0, **không dùng cho mục đích thương mại** |
 | Lời đọc Việt 48 kHz | Nối VieNeu v3 Turbo cục bộ, dùng được với mọi cấu hình |
@@ -38,6 +39,23 @@ uv run --locked python -m xspeech
 ```
 
 Dùng `model=tinyasr` và giọng như `dl-bich-tinh` (Bắc), `dl-an-duyen` (Nam), `dl-nora-grant` (Anh). Có dấu câu, mốc từng từ trong `verbose_json`, tự nhận ngôn ngữ và 655 giọng tổng hợp. `uv run donglaotts voices` liệt kê giới tính và vùng miền của từng giọng. WER tiếng Việt là 5,17% trên 100 câu, xem [cách đo](docs/research/models.md).
+
+## Thêm Whisper cho tiếng Anh
+
+Whisper Turbo sai ít hơn TinyASR với tiếng Anh (6,91% so với 10,14% trên cùng 50 câu) nhưng cần khoảng 2,5 GiB RAM thay vì 350 MiB, tải thêm khoảng 540 MB và mất khoảng 4 giây mỗi câu trên 2 luồng. Đặt biến trước cả bước cài và chạy.
+
+```bash
+export SPEECH_ENGLISH_STT=whisper
+docker compose up --build -d
+```
+
+- **Chọn mô hình theo ngôn ngữ.** Bỏ trống `model`: `language=en` dùng Whisper, `language=vi` dùng TinyASR, `auto` thì nhận ngôn ngữ trước.
+- **Chạy song song.** Mỗi mô hình có hàng đợi riêng, câu tiếng Việt không chờ câu tiếng Anh.
+- **Dự phòng.** Mô hình được chọn báo lỗi, đầy hàng đợi hoặc chờ quá `SPEECH_QUEUE_SECONDS` thì mô hình còn lại làm thay. Tiêu đề `X-Speech-Model` cho biết mô hình đã xử lý. Whisper kém hơn với tiếng Việt, nên kiểm tiêu đề này nếu kết quả dùng để chấm bài.
+- **Gọi rõ `model=tinyasr` hoặc `model=whisper-1`** thì chỉ mô hình đó chạy, không dự phòng. Tệp âm thanh hỏng cũng không được thử lại.
+- Mốc từng từ chỉ có khi TinyASR xử lý.
+
+Dự phòng không thay được bước khởi động: thiếu trọng số của một trong hai mô hình thì máy chủ không chạy.
 
 ## Cấu hình `bilingual` với Whisper, Kokoro và VAIS
 
@@ -108,6 +126,7 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_DRAIN_SECONDS` | `60` | Thời gian chờ yêu cầu đang chạy khi nhận SIGTERM |
 | `SPEECH_MODELS`, `SPEECH_BUNDLES` | `models`, trống | Thư mục trọng số và thư mục gói tải sẵn |
 | `SPEECH_TINYASR_LIB` | `libtinyasr.so` trong `SPEECH_MODELS` | Thư viện của cấu hình `compact` |
+| `SPEECH_ENGLISH_STT` | `tinyasr` | `whisper` để thêm Whisper cho tiếng Anh, chỉ với `compact` |
 | `SPEECH_ZIPFORMER`, `SPEECH_CT2_DIR`, `SPEECH_DEVICE` | `0`, trống, `cpu` | Backend tùy chọn |
 | `VIENEU_URL`, `VIENEU_API_KEY` | trống | Máy chủ VieNeu nội bộ |
 
