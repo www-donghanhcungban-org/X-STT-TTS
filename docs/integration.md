@@ -45,6 +45,15 @@ DongLao không có giọng nào mang bốn tên này. Giọng thay thế bốc n
 
 RAM đỉnh 287 MiB khi `SPEECH_ENGLISH_STT=tinyasr`, 2,2 GiB khi có Whisper. Với lớp học nói cùng lúc trên CPU, dùng TinyASR cho cả hai ngôn ngữ. Mọi yêu cầu của DHCB đến từ một địa chỉ, nên nâng `SPEECH_RATE_PER_MINUTE` và `SPEECH_QUEUE`, rồi giới hạn từng người học ở DHCB.
 
+Bảng trên xử lý từng câu một. Đo lại cùng ngày với `SPEECH_THREADS=1`, `SPEECH_PARALLEL=4` trên 4 CPU x86-64, 8 người gửi cùng lúc:
+
+| Việc | Từng câu một, 2 luồng | 4 câu song song |
+|---|---:|---:|
+| Nhận dạng Việt | 3,6 câu/s, lâu nhất 2,2 s | 8,7 câu/s, lâu nhất 1,0 s |
+| Đọc câu Việt | 2,0 câu/s, lâu nhất 4,2 s | 6,0 câu/s, lâu nhất 1,4 s |
+
+RAM đỉnh tăng từ 302 lên 382 MiB, vì các câu dùng chung trọng số. Chưa đo trên ARM64.
+
 DHCB chuyển từ dịch vụ riêng `dhcb-voice` sang máy chủ này theo quyết định của chủ dự án (D-016, thay D-014).
 
 Hai repo ứng dụng và cấu hình production chưa thay đổi. Chỉ worker hoặc backend gọi dịch vụ.

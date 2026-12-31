@@ -21,7 +21,7 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use unicode_normalization::UnicodeNormalization;
 
 use crate::audio::Format;
-use crate::config::{Secret, Settings};
+use crate::config::{Profile, Secret, Settings};
 use crate::engine::{Language, Speech, Transcript};
 use crate::error::Error;
 use crate::telemetry::{self, Level, Trace};
@@ -71,7 +71,7 @@ impl Quota {
     }
 }
 
-/// A few running calls (one by default), plus a short first-come queue in front of them.
+/// A few running calls (one by default, see `SPEECH_PARALLEL`), plus a short first-come queue in front of them.
 struct Slot {
     running: Arc<Semaphore>,
     waiting: AtomicUsize,
@@ -128,18 +128,22 @@ struct App {
 
 pub fn router(engine: Arc<dyn Speech>, settings: &Settings, key: &Secret) -> Router {
     let (depth, seconds) = (settings.queue, settings.queue_seconds);
-    let lanes = settings
-        .whisper_for_english
-        .then(|| Lanes { tinyasr: Slot::new(1, depth, seconds), whisper: Slot::new(1, depth, seconds) });
+    // Whisper, Kokoro and VAIS take one call at a time.
+    let hearing = if settings.profile == Profile::Bilingual { 1 } else { settings.parallel };
+    let speaking = if settings.profile == Profile::Compact { settings.parallel } else { 1 };
+    let lanes = settings.whisper_for_english.then(|| Lanes {
+        tinyasr: Slot::new(hearing, depth, seconds),
+        whisper: Slot::new(1, depth, seconds),
+    });
     let app = App {
         engine,
         token: format!("Bearer {}", key.expose()).into_bytes(),
         quota: Mutex::new(Quota::new(settings.rate_per_minute, Instant::now())),
         stt: match lanes {
-            Some(_) => Slot::new(2 * (1 + depth), 0, seconds),
-            None => Slot::new(1, depth, seconds),
+            Some(_) => Slot::new(hearing + 1 + 2 * depth, 0, seconds),
+            None => Slot::new(hearing, depth, seconds),
         },
-        tts: Slot::new(1, depth, seconds),
+        tts: Slot::new(speaking, depth, seconds),
         lanes,
     };
     Router::new().fallback(entry).with_state(Arc::new(app))

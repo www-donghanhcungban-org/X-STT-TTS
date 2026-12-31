@@ -57,6 +57,29 @@ fn compact_speaks_and_hears_both_languages() {
 }
 
 #[test]
+fn parallel_calls_give_the_same_answers() {
+    let engine = compact();
+    let alone = |text, voice, language| {
+        let speech = engine.speak(text, voice, Format::Wav, 1.0).unwrap();
+        let heard = engine.transcribe(&speech, language, "tinyasr").unwrap();
+        (speech, heard.text)
+    };
+    let jobs = [(VI, "bao-an", Language::Vi), (EN, "joseph", Language::En)];
+    let expected = jobs.map(|(text, voice, language)| alone(text, voice, language));
+    std::thread::scope(|scope| {
+        let calls: Vec<_> = (0..6)
+            .map(|i| {
+                let (text, voice, language) = jobs[i % 2];
+                scope.spawn(move || alone(text, voice, language))
+            })
+            .collect();
+        for (i, call) in calls.into_iter().enumerate() {
+            assert!(call.join().unwrap() == expected[i % 2], "call {i}");
+        }
+    });
+}
+
+#[test]
 fn a_forced_language_does_not_stay() {
     let engine = compact();
     assert_eq!(engine.voices()[..4], ["bao-an", "my-duyen", "anna", "joseph"]);

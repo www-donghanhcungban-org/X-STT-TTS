@@ -113,3 +113,10 @@
 - Chọn: X-STT-TTS, bỏ dhcb-voice (chủ dự án yêu cầu, thay D-014)
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án nhắn bỏ dhcb, chuyển hết về X. Một mã nguồn cho hai ứng dụng, cờ vẫn tắt nên người học chưa bị ảnh hưởng.
 - Đường lùi: Khôi phục services/voice trong kho dhcb từ lịch sử Git.
+
+### D-017 · 2026-12-31T13:34:03+00:00 · Cài X-STT-TTS lên VPS bằng cách nào?
+
+- Phương án: (1) Docker Compose với một lệnh cài, thêm Caddy khi cần HTTPS cho máy khác · (2) Phát hành tệp chạy dịch sẵn kèm systemd
+- Chọn: Docker Compose với một lệnh cài, thêm Caddy khi cần HTTPS cho máy khác
+- Lý do (tiêu chí chất lượng cuối): Dùng lại image đã kiểm trong CI cho x86-64 và ARM64, không phụ thuộc glibc và FFmpeg của máy. Cập nhật bằng cách chạy lại lệnh.
+- Đường lùi: Bỏ scripts/install-vps.sh và compose.https.yaml.

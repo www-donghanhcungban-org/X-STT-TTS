@@ -120,13 +120,13 @@ pub trait Recognizer: Send {
     fn hear(&mut self, region: &[f32], language: Language) -> Result<(String, String)>;
 }
 
-/// Hears a whole recording and times every word.
-pub trait Listener: Send {
+/// Hears a whole recording and times every word. Several calls may run at the same time.
+pub trait Listener: Send + Sync {
     fn detect(&self, samples: &[f32]) -> Language;
     fn words(&self, samples: &[f32], language: Language) -> Result<Vec<TimedWord>>;
 }
 
-/// Speaks a whole text. Returns 16-bit PCM and its sample rate.
+/// Speaks a whole text. Returns 16-bit PCM and its sample rate. Several calls may run at the same time.
 pub trait Narrator: Send + Sync {
     fn generate(&self, text: &str, voice: &str) -> Result<(Vec<u8>, usize)>;
 }
@@ -168,10 +168,11 @@ enum Voices {
 }
 
 /// Locks keep each native model to one call at a time, whatever the HTTP layer admits.
+/// TinyASR and DongLao need none: their weights are read-only and shared by parallel calls.
 pub struct Engine {
     stt_models: Vec<&'static str>,
     voices: Vec<String>,
-    tiny: Option<Shared<dyn Listener>>,
+    tiny: Option<Box<dyn Listener>>,
     whisper: Option<Shared<dyn Recognizer>>,
     vad: Option<Shared<dyn Detector>>,
     tts: Voices,
@@ -211,7 +212,7 @@ impl Engine {
             let mut engine = Self {
                 stt_models: vec!["tinyasr"],
                 voices: with_names(donglao.voices()).into_iter().chain(remote_voices).collect(),
-                tiny: Some(Mutex::new(Box::new(tiny))),
+                tiny: Some(Box::new(tiny)),
                 whisper: None,
                 vad: None,
                 tts: Voices::DongLao(Box::new(donglao)),
@@ -237,13 +238,13 @@ impl Engine {
                 Some(turbo()?)
             }
         };
-        let mut tiny: Option<Shared<dyn Listener>> = None;
+        let mut tiny: Option<Box<dyn Listener>> = None;
         let mut vad: Option<Shared<dyn Detector>> = None;
         if bilingual {
             vad = Some(Mutex::new(Box::new(Vad::open(root)?)));
         } else {
             stt_models.push("tinyasr");
-            tiny = Some(Mutex::new(Box::new(TinyAsr::open(root, threads)?)));
+            tiny = Some(Box::new(TinyAsr::open(root, threads)?));
         }
         let mut en: Option<Shared<dyn Synthesizer>> = None;
         if bilingual {
@@ -347,7 +348,7 @@ impl Speech for Engine {
     fn identify(&self, data: &[u8]) -> Result<Language> {
         let tiny = self.tiny.as_ref().ok_or(Error::Failed("Language detection is disabled"))?;
         let samples = louder(audio::decode(data)?);
-        Ok(lock(tiny).detect(&samples))
+        Ok(tiny.detect(&samples))
     }
 
     fn transcribe(&self, data: &[u8], language: Language, model: &str) -> Result<Transcript> {
@@ -355,7 +356,6 @@ impl Speech for Engine {
         match (model, &self.tiny, &self.whisper) {
             ("tinyasr", Some(tiny), _) => {
                 let samples = louder(samples);
-                let tiny = lock(tiny);
                 let spoken = if language == Language::Auto { tiny.detect(&samples) } else { language };
                 let words = tiny.words(&samples, spoken)?;
                 let duration = samples.len() as f64 / RATE as f64;
@@ -506,7 +506,7 @@ mod tests {
         Engine {
             stt_models: vec!["tinyasr"],
             voices: vec!["dl-x".into()],
-            tiny: Some(Mutex::new(stub(log, &[]))),
+            tiny: Some(stub(log, &[])),
             whisper: None,
             vad: None,
             tts: Voices::DongLao(stub(log, &[])),

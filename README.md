@@ -25,6 +25,22 @@ curl -fsS http://127.0.0.1:8766/readyz
 
 Lần đầu, bộ cài tải khoảng 700 MB (150 MB nếu bỏ Whisper) từ GitHub và Hugging Face, đối chiếu SHA-256 rồi ghi vào volume `weights`. Chờ dịch vụ `models` kết thúc thành công và `speech` báo ready. Nếu muốn dùng lại khóa sau khi đóng terminal, lưu trong kho bí mật hoặc tệp `.env` riêng với quyền đọc hạn chế, theo [.env.example](.env.example). Dừng bằng `docker compose down` để giữ trọng số.
 
+## Cài trên một hoặc nhiều VPS
+
+Máy cần Docker có Compose v2, từ 2 GB RAM và 10 GB đĩa trống, x86-64 hoặc ARM64. Lấy mã nguồn rồi chạy:
+
+```bash
+bash scripts/install-vps.sh
+```
+
+Lệnh này tạo khóa ngẫu nhiên, chọn số câu xử lý cùng lúc theo số CPU, tải trọng số và chờ máy chủ sẵn sàng. Máy chủ chỉ mở ở `127.0.0.1:8766`, dành cho ứng dụng trên cùng máy. Để ứng dụng ở máy khác gọi tới, trỏ tên miền về VPS, mở cổng 80 và 443, rồi chạy:
+
+```bash
+bash scripts/install-vps.sh --domain voice.example.org
+```
+
+Caddy tự xin chứng chỉ HTTPS. Mỗi VPS có khóa riêng trong `.env.speech.local`, không đưa vào Git. Muốn cập nhật thì lấy mã mới và chạy lại `bash scripts/install-vps.sh`, khóa và cấu hình cũ được giữ. Cách chia việc cho nhiều VPS ở [hướng dẫn tích hợp](docs/integration.md).
+
 ## Chạy trực tiếp, không dùng Docker
 
 Máy chủ là một tệp chạy viết bằng Rust. Cần Rust 1.89 trở lên, trình biên dịch C++, curl và FFmpeg có libmp3lame, libopus. Đã dịch và chạy trên Linux x86-64. Có gói thư viện cho Linux aarch64 nhưng chưa thử.
@@ -113,7 +129,7 @@ Ví dụ trên dùng cấu hình mặc định. Với `bilingual`, dùng `vi-vai
 
 STT trả `{"text":"…"}` mặc định. Các dạng `text`, `verbose_json`, `srt`, `vtt` dùng chung văn bản. Mốc phụ đề theo **đoạn có tiếng nói**, chưa xác định người nói. Khoảng im lặng có thể trả chuỗi rỗng. Với video dài, tách cảnh trước khi gọi và cộng lại mốc đầu cảnh. Các endpoint này xử lý tệp hoàn chỉnh.
 
-Lỗi theo RFC 9457 (`application/problem+json`), có `request_id` và `trace_id` để tra log. Trường `error.code` giữ như trước. Mỗi tuyến chạy một yêu cầu tại một thời điểm và xếp hàng ngắn trước khi trả 429 kèm `Retry-After`.
+Lỗi theo RFC 9457 (`application/problem+json`), có `request_id` và `trace_id` để tra log. Trường `error.code` giữ như trước. Mỗi tuyến chạy số yêu cầu theo `SPEECH_PARALLEL` (mặc định một) và xếp hàng ngắn trước khi trả 429 kèm `Retry-After`.
 
 ## Biến môi trường
 
@@ -125,6 +141,7 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_PROFILE` | `compact` | `compact`, `bilingual` hoặc `vi-cpu` |
 | `SPEECH_HOST`, `SPEECH_PORT` | `127.0.0.1`, `8766` | Địa chỉ lắng nghe. Image đặt `0.0.0.0`, Compose chỉ mở loopback |
 | `SPEECH_THREADS` | `2` | Số luồng mỗi mô hình, 1–32 |
+| `SPEECH_PARALLEL` | `1` | Số câu TinyASR và DongLao mỗi bên xử lý cùng lúc, 1–32. Whisper, Kokoro và VAIS luôn từng câu một |
 | `SPEECH_QUEUE`, `SPEECH_QUEUE_SECONDS` | `4`, `10` | Số yêu cầu chờ mỗi tuyến và thời gian chờ tối đa. `0` là từ chối ngay |
 | `SPEECH_RATE_PER_MINUTE` | `120` | Hạn mức mỗi địa chỉ IP mỗi phút |
 | `SPEECH_DRAIN_SECONDS` | `60` | Thời gian chờ yêu cầu đang chạy khi nhận SIGTERM |

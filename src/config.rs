@@ -55,6 +55,8 @@ pub struct Settings {
     /// Whisper for English next to TinyASR. Only the compact profile uses it.
     pub whisper_for_english: bool,
     pub threads: usize,
+    /// Calls that TinyASR and DongLao each run at the same time.
+    pub parallel: usize,
     pub cuda: bool,
     pub models: PathBuf,
     pub bundles: Option<PathBuf>,
@@ -182,6 +184,7 @@ impl Settings {
             profile,
             whisper_for_english: profile == Profile::Compact && english != Some(false),
             threads: env.number("SPEECH_THREADS", 2, 1..=32)? as usize,
+            parallel: env.number("SPEECH_PARALLEL", 1, 1..=32)? as usize,
             cuda,
             models: env.text("SPEECH_MODELS").unwrap_or("models").into(),
             bundles: env.optional("SPEECH_BUNDLES").map(PathBuf::from),
@@ -209,6 +212,7 @@ mod tests {
             ("SPEECH_API_KEY", "spaces are not allowed in here"),
             ("SPEECH_THREADS", "many-value"),
             ("SPEECH_THREADS", ""),
+            ("SPEECH_PARALLEL", "0"),
             ("SPEECH_PORT", "70000"),
             ("SPEECH_PROFILE", "other-value"),
             ("SPEECH_ENGLISH_STT", "other-value"),

@@ -9,6 +9,8 @@
 
 ### Thay đổi
 
+- `SPEECH_PARALLEL` cho TinyASR và DongLao xử lý nhiều câu cùng lúc, dùng chung trọng số.
+- `scripts/install-vps.sh` cài và cập nhật máy chủ trên VPS, có HTTPS khi dùng tên miền. Compose tự khởi động lại dịch vụ.
 - Bốn giọng có tên riêng trong cấu hình `compact`: `bao-an`, `my-duyen`, `anna`, `joseph`.
 - **Máy chủ viết lại bằng Rust, khi vận hành không cần Python.** Một tệp chạy `xspeech` gọi thẳng các mô hình. Hợp đồng HTTP, tên mô hình, giọng và biến môi trường giữ nguyên. Lệnh mới: `xspeech`, `xspeech models`, `xspeech smoke`, `xspeech benchmark`, `xspeech profile`, `xspeech voices`.
 - Bỏ `SPEECH_TINYASR_LIB` và `SPEECH_TMP_SIZE`: TinyASR nằm trong tệp chạy, tệp tải lên chỉ ở trong RAM.

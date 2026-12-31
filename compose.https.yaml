@@ -1,0 +1,47 @@
+# HTTPS in front of the speech server, for applications on other machines. Used by scripts/install-vps.sh --domain.
+services:
+  https:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    depends_on:
+      speech:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      SPEECH_DOMAIN: ${SPEECH_DOMAIN:?a domain that points at this machine}
+    ports:
+      - "80:80"
+      - "443:443"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      # Certificates. Keep this volume, new certificates are limited per week.
+      - certificates:/data
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      start_period: 10s
+      timeout: 5s
+configs:
+  caddyfile:
+    content: |
+      {$$SPEECH_DOMAIN} {
+        @api path /v1/* /readyz
+        handle @api {
+          request_body {
+            max_size 11MB
+          }
+          reverse_proxy speech:8766
+        }
+        respond 404
+      }
+volumes:
+  certificates:
