@@ -120,3 +120,10 @@
 - Chọn: Docker Compose với một lệnh cài, thêm Caddy khi cần HTTPS cho máy khác
 - Lý do (tiêu chí chất lượng cuối): Dùng lại image đã kiểm trong CI cho x86-64 và ARM64, không phụ thuộc glibc và FFmpeg của máy. Cập nhật bằng cách chạy lại lệnh.
 - Đường lùi: Bỏ scripts/install-vps.sh và compose.https.yaml.
+
+### D-018 · 2026-12-31T15:04:58+00:00 · Nâng khung 3.53.0 có nhận workflow và AGENTS.md mẫu mới không?
+
+- Phương án: (1) Chỉ nhận công cụ, hook và skill, giữ AGENTS.md và workflow của dự án · (2) Nhận cả 8 workflow tự động và AGENTS.md mẫu
+- Chọn: Chỉ nhận công cụ, hook và skill, giữ AGENTS.md và workflow của dự án
+- Lý do (tiêu chí chất lượng cuối): Workflow mới có quyền ghi và AGENTS.md mẫu cho tự deploy, tự đổi cổng. Chủ dự án chỉ yêu cầu 3.53.0, L4 và auto-merge.
+- Đường lùi: Chạy lại install.py với --with-github.
