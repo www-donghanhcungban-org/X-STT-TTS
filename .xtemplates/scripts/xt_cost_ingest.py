@@ -66,11 +66,12 @@ EFFORTS = frozenset(("low", "medium", "high", "xhigh", "max"))
 # một lệnh Bash (có thể đã đổi), cùng đoạn không đổi gì giữa hai lần (đọc lặp thật); tệp ngoài thư mục làm việc chỉ đếm.
 READ_KINDS = ("first", "paged", "after_edit", "after_bash", "repeat", "outside")
 WINDOW_KEYS = ("offset", "limit", "pages")
+SHELL_TOOLS = ("Bash", "PowerShell")  # tuple: tên tool trong transcript có thể không băm được
 EDIT_TOOLS = frozenset(("Edit", "Write", "MultiEdit", "NotebookEdit"))
 REL_RE = re.compile(r"[A-Za-z0-9._@+-]+(/[A-Za-z0-9._@+-]+){0,15}")
 OUTPUT_BANDS = ((1_000_000, "over_1m"), (10_000, "over_10k"))
 TOP_FILES = 10
-TABLE = Path(__file__).resolve().parent.parent / "framework" / "templates" / "harness" / "model-tiers.json"
+TABLE = xt.tool_dir().parent / "framework" / "templates" / "harness" / "model-tiers.json"
 
 
 @dataclasses.dataclass
@@ -266,7 +267,7 @@ def _on_input(name: object, inp: object, run: Run, scan: Scan, cwd: object) -> N
     mục làm việc (`rel_path`)."""
     args = inp if isinstance(inp, dict) else {}
     path = args.get("file_path", args.get("notebook_path"))
-    if name == "Bash":
+    if name in SHELL_TOOLS:
         run.bash_n += 1
     elif name in EDIT_TOOLS and isinstance(path, str):
         run.read_state.pop(path, None)
@@ -581,12 +582,17 @@ def event_data(group: Group, prices: Prices, declared: str | None, plan: str | N
     return data
 
 
+def plan_files(directory: Path) -> list[Path]:
+    """Giữ thứ tự PLAN có tên, rồi tra cả PLAN mặc định sau khi đổi vòng."""
+    return [*sorted(directory.glob("PLAN-*.md")), *directory.glob("PLAN.md")]
+
+
 def plan_index(base: Path) -> dict[str, Path]:
-    """Task → PLAN chứa nó: PLAN của vòng đang chạy trước, rồi `docs/autopilot/PLAN-*.md`."""
+    """Task → PLAN chứa nó, ưu tiên PLAN của vòng đang chạy."""
     state = xt.read_state(base) or {}
     first = [base / state["plan"]] if isinstance(state.get("plan"), str) and state["plan"] else []
     index: dict[str, Path] = {}
-    for plan in [*first, *sorted((base / "docs" / "autopilot").glob("PLAN-*.md"))]:
+    for plan in [*first, *plan_files(base / "docs" / "autopilot")]:
         try:
             lines = plan.read_text(encoding="utf-8").splitlines()
         except (OSError, ValueError):
@@ -810,7 +816,11 @@ def run(args: argparse.Namespace, now: float | None = None) -> int:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="xt_cost_ingest.py", description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(
+        prog="xt_cost_ingest.py",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=f"ví dụ:\n  python3 scripts/xt_cost_ingest.py report --json\n\n{__doc__.splitlines()[0]}",
+    )
     p.add_argument("command", choices=("report", "ingest"))
     p.add_argument("--project", default=".", help="gốc dự án (mặc định thư mục hiện tại)")
     p.add_argument("--transcripts", help="thư mục transcript của host (mặc định suy từ --project)")
