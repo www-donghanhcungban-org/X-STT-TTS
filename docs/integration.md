@@ -19,7 +19,18 @@ Ghép mục `tts` của [media.yaml mẫu](../examples/media.yaml) vào cấu h�
 
 Máy chủ mặc định dùng Whisper cho tiếng Anh, khoảng 4 giây mỗi câu trên 2 luồng. Adapter không gửi tên model nên được chọn mô hình và dự phòng tự động. Đọc tiêu đề `X-Speech-Model` nếu cần biết mô hình nào đã nhận dạng.
 
-Adapter và media.yaml mẫu khớp với cấu hình mặc định `compact`: máy chủ tự chọn model, giọng `dl-bich-tinh`, `dl-nora-grant` và `dl-ethan-vance`. Nếu máy chủ chạy `bilingual`, đặt `SPEECH_PROFILE=bilingual` ở cả phía adapter và đổi media.yaml sang `vi-vais`, `af_heart`, `am_michael`. Gửi tên model hoặc giọng không có trong cấu hình đang chạy sẽ nhận 422.
+Adapter và media.yaml mẫu khớp với cấu hình mặc định `compact`: máy chủ tự chọn model, adapter dùng `my-duyen` và `anna`, media.yaml dùng `dl-bich-tinh`, `dl-nora-grant` và `dl-ethan-vance`. Nếu máy chủ chạy `bilingual`, đặt `SPEECH_PROFILE=bilingual` ở cả phía adapter và đổi media.yaml sang `vi-vais`, `af_heart`, `am_michael`. Gửi tên model hoặc giọng không có trong cấu hình đang chạy sẽ nhận 422.
+
+### Bốn giọng chính
+
+| Tên gọi | Tên hiển thị | Ngôn ngữ | Giọng DongLao phía sau |
+|---|---|---|---|
+| `bao-an` | Bảo An | Việt, nam, miền Nam | `dl-dung-trung` |
+| `my-duyen` | Mỹ Duyên | Việt, nữ, miền Nam | `dl-an-duyen` |
+| `anna` | Anna | Anh, nữ | `dl-nora-grant` |
+| `joseph` | Joseph | Anh, nam | `dl-ethan-vance` |
+
+DongLao không có giọng nào mang bốn tên này. Giọng thay thế bốc ngẫu nhiên cùng ngôn ngữ và giới tính trong nhóm TinyASR nghe lại đúng hoàn toàn (D-015). Đổi giọng phía sau thì sửa `NAMED` trong `src/engine.rs` và làm mới cache âm thanh. VieNeu v3 Turbo có giọng Mỹ Duyên riêng, cần chạy thêm một máy chủ nên chưa dùng.
 
 ### Tải đồng thời
 
@@ -34,7 +45,7 @@ Adapter và media.yaml mẫu khớp với cấu hình mặc định `compact`: m
 
 RAM đỉnh 287 MiB khi `SPEECH_ENGLISH_STT=tinyasr`, 2,2 GiB khi có Whisper. Với lớp học nói cùng lúc trên CPU, dùng TinyASR cho cả hai ngôn ngữ. Mọi yêu cầu của DHCB đến từ một địa chỉ, nên nâng `SPEECH_RATE_PER_MINUTE` và `SPEECH_QUEUE`, rồi giới hạn từng người học ở DHCB.
 
-DHCB có sẵn dịch vụ `dhcb-voice` trên VPS ARM64, dùng cùng TinyASR và DongLao. Chưa thay dịch vụ đó (D-014).
+DHCB chuyển từ dịch vụ riêng `dhcb-voice` sang máy chủ này theo quyết định của chủ dự án (D-016, thay D-014).
 
 Hai repo ứng dụng và cấu hình production chưa thay đổi. Chỉ worker hoặc backend gọi dịch vụ.
 

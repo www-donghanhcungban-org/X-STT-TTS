@@ -43,7 +43,7 @@ fn heard(engine: &Engine, speech: &[u8], language: Language, model: &str, expect
 #[test]
 fn compact_speaks_and_hears_both_languages() {
     let engine = compact();
-    assert_eq!(engine.voices().len(), 655);
+    assert_eq!(engine.voices().len(), 659);
     for (text, voice, language) in [(VI, "dl-bich-tinh", Language::Vi), (EN, "dl-nora-grant", Language::En)] {
         let speech = engine.speak(text, voice, Format::Mp3, 1.0).unwrap();
         assert_eq!(engine.speak(text, voice, Format::Mp3, 1.0).unwrap(), speech, "the seed is fixed");
@@ -59,7 +59,8 @@ fn compact_speaks_and_hears_both_languages() {
 #[test]
 fn a_forced_language_does_not_stay() {
     let engine = compact();
-    let speech = engine.speak(EN, "dl-nora-grant", Format::Wav, 1.0).unwrap();
+    assert_eq!(engine.voices()[..4], ["bao-an", "my-duyen", "anna", "joseph"]);
+    let speech = engine.speak(EN, "anna", Format::Wav, 1.0).unwrap();
     engine.transcribe(&speech, Language::Vi, "whisper-1").unwrap();
     assert_eq!(heard(engine, &speech, Language::Auto, "whisper-1", EN), "en");
 }

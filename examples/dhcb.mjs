@@ -29,7 +29,7 @@ export async function transcribeAudio(audio, mime, lang) {
 
 /** @param {string} text @param {'vi'|'en'} lang */
 export async function generateAudio(text, lang) {
-  const voices = compact() ? { vi: 'dl-bich-tinh', en: 'dl-nora-grant' } : { vi: 'vi-vais', en: 'af_heart' }
+  const voices = compact() ? { vi: 'my-duyen', en: 'anna' } : { vi: 'vi-vais', en: 'af_heart' }
   const voice = lang === 'vi' ? voices.vi : voices.en
   const response = await request('speech', JSON.stringify({
     model: 'x-tts', voice, input: text, response_format: 'mp3',

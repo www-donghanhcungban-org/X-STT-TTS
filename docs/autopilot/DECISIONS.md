@@ -99,3 +99,17 @@
 - Chọn: Chưa thay. Thử X-STT-TTS trên ARM64 trong CI, giữ dhcb-voice cho tới khi có số đo giọng người học
 - Lý do (tiêu chí chất lượng cuối): VPS DHCB là ARM64 và dhcb-voice dùng cùng mô hình cùng phiên bản, nên thay không làm tăng độ chính xác.
 - Đường lùi: Bỏ job speech-arm64.
+
+### D-015 · 2026-12-31T12:59:04+00:00 · Bốn giọng Bảo An, Mỹ Duyên, Anna, Joshep không có trong DongLao, dùng giọng nào?
+
+- Phương án: (1) Đặt tên riêng trỏ tới giọng DongLao bốc ngẫu nhiên cùng ngôn ngữ, giới tính · (2) Chạy thêm máy chủ VieNeu để có Mỹ Duyên thật
+- Chọn: Đặt tên riêng trỏ tới giọng DongLao bốc ngẫu nhiên cùng ngôn ngữ, giới tính
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án cho phép chọn ngẫu nhiên khi không có. VPS không có GPU và VieNeu trên CPU chỉ phục vụ một luồng.
+- Đường lùi: Sửa NAMED trong src/engine.rs.
+
+### D-016 · 2026-12-31T12:59:04+00:00 · DHCB dùng dịch vụ giọng nói nào?
+
+- Phương án: (1) X-STT-TTS, bỏ dhcb-voice (chủ dự án yêu cầu, thay D-014) · (2) Giữ dhcb-voice
+- Chọn: X-STT-TTS, bỏ dhcb-voice (chủ dự án yêu cầu, thay D-014)
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án nhắn bỏ dhcb, chuyển hết về X. Một mã nguồn cho hai ứng dụng, cờ vẫn tắt nên người học chưa bị ảnh hưởng.
+- Đường lùi: Khôi phục services/voice trong kho dhcb từ lịch sử Git.

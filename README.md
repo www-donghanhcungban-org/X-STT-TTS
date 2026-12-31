@@ -40,7 +40,7 @@ xspeech
 
 `scripts/fetch-sherpa.sh` tải thư viện Sherpa-ONNX dịch sẵn (khoảng 20 MB) và đối chiếu SHA-256. `xspeech --help` liệt kê các lệnh khác.
 
-Bỏ trống `model` để máy chủ chọn theo ngôn ngữ. Dùng giọng như `dl-bich-tinh` (Bắc), `dl-an-duyen` (Nam), `dl-nora-grant` (Anh). Có dấu câu, mốc từng từ trong `verbose_json` khi TinyASR xử lý, tự nhận ngôn ngữ và 655 giọng tổng hợp. `xspeech voices` liệt kê giới tính và vùng miền của từng giọng. WER tiếng Việt là 5,17% trên 100 câu, xem [cách đo](docs/research/models.md).
+Bỏ trống `model` để máy chủ chọn theo ngôn ngữ. Bốn giọng chính là `bao-an` (nam) và `my-duyen` (nữ) cho tiếng Việt, `anna` (nữ) và `joseph` (nam) cho tiếng Anh. Giọng khác gọi bằng mã như `dl-bich-tinh`. Có dấu câu, mốc từng từ trong `verbose_json` khi TinyASR xử lý, tự nhận ngôn ngữ và 655 giọng tổng hợp. `xspeech voices` liệt kê giới tính và vùng miền của từng giọng. WER tiếng Việt là 5,17% trên 100 câu, xem [cách đo](docs/research/models.md).
 
 ## Hai mô hình nhận dạng và dự phòng
 

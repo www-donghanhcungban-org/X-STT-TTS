@@ -9,6 +9,7 @@
 
 ### Thay đổi
 
+- Bốn giọng có tên riêng trong cấu hình `compact`: `bao-an`, `my-duyen`, `anna`, `joseph`.
 - **Máy chủ viết lại bằng Rust, khi vận hành không cần Python.** Một tệp chạy `xspeech` gọi thẳng các mô hình. Hợp đồng HTTP, tên mô hình, giọng và biến môi trường giữ nguyên. Lệnh mới: `xspeech`, `xspeech models`, `xspeech smoke`, `xspeech benchmark`, `xspeech profile`, `xspeech voices`.
 - Bỏ `SPEECH_TINYASR_LIB` và `SPEECH_TMP_SIZE`: TinyASR nằm trong tệp chạy, tệp tải lên chỉ ở trong RAM.
 - Không còn đọc `X-Forwarded-For`. Hạn mức luôn tính theo địa chỉ kết nối thật.

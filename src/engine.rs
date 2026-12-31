@@ -178,6 +178,25 @@ pub struct Engine {
     remote: Option<VieNeu>,
 }
 
+/// The product's own voices: a stable name in front of a DongLao voice.
+const NAMED: [(&str, &str); 4] = [
+    ("bao-an", "dl-dung-trung"),
+    ("my-duyen", "dl-an-duyen"),
+    ("anna", "dl-nora-grant"),
+    ("joseph", "dl-ethan-vance"),
+];
+
+/// The voice behind a product name, or the name itself.
+fn resolve(voice: &str) -> &str {
+    NAMED.iter().find(|(name, _)| *name == voice).map_or(voice, |(_, real)| real)
+}
+
+/// The product names whose voice is installed, then every voice.
+fn with_names(voices: &[String]) -> Vec<String> {
+    let named = NAMED.iter().filter(|(_, real)| voices.iter().any(|voice| voice == real));
+    named.map(|(name, _)| (*name).to_owned()).chain(voices.iter().cloned()).collect()
+}
+
 impl Engine {
     pub fn open(settings: &Settings) -> Result<Self> {
         let (root, threads) = (settings.models.as_path(), settings.threads);
@@ -191,7 +210,7 @@ impl Engine {
             let donglao = DongLao::open(root, threads)?;
             let mut engine = Self {
                 stt_models: vec!["tinyasr"],
-                voices: donglao.voices().iter().cloned().chain(remote_voices).collect(),
+                voices: with_names(donglao.voices()).into_iter().chain(remote_voices).collect(),
                 tiny: Some(Mutex::new(Box::new(tiny))),
                 whisper: None,
                 vad: None,
@@ -308,7 +327,7 @@ impl Speech for Engine {
         }
         match &self.tts {
             Voices::DongLao(donglao) => {
-                let (pcm, rate) = donglao.generate(text, voice)?;
+                let (pcm, rate) = donglao.generate(text, resolve(voice))?;
                 audio::encode(pcm, rate, format, speed)
             }
             Voices::Local { vi, en } => {
@@ -553,6 +572,10 @@ mod tests {
         let small = compact(&log);
         assert_eq!(small.speak("chào", "dl-x", Format::Wav, 1.0).unwrap().len(), 44 + 4800);
         assert_eq!(taken(&log), ["dl-x: chào"]);
+        small.speak("hello", "anna", Format::Wav, 1.0).unwrap();
+        assert_eq!(taken(&log), ["dl-nora-grant: hello"]);
+        // A name is offered only when its voice is installed.
+        assert_eq!(with_names(&["dl-x".into(), "dl-nora-grant".into()]), ["anna", "dl-x", "dl-nora-grant"]);
         // Nothing listens on that port.
         assert!(matches!(small.speak("chào", "vi-maianh", Format::Wav, 1.0), Err(Error::Upstream(_))));
     }
