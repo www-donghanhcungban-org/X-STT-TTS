@@ -10,7 +10,7 @@ use crate::compact::{DongLao, TinyAsr, cues, louder};
 use crate::config::{Profile, Settings};
 use crate::error::{Error, Result};
 use crate::models;
-use crate::sherpa::{Tts, Vad, Whisper, Zipformer};
+use crate::sherpa::{Tts, Vad, Whisper};
 use crate::vieneu::{self, VieNeu};
 
 const KOKORO: [(&str, i32); 4] = [("af_heart", 3), ("am_michael", 16), ("bf_emma", 21), ("bm_george", 26)];
@@ -173,7 +173,6 @@ pub struct Engine {
     voices: Vec<String>,
     tiny: Option<Shared<dyn Listener>>,
     whisper: Option<Shared<dyn Recognizer>>,
-    zipformer: Option<Shared<dyn Recognizer>>,
     vad: Option<Shared<dyn Detector>>,
     tts: Voices,
     remote: Option<VieNeu>,
@@ -195,7 +194,6 @@ impl Engine {
                 voices: donglao.voices().iter().cloned().chain(remote_voices).collect(),
                 tiny: Some(Mutex::new(Box::new(tiny))),
                 whisper: None,
-                zipformer: None,
                 vad: None,
                 tts: Voices::DongLao(Box::new(donglao)),
                 remote,
@@ -220,10 +218,13 @@ impl Engine {
                 Some(turbo()?)
             }
         };
-        let mut zipformer: Option<Shared<dyn Recognizer>> = None;
-        if settings.zipformer {
-            stt_models.push("zipformer-vi");
-            zipformer = Some(Mutex::new(Box::new(Zipformer::open(&root.join(models::ZIP), threads)?)));
+        let mut tiny: Option<Shared<dyn Listener>> = None;
+        let mut vad: Option<Shared<dyn Detector>> = None;
+        if bilingual {
+            vad = Some(Mutex::new(Box::new(Vad::open(root)?)));
+        } else {
+            stt_models.push("tinyasr");
+            tiny = Some(Mutex::new(Box::new(TinyAsr::open(root, threads)?)));
         }
         let mut en: Option<Shared<dyn Synthesizer>> = None;
         if bilingual {
@@ -233,10 +234,9 @@ impl Engine {
         Ok(Self {
             stt_models,
             voices: [VAIS.to_owned()].into_iter().chain(english).chain(remote_voices).collect(),
-            tiny: None,
+            tiny,
             whisper,
-            zipformer,
-            vad: Some(Mutex::new(Box::new(Vad::open(root)?))),
+            vad,
             tts: Voices::Local { vi: Mutex::new(Box::new(Tts::vietnamese(root, threads)?)), en },
             remote,
         })
@@ -333,8 +333,8 @@ impl Speech for Engine {
 
     fn transcribe(&self, data: &[u8], language: Language, model: &str) -> Result<Transcript> {
         let samples = audio::decode(data)?;
-        match (model, &self.tiny, &self.whisper, &self.zipformer) {
-            ("tinyasr", Some(tiny), _, _) => {
+        match (model, &self.tiny, &self.whisper) {
+            ("tinyasr", Some(tiny), _) => {
                 let samples = louder(samples);
                 let tiny = lock(tiny);
                 let spoken = if language == Language::Auto { tiny.detect(&samples) } else { language };
@@ -349,8 +349,7 @@ impl Speech for Engine {
                     words,
                 })
             }
-            ("zipformer-vi", _, _, Some(zipformer)) => self.by_regions(zipformer, &samples, Language::Vi),
-            ("whisper-1" | "whisper-large-v3-turbo" | "whisper-local", _, Some(whisper), _) => {
+            ("whisper-1" | "whisper-large-v3-turbo" | "whisper-local", _, Some(whisper)) => {
                 self.by_regions(whisper, &louder(samples), language)
             }
             _ => Err(Error::Failed("Model disabled")),
@@ -387,7 +386,7 @@ mod tests {
         };
         assert!(open(&[]).contains("xspeech models"));
         assert!(open(&[("SPEECH_PROFILE", "bilingual")]).contains("xspeech models"));
-        assert!(open(&[("SPEECH_PROFILE", "vi-cpu"), ("SPEECH_ZIPFORMER", "1")]).contains("xspeech models"));
+        assert!(open(&[("SPEECH_PROFILE", "vi-cpu")]).contains("xspeech models"));
         assert!(open(&[("VIENEU_URL", "ftp://x"), ("VIENEU_API_KEY", "k")]).contains("VIENEU_URL"));
         #[cfg(not(feature = "accelerated"))]
         {
@@ -471,11 +470,10 @@ mod tests {
     fn local(log: &Log) -> Engine {
         let heard = [("Xin chào", "vi"), ("", "en"), ("hello", "en")];
         Engine {
-            stt_models: vec!["whisper-large-v3-turbo", "zipformer-vi"],
+            stt_models: vec!["whisper-large-v3-turbo"],
             voices: vec![VAIS.into(), "af_heart".into()],
             tiny: None,
             whisper: Some(Mutex::new(stub(log, &heard))),
-            zipformer: Some(Mutex::new(stub(log, &[("XIN", "vi"), ("", ""), ("CHÀO", "")]))),
             vad: Some(Mutex::new(stub(log, &[]))),
             tts: Voices::Local {
                 vi: Mutex::new(Box::new(Tone(16_000, 0.1))),
@@ -491,7 +489,6 @@ mod tests {
             voices: vec!["dl-x".into()],
             tiny: Some(Mutex::new(stub(log, &[]))),
             whisper: None,
-            zipformer: None,
             vad: None,
             tts: Voices::DongLao(stub(log, &[])),
             remote: Some(VieNeu::new("http://127.0.0.1:1", &crate::config::Secret::new("k")).unwrap()),
@@ -518,15 +515,6 @@ mod tests {
         let times: Vec<_> = result.segments.iter().map(|s| (s.id, s.start, s.end)).collect();
         assert_eq!(times, [(0, 0.0, 0.1), (1, 0.5, 1.0)]);
         assert_eq!(taken(&log), ["peak 0.5", "prepare auto", "hear 1600", "hear 4800", "hear 8000"]);
-    }
-
-    #[test]
-    fn zipformer_is_vietnamese_and_hears_the_recording_as_it_is() {
-        let log = Log::default();
-        let engine = local(&log);
-        let result = engine.transcribe(&quiet(), Language::Auto, "zipformer-vi").unwrap();
-        assert_eq!((result.text.as_str(), result.language.as_str()), ("XIN CHÀO", "vi"));
-        assert_eq!(taken(&log)[..2], ["peak 0.0", "prepare vi"]);
     }
 
     #[test]

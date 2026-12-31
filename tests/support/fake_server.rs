@@ -54,7 +54,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let (stt, voices): (&[_], &[&str]) = match settings.profile {
         Profile::Compact => (&["tinyasr", "whisper-large-v3-turbo"], &["dl-bich-tinh", "dl-nora-grant"]),
         Profile::Bilingual => (&["whisper-large-v3-turbo"], &["vi-vais", "af_heart"]),
-        Profile::ViCpu => (&["zipformer-vi"], &["vi-vais"]),
+        Profile::ViCpu => (&["tinyasr"], &["vi-vais"]),
     };
     let voices = voices.iter().map(|&name| name.to_owned()).collect();
     let fake = Fake { stt, voices, spoken: Mutex::default() };

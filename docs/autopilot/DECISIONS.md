@@ -78,3 +78,10 @@
 - Chọn: Bỏ ngay, chuyển xt.yaml, CI, CodeQL, Dependabot sang Rust, giữ ngưỡng 85%, miễn trừ zip 2.6.1 chỉ dùng lúc dịch
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án giao tự quyết ngày 31/12/2026. Hai bản song song dễ lệch nhau và cổng cũ không chấm mã đang chạy.
 - Đường lùi: Lấy lại mã Python và cấu hình cổng từ f7fd157.
+
+### D-012 · 2026-12-31T12:15:52+00:00 · Giữ Zipformer 30M cho cấu hình vi-cpu hay không?
+
+- Phương án: (1) Gỡ, vi-cpu dùng TinyASR · (2) Giữ, tắt mặc định
+- Chọn: Gỡ, vi-cpu dùng TinyASR
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án duyệt ngày 31/12/2026. Trọng số CC BY-NC-ND cấm thương mại, TinyASR sai ít hơn (5,17% so với 5,93%).
+- Đường lùi: Lấy lại từ 37d2e6a.

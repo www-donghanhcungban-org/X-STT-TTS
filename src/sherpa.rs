@@ -1,4 +1,4 @@
-//! Models that run on Sherpa-ONNX: voice detection, Whisper, Zipformer, VAIS and Kokoro.
+//! Models that run on Sherpa-ONNX: voice detection, Whisper, VAIS and Kokoro.
 
 use std::ffi::{CStr, CString, c_char};
 use std::path::Path;
@@ -6,9 +6,8 @@ use std::ptr::NonNull;
 
 use serde::Deserialize;
 use sherpa_onnx::{
-    GenerationConfig, OfflineRecognizer, OfflineRecognizerConfig, OfflineTransducerModelConfig, OfflineTts,
-    OfflineTtsConfig, OfflineTtsKokoroModelConfig, OfflineTtsModelConfig, OfflineTtsVitsModelConfig,
-    SileroVadModelConfig, VadModelConfig, VoiceActivityDetector,
+    GenerationConfig, OfflineTts, OfflineTtsConfig, OfflineTtsKokoroModelConfig, OfflineTtsModelConfig,
+    OfflineTtsVitsModelConfig, SileroVadModelConfig, VadModelConfig, VoiceActivityDetector,
 };
 use sherpa_onnx_sys as sys;
 
@@ -203,34 +202,6 @@ impl Drop for Whisper {
     fn drop(&mut self) {
         // SAFETY: created by `open`, and nothing uses it after this.
         unsafe { sys::SherpaOnnxDestroyOfflineRecognizer(self.recognizer.as_ptr()) }
-    }
-}
-
-/// Vietnamese only.
-pub struct Zipformer(OfflineRecognizer);
-
-impl Zipformer {
-    pub fn open(root: &Path, threads: usize) -> Result<Self> {
-        let mut config = OfflineRecognizerConfig::default();
-        config.model_config.transducer = OfflineTransducerModelConfig {
-            encoder: Some(path(root, "encoder.int8.onnx")?),
-            decoder: Some(path(root, "decoder.onnx")?),
-            joiner: Some(path(root, "joiner.int8.onnx")?),
-        };
-        config.model_config.tokens = Some(path(root, "tokens.txt")?);
-        config.model_config.num_threads = threads as i32;
-        let recognizer = OfflineRecognizer::create(&config);
-        recognizer.map(Self).ok_or(Error::Failed("Invalid Zipformer model"))
-    }
-}
-
-impl Recognizer for Zipformer {
-    fn hear(&mut self, region: &[f32], _: Language) -> Result<(String, String)> {
-        let stream = self.0.create_stream();
-        stream.accept_waveform(RATE as i32, region);
-        self.0.decode(&stream);
-        let result = stream.get_result().ok_or(Error::Failed("Zipformer returned no result"))?;
-        Ok((result.text.trim().to_owned(), "vi".to_owned()))
     }
 }
 

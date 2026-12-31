@@ -172,7 +172,7 @@ fn a_panic_reaches_neither_the_caller_nor_the_log() {
 #[test]
 fn smoke_checks_a_running_server() {
     let bilingual = [("SPEECH_PROFILE", "bilingual")];
-    let vietnamese = [("SPEECH_PROFILE", "vi-cpu"), ("SPEECH_ZIPFORMER", "1")];
+    let vietnamese = [("SPEECH_PROFILE", "vi-cpu")];
     for (variables, lines) in [(&[][..], 2), (&bilingual, 2), (&vietnamese, 1)] {
         let server = Server::with(variables);
         let folder = tempfile::tempdir().unwrap();

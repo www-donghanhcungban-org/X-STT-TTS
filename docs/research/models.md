@@ -107,6 +107,8 @@ Chưa có mô hình thắng trên tất cả tiêu chí. Đặc biệt, các k�
 
 ## Đo trên CPU thực tế
 
+Zipformer 30M đã gỡ khỏi máy chủ (D-012) vì trọng số cấm dùng thương mại. Các số đo của nó giữ lại để so sánh.
+
 Số đo dưới đây lấy từ bản Python trước [ADR 0018](../adr/0018-rust-server.md). Bản Rust dùng cùng mô hình và cùng thư viện suy luận, hai lượt smoke cho tốc độ và RAM gần như nhau.
 
 Linux x86-64, CPU báo Xeon Platinum 8573C, hạn mức 4 CPU và 16 GiB RAM, 2 luồng suy luận mỗi model. CTranslate2 báo 0 GPU CUDA. Python 3.13.18, sherpa-onnx và sherpa-onnx-core 1.13.8, NumPy 2.6.0. Đã thử Sherpa 2.0.4, bản này bỏ frontend âm vị tích hợp của VITS nên câu Việt không tạo được mẫu âm thanh. Chọn 1.13.8 cho gói hiện tại. Không nâng riêng một trong hai thư viện.

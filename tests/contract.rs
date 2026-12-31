@@ -551,17 +551,17 @@ async fn a_caller_who_hangs_up_does_not_free_a_running_model() {
 #[tokio::test]
 async fn an_unavailable_model_is_never_replaced_silently() {
     let app = serve(&single(), &[]);
-    for name in ["zipformer-vi", "whisper-local", "tinyasr"] {
+    for name in ["whisper-local", "tinyasr"] {
         assert_eq!(hear(&app, &[("model", name), ("language", "vi")]).await.code(), "model_not_enabled");
     }
-    let fake = Fake::new(&["zipformer-vi"], &["vi-vais"]);
+    let fake = Fake::new(&["tinyasr"], &["vi-vais"]);
     let app = serve(&fake, &[]);
     assert_eq!(hear(&app, &[]).await.status, 200);
-    assert_eq!(hear(&app, &[("language", "en")]).await.code(), "unsupported_language");
+    assert_eq!(hear(&app, &[("model", "zipformer-vi")]).await.status, 422, "a removed model");
     for name in ["whisper-1", TURBO, "whisper-local"] {
         assert_eq!(hear(&app, &[("model", name)]).await.code(), "model_not_enabled");
     }
-    assert_eq!(fake.calls(), ["auto zipformer-vi"]);
+    assert_eq!(fake.calls(), ["auto tinyasr"]);
     assert_eq!(speak(&app, &with(json!({"voice": "af_heart"}))).await.code(), "unknown_voice");
 }
 

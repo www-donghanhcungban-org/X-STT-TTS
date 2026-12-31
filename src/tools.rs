@@ -98,11 +98,9 @@ pub fn smoke() -> Outcome {
     let base = std::env::var("SPEECH_URL").map_or_else(|_| local(), Ok)?;
     let client = Client::new(base.trim_end_matches('/').to_owned(), Duration::from_secs(300));
     client.get("/readyz")?;
-    let catalog = client.get("/v1/models")?;
-    let names: Vec<_> =
-        catalog["data"].as_array().into_iter().flatten().filter_map(|entry| entry["id"].as_str()).collect();
-    let compact = names.contains(&"tinyasr");
-    let has_whisper = names.iter().any(|name| name.starts_with("whisper-"));
+    let catalog = client.get("/v1/audio/voices")?;
+    let voices: Vec<_> =
+        catalog["voices"].as_array().into_iter().flatten().filter_map(|voice| voice.as_str()).collect();
     let sentences = [
         ("vi", "Xin chào các bạn. Hôm nay chúng ta cùng học tiếng Việt.", "dl-bich-tinh", "vi-vais"),
         (
@@ -112,11 +110,11 @@ pub fn smoke() -> Outcome {
             "af_heart",
         ),
     ];
-    for (language, sentence, small, other) in sentences {
-        if language == "en" && !compact && !has_whisper {
+    for (language, sentence, donglao, sherpa) in sentences {
+        // The vi-cpu profile has no English voice.
+        let Some(voice) = [donglao, sherpa].into_iter().find(|name| voices.contains(name)) else {
             continue;
-        }
-        let voice = if compact { small } else { other };
+        };
         let started = Instant::now();
         let (kind, speech) = client.speak(&json!({"model": "x-tts", "voice": voice, "input": sentence}))?;
         let tts_s = started.elapsed().as_secs_f64();
@@ -127,11 +125,8 @@ pub fn smoke() -> Outcome {
             std::fs::write(folder.join(format!("{language}.mp3")), &speech)?;
         }
         let webm = audio::convert(&speech, &["-i", "pipe:0", "-c:a", "libopus", "-f", "webm"])?;
-        let mut fields = vec![("language", language), ("response_format", "verbose_json")];
-        // Without a name, the compact profile picks the model for the language.
-        if !compact {
-            fields.push(("model", if has_whisper { "whisper-1" } else { "zipformer-vi" }));
-        }
+        // Without a name, the server picks the model for the language.
+        let fields = [("language", language), ("response_format", "verbose_json")];
         let started = Instant::now();
         let result = client.hear(&webm, &fields)?;
         let stt_s = started.elapsed().as_secs_f64();

@@ -35,10 +35,9 @@ pub const OPENAPI: &str = include_str!("../docs/openapi.json");
 const UPLOAD_TIMEOUT: Duration = Duration::from_secs(20);
 const TTS_MODEL: &str = "x-tts";
 /// Names a caller may send, and the fixed text logged when that model fails.
-pub const STT_FAILED: [(&str, &str); 5] = [
+pub const STT_FAILED: [(&str, &str); 4] = [
     ("whisper-large-v3-turbo", "STT failure in whisper"),
     ("whisper-1", "STT failure in whisper"),
-    ("zipformer-vi", "STT failure in zipformer-vi"),
     ("whisper-local", "STT failure in whisper"),
     ("tinyasr", "STT failure in tinyasr"),
 ];
@@ -398,9 +397,6 @@ impl App {
         let enabled = if name == "whisper-1" { has_whisper } else { models.contains(&name) };
         if !enabled {
             return Err(refuse(422, "model_not_enabled"));
-        }
-        if name == "zipformer-vi" && language == Language::En {
-            return Err(refuse(422, "unsupported_language"));
         }
         let mut order = vec![name];
         if ask.model.is_none() && has_whisper && models.contains(&"tinyasr") {

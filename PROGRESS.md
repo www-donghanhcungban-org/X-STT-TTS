@@ -8,7 +8,7 @@ Máy chủ giọng nói đã viết lại bằng Rust trên nhánh `seeker/nice-
 
 ## Bằng chứng
 
-- [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-011](docs/autopilot/DECISIONS.md).
+- [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-012](docs/autopilot/DECISIONS.md).
 - `cargo test --features weights,accelerated`: 93 ca, phủ 100% dòng và 100% hàm trong `src/` (đo bằng cargo-llvm-cov, chưa đo theo nhánh). `cargo test` không cần trọng số.
 - Schemathesis: 226 ca, không lỗi. Image chạy chỉ đọc, không mạng, không quyền.
 - `bash scripts/dev-task.sh gate` xanh với bộ lệnh Rust, phủ 87% dòng khi không có trọng số (ngưỡng 85%). `cargo audit` sạch, có 6 mục miễn trừ kèm lý do trong `.cargo/audit.toml`.

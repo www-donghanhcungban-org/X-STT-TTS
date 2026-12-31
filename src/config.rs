@@ -54,7 +54,6 @@ pub struct Settings {
     pub profile: Profile,
     /// Whisper for English next to TinyASR. Only the compact profile uses it.
     pub whisper_for_english: bool,
-    pub zipformer: bool,
     pub threads: usize,
     pub cuda: bool,
     pub models: PathBuf,
@@ -153,15 +152,11 @@ impl Settings {
             Some("tinyasr") => Some(false),
             Some(_) => return invalid("SPEECH_ENGLISH_STT must be one of: tinyasr, whisper"),
         };
-        let zipformer = env.choice("SPEECH_ZIPFORMER", false, &[("0", false), ("1", true)])?;
+        if !matches!(env.optional("SPEECH_ZIPFORMER"), None | Some("0")) {
+            return invalid("SPEECH_ZIPFORMER was removed. TinyASR hears Vietnamese. Unset it");
+        }
         let cuda = env.choice("SPEECH_DEVICE", false, &[("cpu", false), ("cuda", true)])?;
         let ct2_dir = env.optional("SPEECH_CT2_DIR").map(PathBuf::from);
-        if profile == Profile::ViCpu && !zipformer {
-            return invalid("SPEECH_PROFILE=vi-cpu requires SPEECH_ZIPFORMER=1");
-        }
-        if profile == Profile::Compact && zipformer {
-            return invalid("SPEECH_ZIPFORMER=1 needs SPEECH_PROFILE=bilingual or vi-cpu");
-        }
         if profile != Profile::Compact && english == Some(true) {
             return invalid("SPEECH_ENGLISH_STT=whisper needs SPEECH_PROFILE=compact");
         }
@@ -186,7 +181,6 @@ impl Settings {
             queue_seconds: env.number("SPEECH_QUEUE_SECONDS", 10, 1..=60)?,
             profile,
             whisper_for_english: profile == Profile::Compact && english != Some(false),
-            zipformer,
             threads: env.number("SPEECH_THREADS", 2, 1..=32)? as usize,
             cuda,
             models: env.text("SPEECH_MODELS").unwrap_or("models").into(),
@@ -234,14 +228,13 @@ mod tests {
     #[test]
     fn default_profile_rejects_options_of_other_profiles() {
         assert_eq!(load(&[]).unwrap().profile, Profile::Compact);
-        for (name, value) in
-            [("SPEECH_ZIPFORMER", "1"), ("SPEECH_CT2_DIR", "weights"), ("SPEECH_DEVICE", "cuda")]
-        {
+        for (name, value) in [("SPEECH_CT2_DIR", "weights"), ("SPEECH_DEVICE", "cuda")] {
             let message = load(&[(name, value)]).unwrap_err().0;
             assert!(message.contains("SPEECH_PROFILE=bilingual"), "{message}");
         }
-        assert!(load(&[("SPEECH_PROFILE", "vi-cpu")]).is_err());
-        assert!(load(&[("SPEECH_PROFILE", "vi-cpu"), ("SPEECH_ZIPFORMER", "1")]).is_ok());
+        // An old environment with the model switched off still starts. One that wants it is told.
+        assert!(load(&[("SPEECH_PROFILE", "vi-cpu"), ("SPEECH_ZIPFORMER", "0")]).is_ok());
+        assert!(load(&[("SPEECH_ZIPFORMER", "1")]).unwrap_err().0.contains("TinyASR"));
         let gpu = [("SPEECH_PROFILE", "bilingual"), ("SPEECH_DEVICE", "cuda")];
         assert!(load(&gpu).unwrap_err().0.contains("SPEECH_CT2_DIR"));
     }
@@ -265,7 +258,7 @@ mod tests {
         assert!(Settings::load([("SPEECH_PORT", "1")]).unwrap().serving_key().is_err());
         let names = [Profile::Compact, Profile::Bilingual, Profile::ViCpu].map(Profile::name);
         assert_eq!(names, ["compact", "bilingual", "vi-cpu"]);
-        assert!(settings.vieneu.is_none() && !settings.cuda && !settings.zipformer);
+        assert!(settings.vieneu.is_none() && !settings.cuda);
         assert!(!format!("{settings:?}").contains(KEY));
         assert_eq!(settings.api_key.unwrap().expose(), KEY);
         let named = load(&[("VIENEU_URL", "http://voice"), ("VIENEU_API_KEY", "hush")]).unwrap();

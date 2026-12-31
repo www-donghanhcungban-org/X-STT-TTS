@@ -12,6 +12,7 @@
 - **Máy chủ viết lại bằng Rust, khi vận hành không cần Python.** Một tệp chạy `xspeech` gọi thẳng các mô hình. Hợp đồng HTTP, tên mô hình, giọng và biến môi trường giữ nguyên. Lệnh mới: `xspeech`, `xspeech models`, `xspeech smoke`, `xspeech benchmark`, `xspeech profile`, `xspeech voices`.
 - Bỏ `SPEECH_TINYASR_LIB` và `SPEECH_TMP_SIZE`: TinyASR nằm trong tệp chạy, tệp tải lên chỉ ở trong RAM.
 - Không còn đọc `X-Forwarded-For`. Hạn mức luôn tính theo địa chỉ kết nối thật.
+- **Gỡ Zipformer 30M** vì trọng số cấm dùng thương mại. `vi-cpu` nhận dạng bằng TinyASR. `SPEECH_ZIPFORMER=1` làm máy chủ dừng khi khởi động, model `zipformer-vi` trả 422.
 - Whisper qua CTranslate2 phải dịch với `--features accelerated` hoặc `cuda`.
 - **Phá vỡ tương thích:** cấu hình mặc định đổi từ `bilingual` sang `compact`. Tên model `whisper-1` và các giọng `vi-vais`, `af_heart`… chỉ có khi đặt `SPEECH_PROFILE=bilingual`.
 - TinyASR và Whisper tự tăng âm lượng bản ghi nhỏ tiếng để không mất câu.

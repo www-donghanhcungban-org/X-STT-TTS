@@ -21,8 +21,6 @@ Máy chủ mặc định dùng Whisper cho tiếng Anh, khoảng 4 giây mỗi c
 
 Adapter và media.yaml mẫu khớp với cấu hình mặc định `compact`: máy chủ tự chọn model, giọng `dl-bich-tinh`, `dl-nora-grant` và `dl-ethan-vance`. Nếu máy chủ chạy `bilingual`, đặt `SPEECH_PROFILE=bilingual` ở cả phía adapter và đổi media.yaml sang `vi-vais`, `af_heart`, `am_michael`. Gửi tên model hoặc giọng không có trong cấu hình đang chạy sẽ nhận 422.
 
-Chỉ trỏ DHCB vào `vi-cpu` khi đã tách riêng bài Việt, đặt `SPEECH_PROFILE=vi-cpu` và `SPEECH_ZIPFORMER=1` trong adapter. Các bài Anh dùng một máy chủ `compact` riêng. Trọng số Zipformer cấm dùng thương mại.
-
 Hai repo ứng dụng và cấu hình production chưa thay đổi. Chỉ worker hoặc backend gọi dịch vụ.
 
 ## VieNeu nội bộ

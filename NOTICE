@@ -36,8 +36,6 @@ Cấu hình compact dùng:
   HiFiTTS-2 (CC BY 4.0, NVIDIA, Langman và cộng sự, arXiv 2506.04152).
 - sea-g2p theo Apache-2.0.
 
-Zipformer 30M (hynt/Zipformer-30M-RNNT-6000h) theo CC BY-NC-ND 4.0: không dùng
-thương mại, không phân phối bản sửa đổi. Tắt theo mặc định.
 Quyền đối với checkpoint CT2, preset VieNeu và quyền nhân thân
 phải được xác minh theo mục đích cụ thể trước khi phát hành.
 Nguồn chi tiết ở docs/research/models.md.

@@ -421,7 +421,6 @@
                 "enum": [
                   "whisper-large-v3-turbo",
                   "whisper-1",
-                  "zipformer-vi",
                   "whisper-local",
                   "tinyasr"
                 ]

@@ -95,10 +95,10 @@ fn the_other_profiles_speak_and_hear() {
     let remote = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let url = format!("http://{}", remote.local_addr().unwrap());
     let vieneu = [("VIENEU_URL", url.as_str()), ("VIENEU_API_KEY", "k")];
-    let small = open(&[("SPEECH_PROFILE", "vi-cpu"), ("SPEECH_ZIPFORMER", "1"), vieneu[0], vieneu[1]]);
-    assert_eq!(small.stt_models(), ["zipformer-vi"]);
+    let small = open(&[("SPEECH_PROFILE", "vi-cpu"), vieneu[0], vieneu[1]]);
+    assert_eq!(small.stt_models(), ["tinyasr"]);
     assert_eq!(small.voices(), ["vi-vais", "vi-haidang", "vi-maianh"]);
-    assert_eq!(heard(&small, &vietnamese, Language::Vi, "zipformer-vi", VI), "vi");
+    assert_eq!(heard(&small, &vietnamese, Language::Auto, "tinyasr", VI), "vi");
     assert_eq!(small.speak(EN, "af_heart", Format::Wav, 1.0), Err(Error::Failed("Voice disabled")));
     let answering = std::thread::spawn(move || {
         let (mut stream, _) = remote.accept().unwrap();

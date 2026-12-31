@@ -7,7 +7,6 @@ Máy chủ nhận dạng và tổng hợp giọng nói tiếng Việt, tiếng A
 | **Việt và Anh trên CPU (mặc định)** | Cấu hình `compact`: TinyASR nhận dạng tiếng Việt, Whisper nhận dạng tiếng Anh, DongLao-TTS đọc. RAM đỉnh khoảng 2,5 GiB, nên có máy từ 4 GB |
 | Máy ít RAM hoặc cần tiếng Anh thật nhanh | Đặt `SPEECH_ENGLISH_STT=tinyasr`: bỏ Whisper, khoảng 350 MiB RAM, tiếng Anh kém chính xác hơn |
 | Dùng Whisper và Kokoro | Cấu hình `bilingual`: Whisper large-v3-turbo INT8, Kokoro 82M INT8 (bốn giọng Anh), VAIS-1000 (giọng Việt nháp, hai bộ STT nghe sai 27–29% âm tiết) |
-| Luyện nói tiếng Việt trên CPU | Tùy chọn Zipformer 30M INT8. Trọng số CC BY-NC-ND 4.0, **không dùng cho mục đích thương mại** |
 | Lời đọc Việt 48 kHz | Nối VieNeu v3 Turbo cục bộ, dùng được với mọi cấu hình |
 | GPU NVIDIA | Cấu hình `bilingual`, Whisper chạy bằng CTranslate2 với thư mục mô hình trên máy. **Chưa thử trên GPU thật.** Có thể chạy VieNeu trên GPU riêng |
 
@@ -71,21 +70,21 @@ export SPEECH_PROFILE=bilingual
 docker compose up --build -d
 ```
 
-Dùng `model=whisper-1` và các giọng `vi-vais`, `af_heart`, `am_michael`, `bf_emma`, `bm_george`. Để thử Zipformer, đặt thêm `SPEECH_ZIPFORMER=1` **trước cả bước cài và chạy**. Dùng model `zipformer-vi` và `language=vi`. Máy cách ly có thể chép thư mục `models` đã chuẩn bị, hoặc đặt `SPEECH_BUNDLES` trỏ đến thư mục chứa các gói nguyên bản trong [danh sách băm](src/models.rs). Đường dẫn có sẵn được coi là đã cài, chỉ dùng thư mục đáng tin cậy. Dịch vụ không tự tải trọng số lúc nhận yêu cầu.
+Dùng `model=whisper-1` và các giọng `vi-vais`, `af_heart`, `am_michael`, `bf_emma`, `bm_george`. Máy cách ly có thể chép thư mục `models` đã chuẩn bị, hoặc đặt `SPEECH_BUNDLES` trỏ đến thư mục chứa các gói nguyên bản trong [danh sách băm](src/models.rs). Đường dẫn có sẵn được coi là đã cài, chỉ dùng thư mục đáng tin cậy. Dịch vụ không tự tải trọng số lúc nhận yêu cầu.
 
 ## Cấu hình gọn cho máy chỉ phục vụ tiếng Việt
 
-Trọng số Zipformer cấm dùng thương mại. Chọn `compact` nếu cần quyền rõ ràng. Cấu hình này bỏ tải và nạp Whisper, Kokoro. Chỉ cung cấp STT `zipformer-vi`, giọng `vi-vais` và các giọng VieNeu nếu đã cấu hình. Khi bỏ trống trường model, API dùng Zipformer. Yêu cầu rõ `whisper-1`, tiếng Anh hoặc giọng chưa bật sẽ trả 422. Không dùng CT2 trong cấu hình này.
+Cấu hình này nhận dạng bằng TinyASR, đọc bằng giọng `vi-vais` và các giọng VieNeu nếu đã cấu hình. Không có giọng tiếng Anh, Whisper hay CT2, yêu cầu gọi tới sẽ nhận 422. Giọng `vi-vais` kém rõ hơn DongLao, nên chọn `compact` với `SPEECH_ENGLISH_STT=tinyasr` trừ khi cần đúng giọng này.
 
 Đặt các biến trong cùng shell trước khi cài **và** chạy. Với Compose, đặt chúng trước `docker compose up --build -d`. Cần khóa như phần trên.
 
 ```bash
-export SPEECH_PROFILE=vi-cpu SPEECH_ZIPFORMER=1 SPEECH_THREADS=1
+export SPEECH_PROFILE=vi-cpu SPEECH_THREADS=1
 xspeech models
 xspeech
 ```
 
-Trên máy thử, cấu hình này dùng khoảng 331–333 MiB RAM đỉnh của tiến trình chính. Xem [số đo và phân loại](docs/research/models.md) trước khi chọn. Nếu cần tiếng Anh, bỏ `SPEECH_PROFILE` và `SPEECH_ZIPFORMER`, cài trọng số của cấu hình mặc định và khởi động lại. Đổi cấu hình không xóa trọng số đã có.
+Đổi cấu hình không xóa trọng số đã có.
 
 ## Thử một vòng Việt → giọng nói → phụ đề
 
@@ -110,7 +109,7 @@ curl -fsS "$base/audio/transcriptions" -H "Authorization: Bearer $SPEECH_API_KEY
 | `POST /v1/audio/transcriptions` | Multipart `file` tối đa 10 MiB và 300 giây, `language=vi/en/auto`, bỏ trống `model` để dùng mô hình chính của cấu hình. Hỗ trợ WAV, MP3, WebM/Opus, Ogg, FLAC, AAC và M4A tương thích đọc tuần tự |
 | `GET /openapi.json` | Đặc tả trong [docs/openapi.json](docs/openapi.json). Tất cả trừ hai đường kiểm tra sức khỏe yêu cầu Bearer |
 
-Ví dụ trên dùng cấu hình mặc định. Với `bilingual`, dùng `vi-vais` và `whisper-1`. Với `vi-cpu`, dùng `vi-vais` và `zipformer-vi`.
+Ví dụ trên dùng cấu hình mặc định. Với `bilingual`, dùng `vi-vais` và `whisper-1`. Với `vi-cpu`, dùng `vi-vais` và `tinyasr`.
 
 STT trả `{"text":"…"}` mặc định. Các dạng `text`, `verbose_json`, `srt`, `vtt` dùng chung văn bản. Mốc phụ đề theo **đoạn có tiếng nói**, chưa xác định người nói. Khoảng im lặng có thể trả chuỗi rỗng. Với video dài, tách cảnh trước khi gọi và cộng lại mốc đầu cảnh. Các endpoint này xử lý tệp hoàn chỉnh.
 
@@ -131,7 +130,7 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_DRAIN_SECONDS` | `60` | Thời gian chờ yêu cầu đang chạy khi nhận SIGTERM |
 | `SPEECH_MODELS`, `SPEECH_BUNDLES` | `models`, trống | Thư mục trọng số và thư mục gói tải sẵn |
 | `SPEECH_ENGLISH_STT` | `whisper` | `tinyasr` để bỏ Whisper, chỉ với `compact` |
-| `SPEECH_ZIPFORMER`, `SPEECH_CT2_DIR`, `SPEECH_DEVICE` | `0`, trống, `cpu` | Backend tùy chọn |
+| `SPEECH_CT2_DIR`, `SPEECH_DEVICE` | trống, `cpu` | Backend tùy chọn |
 | `VIENEU_URL`, `VIENEU_API_KEY` | trống | Máy chủ VieNeu nội bộ |
 
 ## Cấu hình tăng chất lượng
@@ -166,7 +165,7 @@ xspeech benchmark recordings/labels.csv vi tinyasr whisper-1
 ```bash
 export SPEECH_MODELS="$PWD/models"
 xspeech models
-SPEECH_PROFILE=bilingual SPEECH_ZIPFORMER=1 xspeech models
+SPEECH_PROFILE=bilingual xspeech models
 cargo test --features weights
 ```
 

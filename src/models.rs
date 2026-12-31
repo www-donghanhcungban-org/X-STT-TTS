@@ -12,7 +12,6 @@ use crate::config::{Profile, Settings};
 use crate::vieneu::tls;
 
 pub const WHISPER: &str = "sherpa-onnx-whisper-turbo";
-pub const ZIP: &str = "sherpa-onnx-zipformer-vi-30M-int8-2026-02-09";
 pub const VAD: &str = "silero_vad_v5.onnx";
 pub const VI: &str = "vits-mimic3-vi_VN-vais1000_low";
 pub const EN: &str = "kokoro-int8-multi-lang-v1_0";
@@ -52,8 +51,7 @@ const fn folder(name: &'static str, source: &'static str, sha256: &'static str) 
     Artifact { name, source, packed: true, sha256 }
 }
 
-const ARTIFACTS: [Artifact; 14] = [
-    folder(ZIP, ASR, "da8b637947091829d7ee9eda23da2a4ec7caa399233a3f4e34eb719fb2ea6b9b"),
+const ARTIFACTS: [Artifact; 13] = [
     folder(WHISPER, ASR, "b11acbbcd660b44a8e0df33724feb5aaa709cf65668f2823d59f656312544f22"),
     file(VAD, ASR, "6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396"),
     folder(VI, SPEECH, "8dcad0d5902bea5bd62994eac0275355ce2cc755232e6d1505bedaace49d2a1f"),
@@ -90,15 +88,12 @@ fn wanted(settings: &Settings) -> Vec<&'static str> {
         }
         return names;
     }
-    let mut names = vec![VAD, VI, TN];
-    if settings.zipformer {
-        names.push(ZIP);
+    if settings.profile == Profile::ViCpu {
+        return vec![TINY_VI, TINY_EN, TINY_VAD, TINY_LID, VI, TN];
     }
-    if settings.profile == Profile::Bilingual {
-        names.push(EN);
-        if settings.ct2_dir.is_none() {
-            names.push(WHISPER);
-        }
+    let mut names = vec![VAD, VI, TN, EN];
+    if settings.ct2_dir.is_none() {
+        names.push(WHISPER);
     }
     names
 }
@@ -327,11 +322,11 @@ mod tests {
         assert!(light.contains(&DONGLAO_VOICES) && !light.contains(&WHISPER) && light.len() == 8);
         assert_eq!(names(&[]).len(), 10);
         let bilingual = names(&[("SPEECH_PROFILE", "bilingual")]);
-        assert!(bilingual.contains(&WHISPER) && bilingual.contains(&EN) && !bilingual.contains(&ZIP));
+        assert!(bilingual.contains(&WHISPER) && bilingual.contains(&EN));
         let ct2 = names(&[("SPEECH_PROFILE", "bilingual"), ("SPEECH_CT2_DIR", "x")]);
         assert!(!ct2.contains(&WHISPER));
-        let vietnamese = names(&[("SPEECH_PROFILE", "vi-cpu"), ("SPEECH_ZIPFORMER", "1")]);
-        assert_eq!(vietnamese.len(), 4);
+        let vietnamese = names(&[("SPEECH_PROFILE", "vi-cpu")]);
+        assert!(vietnamese.len() == 6 && vietnamese.contains(&TINY_VI));
         assert!(!vietnamese.contains(&EN) && !vietnamese.contains(&WHISPER));
         for name in names(&[]).into_iter().chain(bilingual).chain(vietnamese) {
             assert!(ARTIFACTS.iter().any(|artifact| artifact.name == name));

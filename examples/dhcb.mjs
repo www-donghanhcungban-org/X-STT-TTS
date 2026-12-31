@@ -20,9 +20,7 @@ export async function transcribeAudio(audio, mime, lang) {
   const form = new FormData()
   form.set('file', new Blob([audio], { type: mime || 'audio/webm' }), 'audio')
   form.set('language', lang)
-  const zipformer = lang === 'vi' && process.env.SPEECH_ZIPFORMER === '1'
-  // The compact server picks the model for the language: TinyASR, or Whisper for English when enabled.
-  if (!compact()) form.set('model', zipformer ? 'zipformer-vi' : 'whisper-1')
+  // Without a model name the server picks one for the language: TinyASR, or Whisper for English.
   form.set('response_format', 'json')
   const result = await (await request('transcriptions', form)).json()
   if (typeof result?.text !== 'string') throw new Error('Invalid transcript')
