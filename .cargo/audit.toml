@@ -3,10 +3,10 @@
 # The program itself uses zip 9. Remove these lines when sherpa-onnx-sys moves to zip 9.
 [advisories]
 ignore = [
-    "RUSTSEC-2026-0367",
-    "RUSTSEC-2026-0368",
-    "RUSTSEC-2026-0369",
-    "RUSTSEC-2026-0429",
-    "RUSTSEC-2026-0545",
-    "RUSTSEC-2026-0548",
+    "RUSTSEC-2026-0367", # cve=GHSA-vv5m-jxxh-4627 approved_by=project-owner expires=2027-03-31 reason=build-only-verified-archive
+    "RUSTSEC-2026-0368", # cve=GHSA-4v9h-p7m9-rh26 approved_by=project-owner expires=2027-03-31 reason=build-only-verified-archive
+    "RUSTSEC-2026-0369", # cve=GHSA-4684-h2q9-2vcp approved_by=project-owner expires=2027-03-31 reason=build-only-verified-archive
+    "RUSTSEC-2026-0429", # cve=CVE-2026-115909 approved_by=project-owner expires=2027-03-31 reason=build-only-verified-archive
+    "RUSTSEC-2026-0545", # cve=CVE-2026-115906 approved_by=project-owner expires=2027-03-31 reason=build-only-verified-archive
+    "RUSTSEC-2026-0548", # cve=CVE-2026-115905 approved_by=project-owner expires=2027-03-31 reason=build-only-verified-archive
 ]

@@ -1,3 +1,7 @@
-message=$(realpath "$1")
-cd archive/xgold || exit 1
-npx --no-install commitlint --edit "$message"
+#!/usr/bin/env bash
+set -eu
+# CI also excludes merge commits.
+if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+  exit 0
+fi
+exec bash scripts/check-commits.sh --message "$(head -n 1 "$1")"

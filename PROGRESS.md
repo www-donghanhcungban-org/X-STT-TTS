@@ -1,4 +1,4 @@
-# X-Speech · 31/12/2026
+# X-Speech · 01/01/2027
 
 ## Hiện tại
 
@@ -21,17 +21,15 @@ Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi t�
 - Thử trên GPU thật. Đo tốc độ trên VPS ARM64 (CI đã dịch và chạy ca thử trên ARM64). Tích hợp thật trong DHCB, X-Studio với dữ liệu được phép.
 - Người sửa `.env.example`: đổi `SPEECH_PROFILE` sang `compact`, bổ sung biến mới theo bảng trong README (BASE-CFG-003).
 - Bỏ miễn trừ `zip` 2.6.1 khi `sherpa-onnx-sys` nâng lên `zip` 9.
-- 8 mục MUST còn mở trong BLUEPRINT.md: bản Rust ghim đã cũ (BASE-DEP-003), ca thử với trọng số chưa chạy trong CI (BASE-GATE-005), hook tên commit chưa bật ở máy (BASE-REPO-005), `api-contract` chưa bắt buộc trong ruleset (PRF-API-001), `.env.example` (BASE-CFG-003), người duyệt và hạn của ngoại lệ lỗ hổng (BASE-DEP-004), bắt buộc người duyệt khi đổi cấu hình cổng (BASE-GATE-009), phát hành phiên bản (BASE-REPO-006). PR #43 là bản phát hành Xgold cũ, không dùng để phát hành máy chủ.
+- Còn 7 MUST. Ngoài BASE-CFG-003 còn BASE-GATE-009 (duyệt thay đổi cổng), PRF-API-001 (bắt buộc api-contract), BASE-REPO-006 (phát hành) và ba mục cần kiểm tiếp dưới đây. PR #43 thuộc Xgold.
 
-## Bàn giao 31/12/2026
+## Bàn giao 01/01/2027
 
-Nhánh `claude/ci-gaps` xếp trên PR 61, mới có ghi chú này, chưa có mã. Merge PR 61 trước (CI xanh, lượt rà sạch), rồi `git merge origin/main` vào nhánh. Chủ dự án đã duyệt các việc sau ngày 31/12/2026:
+PR #61 đã gộp. Đã thực hiện bốn thay đổi chủ dự án duyệt ngày 31/12/2026.
 
-1. **Rust 1.101.0 (BASE-DEP-003):** đổi `rust-toolchain.toml` từ 1.100.1. Cho Dockerfile kiểm `rustc --version` của image nền khớp bản ghim, nhớ thêm `rust-toolchain.toml` vào `.dockerignore`. Siết bước so phiên bản trong `checks.yml`, hiện cho lệch hai bản.
-2. **Ca thử với trọng số (BASE-GATE-005):** thêm job hằng tuần chạy `xspeech models` cho ba cấu hình vào một thư mục, đặt `SPEECH_MODELS`, rồi `cargo test --locked --features weights --test weights`. Lệnh này chạy 8 ca. Ca thứ chín cần `--features accelerated` và `SPEECH_CT2_DIR` trỏ tới một Whisper dạng CTranslate2.
-3. **Tên commit ở máy (BASE-REPO-005):** cho `.husky/commit-msg` dùng chung luật với `scripts/check-commits.sh`, bỏ phụ thuộc `archive/xgold/node_modules`, ghi `git config core.hooksPath .husky` vào CONTRIBUTING.
-4. **Sáu ngoại lệ `zip` (BASE-DEP-004):** thêm mã CVE, lý do, người duyệt (chủ dự án) và hạn 31/03/2027 vào `.cargo/audit.toml`, kèm script báo đỏ khi quá hạn, chạy cạnh `cargo audit`. OSV ghi: 0429 là CVE-2026-115909, 0545 là CVE-2026-115906, 0548 là CVE-2026-115905. 0367, 0368, 0369 chỉ có mã GHSA.
+- BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Cần xác nhận yêu cầu vòng đời hỗ trợ trong blueprint.
+- BASE-GATE-005. Job hằng tuần và chạy tay tải ba cấu hình vào cùng thư mục. Chạy cục bộ `cargo test --locked --features weights --test weights -- --test-threads=1` đạt 8/8. Sherpa cảnh báo bỏ qua U+032A khi thử giọng. Chưa chạy trên mọi PR. Ca accelerated cần SPEECH_CT2_DIR riêng.
+- BASE-REPO-005. Hook commit-msg dùng chung quy tắc với CI, cách bật trong CONTRIBUTING.md. Từng bản clone cần bật hook.
+- BASE-DEP-004. Đối chiếu sáu mã với OSV ngày 01/01/2027. Chủ dự án duyệt đến hết 31/03/2027 UTC. `python3 scripts/check-audit.py` và `cargo audit` đạt. Kiểm tra hạn trên PR và hằng tuần.
 
-Việc của chủ dự án: thêm `api-contract`, `commits`, `image-scan`, `licenses` vào ruleset của `main` rồi chép lại `.github/rulesets/main.json` (PRF-API-001), và sửa `.env.example` (BASE-CFG-003). Phát hành phiên bản (BASE-REPO-006) làm sau cùng.
-
-Độ phủ 100% ở trên đo tại PR 55, chưa đo lại sau PR 56 và 58.
+Chủ dự án còn thêm api-contract, commits, image-scan, licenses vào ruleset main và chép lại .github/rulesets/main.json. Độ phủ 100% ở trên đo tại PR 55, chưa đo lại sau PR 56 và 58.

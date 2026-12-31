@@ -80,6 +80,8 @@ jobs:
       - run: cargo install --locked cargo-llvm-cov@0.9.4 cargo-audit@0.23.0
       - run: bash scripts/fetch-sherpa.sh
       - run: bash scripts/dev-task.sh gate
+      - run: bash scripts/test-ci-checks.sh
+      - run: python3 scripts/check-audit.py
       - run: cargo audit
       - run: node --check examples/dhcb.mjs
       - run: docker build -t x-speech:ci .

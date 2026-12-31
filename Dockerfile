@@ -12,7 +12,10 @@ WORKDIR /src
 COPY scripts/fetch-sherpa.sh scripts/
 RUN bash scripts/fetch-sherpa.sh
 COPY . .
-RUN cargo build --release --locked --bin xspeech
+# Keep rustup from installing the development components in the builder.
+RUN mv rust-toolchain.toml /tmp/ \
+    && test "$(rustc --version | cut -d' ' -f2)" = "$(awk -F'"' '/^channel = / {print $2}' /tmp/rust-toolchain.toml)" \
+    && cargo build --release --locked --bin xspeech
 
 FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 ENV SPEECH_MODELS=/models SPEECH_HOST=0.0.0.0

@@ -11,3 +11,4 @@
 !tests/*.rs
 !tests/support/
 !vendor/
+!rust-toolchain.toml

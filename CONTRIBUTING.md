@@ -1,6 +1,6 @@
 # Đóng góp
 
-1. Cài Rust (bản ghim trong `rust-toolchain.toml`), trình biên dịch C++, FFmpeg, uv và `cargo-llvm-cov`. Chạy `bash scripts/fetch-sherpa.sh` một lần.
+1. Cài Rust (bản ghim trong `rust-toolchain.toml`), trình biên dịch C++, FFmpeg, uv và `cargo-llvm-cov`. Chạy `bash scripts/fetch-sherpa.sh` một lần. Bật kiểm tra trước commit và kiểm tra tiêu đề bằng `git config core.hooksPath .husky`.
 2. Tạo nhánh từ `main`. Mỗi thay đổi một PR, dùng [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 3. Thêm ca thử, gồm cả đầu vào sai. Chạy `bash scripts/dev-task.sh gate` trước khi mở PR.
 4. Khi đổi cách gọi mô hình, chạy thêm `cargo test --features weights` với trọng số thật.
