@@ -152,9 +152,10 @@ xspeech
 
 ```bash
 bash scripts/fetch-sherpa.sh
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
 cargo test
+# Toàn bộ cổng như CI, cần thêm uv và cargo-llvm-cov
+bash scripts/dev-task.sh gate
+cargo audit
 # Cần máy chủ đang chạy và khóa trong môi trường
 xspeech smoke
 xspeech benchmark recordings/labels.csv vi tinyasr whisper-1

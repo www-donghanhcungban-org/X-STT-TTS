@@ -63,12 +63,43 @@ jobs:
         with:
           python-version: "3.13"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      # uv chỉ để chạy công cụ thử hợp đồng Schemathesis.
       - run: python -m pip install uv==0.13.9
-      - run: uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+            .native
+            target
+          key: speech-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', '.github/workflows/ci.yml') }}
+      # Bản Rust và clippy, rustfmt, llvm-tools theo rust-toolchain.toml.
+      - run: rustup toolchain install
+      - run: cargo install --locked cargo-llvm-cov@0.9.4 cargo-audit@0.23.0
+      - run: bash scripts/fetch-sherpa.sh
       - run: bash scripts/dev-task.sh gate
+      - run: cargo audit
       - run: node --check examples/dhcb.mjs
       - run: docker build -t x-stt-tts:ci .
-      - run: docker run --rm --network=none --read-only --tmpfs /tmp x-stt-tts:ci python -c 'import xspeech.api, sherpa_onnx'
+      - run: docker run --rm --network=none --read-only --cap-drop ALL x-stt-tts:ci xspeech --help
+
+  # Phần Whisper qua CTranslate2 dịch lâu nên tách riêng. Không cần trọng số hay GPU.
+  speech-accelerated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            .native
+            target
+          key: accelerated-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: rustup toolchain install
+      - run: bash scripts/fetch-sherpa.sh
+      - run: cargo clippy --locked --all-targets --features weights,accelerated -- -D warnings
+      - run: cargo test --locked --lib --features accelerated
 
   quality:
     defaults:

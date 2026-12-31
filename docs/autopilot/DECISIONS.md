@@ -71,3 +71,10 @@
 - Chọn: Chép vào vendor/ và ghim bản
 - Lý do (tiêu chí chất lượng cuối): Bản tinyasr trên crates.io theo GPL-3.0, kho git kèm 1,4 GB trọng số. Bản chép ghim mã Apache-2.0 đã thử.
 - Đường lùi: Đổi đường dẫn trong Cargo.toml sang phụ thuộc git.
+
+### D-011 · 2026-12-31T11:28:16+00:00 · Khi nào bỏ bản Python và chuyển cổng, CI sang Rust?
+
+- Phương án: (1) Bỏ ngay, chuyển xt.yaml, CI, CodeQL, Dependabot sang Rust, giữ ngưỡng 85%, miễn trừ zip 2.6.1 chỉ dùng lúc dịch · (2) Giữ hai bản song song
+- Chọn: Bỏ ngay, chuyển xt.yaml, CI, CodeQL, Dependabot sang Rust, giữ ngưỡng 85%, miễn trừ zip 2.6.1 chỉ dùng lúc dịch
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án giao tự quyết ngày 31/12/2026. Hai bản song song dễ lệch nhau và cổng cũ không chấm mã đang chạy.
+- Đường lùi: Lấy lại mã Python và cấu hình cổng từ f7fd157.

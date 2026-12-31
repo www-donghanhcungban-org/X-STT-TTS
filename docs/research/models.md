@@ -111,7 +111,7 @@ Số đo dưới đây lấy từ bản Python trước [ADR 0018](../adr/0018-r
 
 Linux x86-64, CPU báo Xeon Platinum 8573C, hạn mức 4 CPU và 16 GiB RAM, 2 luồng suy luận mỗi model. CTranslate2 báo 0 GPU CUDA. Python 3.13.18, sherpa-onnx và sherpa-onnx-core 1.13.8, NumPy 2.6.0. Đã thử Sherpa 2.0.4, bản này bỏ frontend âm vị tích hợp của VITS nên câu Việt không tạo được mẫu âm thanh. Chọn 1.13.8 cho gói hiện tại. Không nâng riêng một trong hai thư viện.
 
-Dùng HTTP loopback, một yêu cầu tại một thời điểm, thời gian gồm đọc body phía server, FFmpeg, Silero, suy luận và nhận kết quả. Không tính khởi động. Cùng bốn tệp Việt, tổng 10,041 giây. Lượt 1 xen kẽ hai model theo tệp, lượt 2 chạy hết một model trước bằng [benchmark](../../scripts/benchmark.py). RTF là số giây xử lý chia số giây âm thanh. Dưới 1 nghĩa là xử lý nhanh hơn thời lượng tệp.
+Dùng HTTP loopback, một yêu cầu tại một thời điểm, thời gian gồm đọc body phía server, FFmpeg, Silero, suy luận và nhận kết quả. Không tính khởi động. Cùng bốn tệp Việt, tổng 10,041 giây. Lượt 1 xen kẽ hai model theo tệp, lượt 2 chạy hết một model trước bằng `xspeech benchmark`. RTF là số giây xử lý chia số giây âm thanh. Dưới 1 nghĩa là xử lý nhanh hơn thời lượng tệp.
 
 | STT | Lượt 1 | Lượt 2 | RTF lượt 2 | Yêu cầu lâu nhất lượt 2 |
 |---|---:|---:|---:|---:|
@@ -144,7 +144,7 @@ Dùng Zipformer 30M nhận dạng đúng bốn tệp như trên, sau đó dùng 
 | Chỉ Việt | 1 | 3,824 s | 331 MiB | 1,437 s | 0,586 s |
 | Chỉ Việt | 3 | 6,248 s | 333 MiB | 3,936 s | 2,192 s |
 
-Ở hai luồng, bỏ Whisper và Kokoro giảm 79% RAM đỉnh và 81% thời gian nạp. Sau khi nạp, hai luồng cho kết quả chậm hơn bản song ngữ trong lần đo này. Một luồng cho thời gian tốt nhất trong ba mức đã thử ở cấu hình chỉ Việt. Văn bản của cả bốn tệp giống nhau qua các lượt. Không suy diễn điểm chất lượng TTS từ thời gian chạy. Đo lại cấu hình một luồng với [công cụ trong repo](../../scripts/profile_cpu.py) cho RAM đỉnh 333 MiB, trung vị STT 1,489 giây và TTS 0,665 giây. Cùng phép đo một luồng trên máy chủ song ngữ có bật Zipformer đạt 1.594 MiB, nạp 22,897 giây, STT 1,313 giây và TTS 0,471 giây. Lợi ích chính của cấu hình thuần Việt là tiết kiệm RAM và thời gian nạp.
+Ở hai luồng, bỏ Whisper và Kokoro giảm 79% RAM đỉnh và 81% thời gian nạp. Sau khi nạp, hai luồng cho kết quả chậm hơn bản song ngữ trong lần đo này. Một luồng cho thời gian tốt nhất trong ba mức đã thử ở cấu hình chỉ Việt. Văn bản của cả bốn tệp giống nhau qua các lượt. Không suy diễn điểm chất lượng TTS từ thời gian chạy. Đo lại cấu hình một luồng với `xspeech profile` cho RAM đỉnh 333 MiB, trung vị STT 1,489 giây và TTS 0,665 giây. Cùng phép đo một luồng trên máy chủ song ngữ có bật Zipformer đạt 1.594 MiB, nạp 22,897 giây, STT 1,313 giây và TTS 0,471 giây. Lợi ích chính của cấu hình thuần Việt là tiết kiệm RAM và thời gian nạp.
 
 - **DHCB thuần Việt** có thể thử `vi-cpu` với một luồng sau khi kiểm quyền Zipformer. Bốn gói cần thiết sau giải nén chiếm khoảng 117 MiB trên máy này. Chọn một tiến trình để tránh nhân bản bộ nhớ.
 - **DHCB có bài tiếng Anh** cần cấu hình song ngữ. Dùng Zipformer cho câu Việt khi được phép và Whisper cho câu Anh. Thử TinyASR tiếng Anh khi có trọng số đã kiểm tra.

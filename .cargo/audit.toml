@@ -1,0 +1,12 @@
+# sherpa-onnx-sys 1.13.8 unpacks its library with zip 2.6.1 while building. That version is not in
+# the program, and it only ever reads the archive that scripts/fetch-sherpa.sh checked by SHA-256.
+# The program itself uses zip 9. Remove these lines when sherpa-onnx-sys moves to zip 9.
+[advisories]
+ignore = [
+    "RUSTSEC-2026-0367",
+    "RUSTSEC-2026-0368",
+    "RUSTSEC-2026-0369",
+    "RUSTSEC-2026-0429",
+    "RUSTSEC-2026-0545",
+    "RUSTSEC-2026-0548",
+]

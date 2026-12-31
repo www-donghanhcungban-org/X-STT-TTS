@@ -47,4 +47,5 @@ So với bản Python trên cùng trọng số, cùng máy 4 nhân, 31/12/2026:
 - Cập nhật mô hình cần cập nhật mã trong `vendor/` cùng lúc với trọng số.
 - `sherpa-onnx-sys` dùng `zip` 2.6 có lỗ hổng đã công bố khi dịch. Gói này không có trong tệp chạy và chỉ gặp tệp đã đối chiếu SHA-256.
 - Chưa thử CUDA và Linux aarch64.
+- Đã xóa mã Python, gồm cả kiểm thử và công cụ đo. Cổng kiểm tra và CI chuyển sang Rust: định dạng, clippy không cảnh báo, độ phủ ít nhất 85% dòng và 85% vùng mã khi không có trọng số, thử hợp đồng bằng Schemathesis, `cargo audit`. Độ phủ cả khi có trọng số là 100% dòng.
 - Bản Python ở commit `f7fd157`. Quay lại bằng cách dựng image từ commit đó, trọng số đã tải vẫn dùng được.
