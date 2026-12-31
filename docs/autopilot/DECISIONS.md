@@ -133,7 +133,7 @@
 - Phương án: (1) Workflow checks.yml riêng, công cụ chạy bằng image ghim digest · (2) Cài các workflow mẫu của X-Templates
 - Chọn: Workflow checks.yml riêng, công cụ chạy bằng image ghim digest
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án duyệt ngày 31/12/2026. Workflow riêng chỉ có quyền đọc, không đụng job đang bắt buộc trong ci.yml.
-- Đường lùi: Xóa .github/workflows/checks.yml và scripts/check-commits.sh.
+- Đường lùi: Xóa checks.yml, pull-request.yml, scripts/check-commits.sh và scripts/check-image-audio.sh.
 
 ### D-020 · 2026-12-31T15:43:11+00:00 · Bỏ lỗ hổng CRITICAL do FFmpeg của Debian kéo vào image bằng cách nào?
 
@@ -141,3 +141,10 @@
 - Chọn: Tự dịch FFmpeg 8.1.4 chỉ có âm thanh, nền Debian 13
 - Lý do (tiêu chí chất lượng cuối): Trivy báo 18 mục CRITICAL trong image. mbedtls và libxml2 của Debian 13 vẫn chưa vá. Bản tự dịch bỏ hẳn các thư viện đó, không có mạng và video. Trivy không quét được bản tự dịch nên checks.yml kiểm bản vá mới hằng tuần.
 - Đường lùi: Trả lại Dockerfile trước D-020 (bỏ cả giai đoạn `ffmpeg` và hai dòng `COPY --from=ffmpeg`).
+
+### D-021 · 2026-12-31T16:32:56+00:00 · Tên dự án là gì?
+
+- Phương án: (1) X-Speech (chủ dự án chọn ngày 31/12/2026) · (2) Giữ X-STT-TTS
+- Chọn: X-Speech (chủ dự án chọn ngày 31/12/2026)
+- Lý do (tiêu chí chất lượng cuối): Dễ đọc, khớp tệp chạy xspeech và các biến X_SPEECH_* của DHCB. Chưa máy nào chạy thật nên đổi lúc này rẻ nhất.
+- Đường lùi: Hoàn tác PR đổi tên và đổi lại tên repo trên GitHub.

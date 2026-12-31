@@ -21,10 +21,9 @@ done < <(git log --no-merges --format=%s "$BASE..$HEAD")
 names() { git show "$1:Cargo.lock" | sed -n 's/^name = "\(.*\)"$/\1/p' | sort -u; }
 added=$(comm -13 <(names "$(git merge-base "$BASE" "$HEAD")") <(names "$HEAD"))
 if [ -n "$added" ]; then
-  # The template's line, ticked and naming the crates.
+  # The template's line, ticked and naming at least one of the crates.
   line=$(grep -iE '^- \[x\] Phụ thuộc mới:' <<<"${BODY:-}" || true)
-  value="${line#*:}"
-  if ! [[ $value =~ [a-zA-Z] ]] || [[ $value =~ ^[[:space:]]*[Kk]hông ]] || [[ $value == *'(không có thì ghi'* ]]; then
+  if ! grep -qwFf <(echo "$added") <<<"${line#*:}"; then
     printf 'New crates need the line "Phụ thuộc mới" in the description:\n%s\n' "$added" >&2
     wrong=1
   fi

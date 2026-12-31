@@ -1,4 +1,4 @@
-# X-STT-TTS
+# X-Speech
 
 Máy chủ nhận dạng và tổng hợp giọng nói tiếng Việt, tiếng Anh cho X-Studio và Đồng Hành Cùng Bạn (DHCB). Chạy trên máy của bạn. Khi đã có thư viện và trọng số, cấu hình mặc định suy luận hoàn toàn ngoại tuyến. Không cần tài khoản hay khóa dịch vụ AI.
 

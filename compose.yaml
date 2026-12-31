@@ -1,7 +1,10 @@
+# Fixed, so the volume with the weights keeps its name when the folder is renamed.
+name: x-speech
+
 services:
   models:
     build: .
-    image: x-stt-tts:local
+    image: x-speech:local
     environment:
       SPEECH_PROFILE: ${SPEECH_PROFILE:-compact}
       SPEECH_ENGLISH_STT: ${SPEECH_ENGLISH_STT:-}
@@ -11,7 +14,7 @@ services:
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
   speech:
-    image: x-stt-tts:local
+    image: x-speech:local
     build: .
     depends_on:
       models:

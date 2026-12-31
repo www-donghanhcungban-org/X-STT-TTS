@@ -21,11 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t x-stt-tts:scan .
-      - run: docker save x-stt-tts:scan -o "$RUNNER_TEMP/image.tar"
+      - run: docker build -t x-speech:scan .
+      - run: docker save x-speech:scan -o "$RUNNER_TEMP/image.tar"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: FFmpeg của image đọc được các định dạng nhận vào
-        run: bash scripts/check-image-audio.sh docker run --rm -i --network none x-stt-tts:scan ffmpeg
+        run: bash scripts/check-image-audio.sh docker run --rm -i --network none x-speech:scan ffmpeg
       - name: Không có lỗ hổng nghiêm trọng
         run: >
           docker run --rm -v "$RUNNER_TEMP:/scan:ro" "$TRIVY"
@@ -81,7 +81,8 @@ jobs:
           latest=$(git ls-remote --refs --tags https://github.com/FFmpeg/FFmpeg "n${pinned%.*}.*" \
             | sed 's#.*/n##' | grep -xE '[0-9.]+' | sort -V | tail -1)
           echo "pinned $pinned, latest $latest"
-          [ -n "$latest" ] && [ "$pinned" = "$latest" ]
+          [ -n "$latest" ]
+          [ "$pinned" = "$latest" ]
           # Nhánh hết được vá thì biến khỏi trang tải.
           curl -fsS https://ffmpeg.org/download.html | grep -F "ffmpeg-$pinned.tar.xz" > /dev/null
       - name: Liên kết ra ngoài còn sống
