@@ -18,7 +18,10 @@ format_file: case "{}" in *.rs) rustfmt --edition 2024 "{}" ;; esac
 # xanh (cần bật "Allow auto-merge" + ruleset có required check; ghi miễn trừ WF-REVIEW-007); L2 = máy chỉ tự merge làn nhanh
 # (`xt.py merge-check`); L1 = người merge mọi PR.
 # merge_risk_paths: glob thêm vào danh sách đường dẫn nhạy cảm (luôn để người merge), cách nhau dấu phẩy.
-merge_autonomy: L3
+# Chủ dự án chọn L4 ngày 31/12/2026. Quyền merge như L3, thêm thăng cấp canary khi có deploy (dự án chưa khai deploy).
+merge_autonomy: L4
+# Phiên làm việc bật auto-merge và merge. Dự án không cài workflow pr-steward.
+merge_actor: session
 merge_risk_paths: ''
 # Tuỳ chọn, agent đọc và chạy trực tiếp (dev-task không chạy): e2e, audit (dependency), perf (k6/lighthouse), migrate (áp migration local), install, dev, init, smoke
 e2e: target/release/xspeech smoke
@@ -34,7 +37,6 @@ audit: cargo audit
 # merge_hard_exceptions: auto
 # merge_queue: fifo
 # merge_queue_stall_minutes: 120
-# merge_actor: steward
 # delivery_phase: build
 # e2e_setup: "" # trước e2e: cài trình duyệt (vd npx playwright install --with-deps chromium)
 # e2e_affected: "" # chỉ spec của lát đang làm (Gate mỗi task); trống = e2e
@@ -57,3 +59,8 @@ audit: cargo audit
 # tmp_prefix: "" # `xt.py tmp-clean` chỉ dọn <thư mục tạm>/<tiền tố>* của dự án này (vd xw-); trống ở dự án đích (có .xtemplates/) = `tmp-clean` từ chối (exit 2) — `xt-` là tiền tố của chính khung, khai riêng của dự án (D-729, AUD-HAR-725)
 # pr_title_check: "" # off = không đòi tiêu đề PR `<type>(scope): mô tả` ≤ 100 ký tự
 # harness_permissions: "" # own = install.py giữ quyền của dự án (không thêm allow/deny khung); lệnh hook khung theo dạng dự án đang dùng (có ${CLAUDE_PROJECT_DIR} → tuyệt đối, không → `bash .claude/hooks/x.sh`) — ADR-0073
+claude_min_version: 2.1.332
+
+# Khoá mới của khung (bản 3.53.0 (0114cb11)) — bật bằng cách bỏ "# "; vắng khoá = hành vi cũ
+# cleanup_after_merge: "" # off = không tự dọn nhánh/worktree/tệp tạm của những gì đã merge (`xt.py cleanup-merged`, ADR-0196)
+# session_leftovers: "" # off = lúc mở phiên không quét việc còn dở (PR mở, nhánh chưa merge, worktree, stash, phiên khác; `xt.py leftovers`, ADR-0200)
