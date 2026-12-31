@@ -151,6 +151,14 @@ def test_unexpected_failure_is_hidden_and_logged(client, monkeypatch, caplog):
     assert "private" not in json.dumps(entry)
 
 
+def test_rejected_requests_stand_out_in_the_log(client, caplog):
+    caplog.set_level(logging.INFO, "xspeech")
+    client.get("/v1/models")
+    client.get("/v1/models", headers={"Authorization": "Bearer wrong"})
+    levels = [(r.status, r.levelname) for r in caplog.records if r.message == "request"]
+    assert levels == [(200, "INFO"), (401, "WARNING")]
+
+
 def test_trace_identifiers():
     parent = "00-" + "a" * 32 + "-" + "b" * 16 + "-01"
     with TestClient(make(), headers={"Authorization": f"Bearer {KEY}"}) as c:

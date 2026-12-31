@@ -14,7 +14,7 @@
 - Lỗi trả theo RFC 9457 với `request_id`, `trace_id`. Trường `error` giữ nguyên.
 - Yêu cầu đến khi máy bận được xếp hàng ngắn theo thứ tự thay vì nhận 429 ngay.
 - Khởi động bằng `python -m xspeech`. Biến môi trường sai thì thoát mã 2.
-- Log dạng JSON, không chứa nội dung yêu cầu.
+- Log dạng JSON, không chứa nội dung yêu cầu. Compose giới hạn log ở 50 MB.
 
 - Gốc repo chuyển từ ứng dụng Xgold sang máy chủ STT và TTS. Giữ bản nguồn, test và migration Xgold trong archive/xgold.
 - Cổng Python dùng uv, kiểm thử Node và Docker đi kèm. Các job của Xgold chạy tại đường dẫn lưu trữ.

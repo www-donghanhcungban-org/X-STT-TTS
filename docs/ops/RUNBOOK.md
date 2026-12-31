@@ -32,7 +32,19 @@ docker compose logs --since 15m speech
 docker stats --no-stream
 ```
 
-Mỗi yêu cầu có một dòng JSON `http.request`. Lọc theo `request_id` mà bên gọi nhận được trong tiêu đề `X-Request-ID`.
+Chỉ xem lỗi, hoặc theo dõi trực tiếp bằng cách thêm `--follow`:
+
+```bash
+docker compose logs --no-log-prefix --since 24h speech | grep -E '"level": "(WARNING|ERROR|CRITICAL)"'
+```
+
+Tìm mọi dòng của một yêu cầu, dùng mã mà bên gọi nhận được trong tiêu đề `X-Request-ID`:
+
+```bash
+docker compose logs --no-log-prefix speech | grep -F '<mã yêu cầu>'
+```
+
+Mỗi yêu cầu có một dòng `http.request` với mã HTTP và thời gian xử lý. Mỗi lỗi có loại ngoại lệ và vị trí trong mã. Log không chứa câu chữ, âm thanh hay khóa. Compose giữ tối đa 5 tệp, mỗi tệp 10 MB. `docker compose down` xóa log cùng container, nên hãy lưu ra ngoài trước nếu đang điều tra sự cố.
 
 | Dấu hiệu | Nguyên nhân thường gặp | Việc cần làm |
 |---|---|---|

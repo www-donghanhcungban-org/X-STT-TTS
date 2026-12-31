@@ -239,7 +239,9 @@ class Boundary:
             await error(500, "internal_error")(scope, receive, tagged)
         finally:
             if scope["path"] not in HEALTH:
-                logger.info(
+                failed = logging.ERROR if status >= 500 else logging.WARNING
+                logger.log(
+                    failed if status >= 400 else logging.INFO,
                     "request",
                     extra={
                         "event": "http.request",

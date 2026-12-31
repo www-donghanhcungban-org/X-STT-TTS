@@ -18,6 +18,11 @@ services:
       models:
         condition: service_completed_successfully
     stop_grace_period: 75s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
     environment:
       SPEECH_API_KEY: ${SPEECH_API_KEY:?generate a random key in .env}
       SPEECH_PROFILE: ${SPEECH_PROFILE:-compact}
