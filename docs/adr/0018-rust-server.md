@@ -36,7 +36,7 @@ So với bản Python trên cùng trọng số, cùng máy 4 nhân, 31/12/2026:
 | Danh sách 655 giọng, phiên âm, nhận ngôn ngữ | Trùng hoàn toàn |
 | DongLao đọc 11 câu | Trùng từng byte |
 | TinyASR và Whisper, mỗi mô hình 28 lượt; Zipformer 24 lượt | Trùng văn bản, ngôn ngữ và mốc thời gian |
-| VAIS, Kokoro | Không so được từng byte vì chính bản Python cũng cho âm thanh khác nhau mỗi lần chạy. Nghe lại bằng STT đúng câu mẫu |
+| VAIS, Kokoro | Không so được từng byte vì chính bản Python cũng cho âm thanh khác nhau mỗi lần chạy. VAIS đọc câu mẫu 250 lượt rồi nghe lại bằng Zipformer: Rust sai 6,8% số từ, Python sai 8,0%. Kokoro mới nghe lại vài lượt, không sai từ nào |
 | CTranslate2 với Whisper tiny, so với faster-whisper 1.2.1 | Đặc trưng khớp đến 0,001. Phần lớn văn bản trùng, vài câu lệch từ vì thư viện nhân ma trận khác nhau |
 
 **Tốc độ và RAM gần như không đổi**, vì hầu hết thời gian nằm trong mô hình: khởi động 2,5 giây so với 3,0 giây, RAM đỉnh 2,24 GiB so với 2,23 GiB. Lợi ích là một tệp chạy duy nhất, ít phụ thuộc và lỗi kiểu dữ liệu bị bắt khi dịch.
