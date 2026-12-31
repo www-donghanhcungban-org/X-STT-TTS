@@ -1,0 +1,42 @@
+{
+  "name": "main",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "allowed_merge_methods": ["squash", "merge", "rebase"],
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_extra_approval_for_unattributed_changes": true,
+        "require_last_push_approval": false,
+        "required_approving_review_count": 0,
+        "required_review_thread_resolution": false,
+        "required_reviewers": []
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "do_not_enforce_on_create": false,
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [
+          { "context": "quality" },
+          { "context": "e2e" },
+          { "context": "framework-lint" },
+          { "context": "docs-consistency" },
+          { "context": "copy-framework-smoke" },
+          { "context": "gitleaks" },
+          { "context": "speech", "integration_id": 15368 },
+          { "context": "speech-accelerated", "integration_id": 15368 },
+          { "context": "speech-arm64", "integration_id": 15368 }
+        ]
+      }
+    }
+  ]
+}
