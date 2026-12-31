@@ -2,21 +2,22 @@
 
 ## Hiện tại
 
-PR #54 (nháp, nhánh `feat/speech-server`) có API giọng nói nội bộ với ba cấu hình: `compact` (mặc định), `bilingual` và `vi-cpu`. Chưa triển khai production. Xgold nằm trong archive/xgold, không có thao tác CSDL.
+Máy chủ giọng nói đã viết lại bằng Rust trên nhánh `seeker/nice-edison-5yrpqn`: một tệp chạy `xspeech`, ba cấu hình `compact` (mặc định), `bilingual`, `vi-cpu`. API, biến môi trường, tên mô hình và giọng giữ nguyên. Chưa triển khai production. Xgold nằm trong archive/xgold, không có thao tác CSDL.
 
-Cấu hình `compact` dùng TinyASR và DongLao-TTS. Chủ dự án yêu cầu chuyển thành mặc định ngày 31/12/2026.
-
-Mặc định nạp thêm Whisper cho tiếng Anh, chạy song song và dự phòng hai chiều. `SPEECH_ENGLISH_STT=tinyasr` để bỏ.
+Đã xóa mã Python. `xt.yaml`, CI, CodeQL và Dependabot đã chuyển sang Rust, chủ dự án duyệt ngày 31/12/2026. Chưa mở PR nên CI mới chưa chạy trên GitHub lần nào.
 
 ## Bằng chứng
 
-- [Phép đo và 10 ứng viên](docs/research/models.md), [ADR 0017](docs/adr/0017-compact-profile.md), [D-001 đến D-008](docs/autopilot/DECISIONS.md).
-- `bash scripts/dev-task.sh gate` xanh. `scripts.smoke` chạy với trọng số thật cho cả ba cấu hình.
+- [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-014](docs/autopilot/DECISIONS.md).
+- `cargo test --features weights,accelerated`: 93 ca, phủ 100% dòng và 100% hàm trong `src/` (đo bằng cargo-llvm-cov, chưa đo theo nhánh). `cargo test` không cần trọng số.
+- Schemathesis: 226 ca, không lỗi. Image chạy chỉ đọc, không mạng, không quyền.
+- `bash scripts/dev-task.sh gate` xanh với bộ lệnh Rust, phủ 87% dòng khi không có trọng số (ngưỡng 85%). `cargo audit` sạch, có 6 mục miễn trừ kèm lý do trong `.cargo/audit.toml`.
 - `xt.py blueprint-status BLUEPRINT.md --run` chạy lại lệnh bằng chứng của từng mục đã tick.
 
 ## Còn mở trước khi phục vụ thật
 
 - Chọn giọng cụ thể trong 655 giọng DongLao cho từng ứng dụng sau khi nghe.
-- Thử trên GPU đích và dữ liệu được phép của DHCB, X-Studio. Tích hợp thật trong hai ứng dụng.
+- Thử trên GPU thật và Linux aarch64. Tích hợp thật trong DHCB, X-Studio với dữ liệu được phép.
 - Người sửa `.env.example`: đổi `SPEECH_PROFILE` sang `compact`, bổ sung biến mới theo bảng trong README (BASE-CFG-003).
+- Bỏ miễn trừ `zip` 2.6.1 khi `sherpa-onnx-sys` nâng lên `zip` 9.
 - 32 mục MUST còn mở trong BLUEPRINT.md. PR #43 là bản phát hành Xgold cũ, không dùng để phát hành máy chủ.

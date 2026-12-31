@@ -18,8 +18,13 @@ updates:
     groups:
       actions:
         patterns: ['*']
-  - package-ecosystem: uv
+  - package-ecosystem: cargo
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # Sherpa-ONNX 2.0.4 bỏ phần đọc âm vị của VITS nên không đọc được câu tiếng Việt.
+      # Bản mới cũng cần mã SHA-256 mới trong scripts/fetch-sherpa.sh.
+      - dependency-name: sherpa-onnx
+      - dependency-name: sherpa-onnx-sys

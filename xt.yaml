@@ -7,13 +7,13 @@
 #   Node:   lint: npm run lint · typecheck: npm run typecheck · test: npm test -- --run · build: npm run build · format: npm run format · format_file: npx --no-install prettier --write "{}"
 #   Python: lint: ruff check . · typecheck: pyright · test: pytest -q · build: "" · format: ruff format . · format_file: case "{}" in *.py) ruff format "{}" ;; esac
 #   Go:     lint: go vet ./... · typecheck: "" · test: go test ./... · build: go build ./... · format: gofmt -l -w . · format_file: gofmt -w "{}"
-setup: uv sync --locked
-lint: uv run --locked ruff check xspeech tests scripts/*.py && uv run --locked ruff format --check xspeech tests scripts/*.py
-typecheck: uv run --locked mypy
-test: uv run --locked pytest -q --cov=xspeech --cov-branch --cov-fail-under=85 --cov-precision=2
-build: uv build --no-sources --wheel && uv pip check
-format: uv run --locked ruff format xspeech tests scripts/*.py
-format_file: case "{}" in *.py) uv run --locked ruff format "{}" ;; esac
+setup: bash scripts/fetch-sherpa.sh && cargo fetch --locked
+lint: cargo fmt --check && cargo clippy --locked --all-targets --features weights -- -D warnings
+typecheck: cargo check --locked --all-targets
+test: cargo llvm-cov --locked --ignore-filename-regex 'vendor/|fake_server' --fail-under-lines 85 --fail-under-regions 85 && bash scripts/contract-fuzz.sh
+build: cargo build --release --locked --bin xspeech
+format: cargo fmt
+format_file: case "{}" in *.rs) rustfmt --edition 2024 "{}" ;; esac
 # Merge PR (ADR-0013/0014/0015, LOOP-STOP-022): L3 (mặc định) = mở PR là bật auto-merge của GitHub, merge khi required check
 # xanh (cần bật "Allow auto-merge" + ruleset có required check; ghi miễn trừ WF-REVIEW-007); L2 = máy chỉ tự merge làn nhanh
 # (`xt.py merge-check`); L1 = người merge mọi PR.
@@ -21,8 +21,8 @@ format_file: case "{}" in *.py) uv run --locked ruff format "{}" ;; esac
 merge_autonomy: L3
 merge_risk_paths: ''
 # Tuỳ chọn, agent đọc và chạy trực tiếp (dev-task không chạy): e2e, audit (dependency), perf (k6/lighthouse), migrate (áp migration local), install, dev, init, smoke
-e2e: uv run --locked python scripts/smoke.py
-audit: uv audit
+e2e: target/release/xspeech smoke
+audit: cargo audit
 
 # Khoá mới của khung (bản 3.48.0 (fe1032c9)) — bật bằng cách bỏ "# "; vắng khoá = hành vi cũ
 # setup: "" # cài phụ thuộc trước mỗi job CI (npm ci · pip install …); trống = bỏ qua

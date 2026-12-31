@@ -13,9 +13,18 @@ https://github.com/MycroftAI/mimic3-voices/tree/b239a9084e21fbaa7ac78ea6e31f5de1
 https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus
 https://creativecommons.org/licenses/by/4.0/
 
+Tệp chạy và image chứa mã của bên khác:
+- Sherpa-ONNX và ONNX Runtime liên kết tĩnh, trong đó có eSpeak NG theo
+  GPL-3.0-or-later. Mã của repo này vẫn theo MIT. Nếu phân phối tệp chạy hoặc
+  image cho người khác, bản phân phối đó phải tuân theo GPL-3.0-or-later,
+  gồm việc cung cấp mã nguồn tương ứng. Chỉ chạy nội bộ thì không phát sinh.
+- TinyASR, DongLao-TTS và sea-g2p trong thư mục vendor, xem vendor/README.md.
+- Các gói Rust trong Cargo.lock, mỗi gói giữ giấy phép riêng.
+
 Kokoro-82M (hexgrad), sherpa-onnx (k2-fsa) và quy tắc chuẩn hóa tiếng Việt
 của Tran Hoai Phu theo Apache-2.0. Whisper (OpenAI), Silero VAD và
-faster-whisper dùng MIT. Giữ nguyên giấy phép đi kèm từng gói.
+CTranslate2 dùng MIT. Cách tính đặc trưng và thử lại trong src/ct2.rs theo
+faster-whisper (SYSTRAN, MIT). Giữ nguyên giấy phép đi kèm từng gói.
 Đối chiếu nghĩa vụ khi phân phối lại FFmpeg, libmp3lame, eSpeak NG
 (GPL-3.0-or-later), thư viện native và dữ liệu phát âm theo đúng bản build.
 Cấu hình compact dùng:
@@ -27,8 +36,6 @@ Cấu hình compact dùng:
   HiFiTTS-2 (CC BY 4.0, NVIDIA, Langman và cộng sự, arXiv 2506.04152).
 - sea-g2p theo Apache-2.0.
 
-Zipformer 30M (hynt/Zipformer-30M-RNNT-6000h) theo CC BY-NC-ND 4.0: không dùng
-thương mại, không phân phối bản sửa đổi. Tắt theo mặc định.
 Quyền đối với checkpoint CT2, preset VieNeu và quyền nhân thân
 phải được xác minh theo mục đích cụ thể trước khi phát hành.
 Nguồn chi tiết ở docs/research/models.md.

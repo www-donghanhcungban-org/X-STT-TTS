@@ -63,7 +63,7 @@ Autopilot bắt đầu bằng `python3 .xtemplates/scripts/xt.py doctor --fix` (
 
 ## 9. Quy ước riêng của dự án
 
-- Mã máy chủ trong `xspeech/`, kiểm thử trong `tests/`, hợp đồng hai ứng dụng trong `examples/`. Dùng CPython 3.13, uv và FFmpeg. Lệnh kiểm tra theo `xt.yaml`.
+- Máy chủ viết bằng Rust trong `src/`, kiểm thử trong `tests/*.rs`, mã bên khác ghim trong `vendor/`, hợp đồng hai ứng dụng trong `examples/`. Cần Rust, trình biên dịch C++ và FFmpeg, chạy `bash scripts/fetch-sherpa.sh` một lần trước khi dịch. Lệnh kiểm tra theo `xt.yaml`.
 - Không ghi khóa, văn bản người dùng, bản ghi, trọng số hoặc dữ liệu thử riêng vào Git. Không tự chuyển yêu cầu sang dịch vụ bên ngoài. Đánh giá riêng quyền mã, trọng số, bộ giọng và đầu ra.
 - `archive/xgold/` bảo toàn ứng dụng trước đây tại 426ffc4. Không chạy migration hay dùng cấu hình của ứng dụng đó cho dịch vụ giọng nói.
 - Giao tiếp: tiếng Việt có dấu, ngắn, dẫn đầu bằng kết quả; báo cáo cuối việc: đã làm · bằng chứng · quyết định tự duyệt (D-NNN) · còn treo · đề xuất.

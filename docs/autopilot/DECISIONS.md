@@ -57,3 +57,45 @@
 - Chọn: Bật mặc định, SPEECH_ENGLISH_STT=tinyasr để bỏ
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu. Tiếng Anh sai ít hơn (6,91% so với 10,14% trên 50 câu). Chấp nhận RAM đỉnh 2,5 GiB và khoảng 4 giây mỗi câu tiếng Anh.
 - Đường lùi: Đặt SPEECH_ENGLISH_STT=tinyasr và khởi động lại.
+
+### D-009 · 2026-12-31T11:05:42+00:00 · Chuyển máy chủ sang Rust native theo cách nào?
+
+- Phương án: (1) Viết lại toàn bộ, gọi thẳng mô hình trong một tệp chạy · (2) Giữ HTTP bằng Python, chỉ chuyển suy luận
+- Chọn: Viết lại toàn bộ, gọi thẳng mô hình trong một tệp chạy
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu Rust native. Hai mô hình mặc định vốn là Rust. Đầu ra đã đối chiếu trùng với bản Python.
+- Đường lùi: Dựng lại image từ mã f7fd157, trọng số giữ nguyên.
+
+### D-010 · 2026-12-31T11:12:00+00:00 · Lấy mã TinyASR, DongLao và sea-g2p từ đâu?
+
+- Phương án: (1) Chép vào vendor/ và ghim bản · (2) Phụ thuộc git · (3) crates.io
+- Chọn: Chép vào vendor/ và ghim bản
+- Lý do (tiêu chí chất lượng cuối): Bản tinyasr trên crates.io theo GPL-3.0, kho git kèm 1,4 GB trọng số. Bản chép ghim mã Apache-2.0 đã thử.
+- Đường lùi: Đổi đường dẫn trong Cargo.toml sang phụ thuộc git.
+
+### D-011 · 2026-12-31T11:28:16+00:00 · Khi nào bỏ bản Python và chuyển cổng, CI sang Rust?
+
+- Phương án: (1) Bỏ ngay, chuyển xt.yaml, CI, CodeQL, Dependabot sang Rust, giữ ngưỡng 85%, miễn trừ zip 2.6.1 chỉ dùng lúc dịch · (2) Giữ hai bản song song
+- Chọn: Bỏ ngay, chuyển xt.yaml, CI, CodeQL, Dependabot sang Rust, giữ ngưỡng 85%, miễn trừ zip 2.6.1 chỉ dùng lúc dịch
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án giao tự quyết ngày 31/12/2026. Hai bản song song dễ lệch nhau và cổng cũ không chấm mã đang chạy.
+- Đường lùi: Lấy lại mã Python và cấu hình cổng từ f7fd157.
+
+### D-012 · 2026-12-31T12:15:52+00:00 · Giữ Zipformer 30M cho cấu hình vi-cpu hay không?
+
+- Phương án: (1) Gỡ, vi-cpu dùng TinyASR · (2) Giữ, tắt mặc định
+- Chọn: Gỡ, vi-cpu dùng TinyASR
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án duyệt ngày 31/12/2026. Trọng số CC BY-NC-ND cấm thương mại, TinyASR sai ít hơn (5,17% so với 5,93%).
+- Đường lùi: Lấy lại từ 37d2e6a.
+
+### D-013 · 2026-12-31T12:20:48+00:00 · gitleaks bắt khóa giả trong commit 3e7bad3, xử lý thế nào?
+
+- Phương án: (1) Miễn trừ đúng một dấu vân tay trong .gitleaksignore và bỏ chuỗi đó khỏi mã · (2) Viết lại lịch sử nhánh
+- Chọn: Miễn trừ đúng một dấu vân tay trong .gitleaksignore và bỏ chuỗi đó khỏi mã
+- Lý do (tiêu chí chất lượng cuối): Chuỗi 0123456789abcdef lặp hai lần chỉ dùng cho máy chủ thử cục bộ. Quy tắc cấm force-push. Bộ quét vẫn chạy đủ cho mọi commit khác.
+- Đường lùi: Xóa .gitleaksignore.
+
+### D-014 · 2026-12-31T12:20:48+00:00 · DHCB chạy X-STT-TTS thay dhcb-voice ngay không?
+
+- Phương án: (1) Chưa thay. Thử X-STT-TTS trên ARM64 trong CI, giữ dhcb-voice cho tới khi có số đo giọng người học · (2) Thay ngay
+- Chọn: Chưa thay. Thử X-STT-TTS trên ARM64 trong CI, giữ dhcb-voice cho tới khi có số đo giọng người học
+- Lý do (tiêu chí chất lượng cuối): VPS DHCB là ARM64 và dhcb-voice dùng cùng mô hình cùng phiên bản, nên thay không làm tăng độ chính xác.
+- Đường lùi: Bỏ job speech-arm64.

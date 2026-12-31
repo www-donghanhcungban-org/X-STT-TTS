@@ -4,7 +4,7 @@ Máy chủ nội bộ nhận âm thanh và trả chữ hoặc phụ đề, nhậ
 
 ## Nghiệm thu cho nhánh máy chủ
 
-- X-Studio gửi JSON có giọng và tốc độ, nhận MP3 có thể giải mã lại. DHCB gửi WebM bằng multipart và nhận trường text. Thử bằng câu tự viết qua `python -m scripts.smoke`.
+- X-Studio gửi JSON có giọng và tốc độ, nhận MP3 có thể giải mã lại. DHCB gửi WebM bằng multipart và nhận trường text. Thử bằng câu tự viết qua `xspeech smoke`.
 - Hai ngôn ngữ có giọng cục bộ. Audio im lặng được phép cho kết quả rỗng. STT dài được chia theo VAD và trả mốc trong thời lượng âm thanh.
 - Không có khóa mặc định. Giới hạn thời gian tải, số byte, độ dài văn bản, thời lượng âm thanh, số tác vụ đồng thời. Lỗi không nhắc lại văn bản đầu vào.
 - Có thể chạy container không nối mạng với trọng số chuẩn bị sẵn. Kiểm thử tự động không phụ thuộc tải trọng số.

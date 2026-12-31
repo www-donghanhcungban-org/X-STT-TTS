@@ -54,3 +54,7 @@ dist/
 *.webm
 *.m4a
 *.ogg
+
+# Rust và gói Sherpa-ONNX tải về để dịch
+/target
+/.native/
