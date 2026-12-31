@@ -1,0 +1,24 @@
+# Nhật ký quyết định tự duyệt
+
+> Ghi bởi `xt.py loop decide`. Phiên chính tự duyệt điểm quyết định theo tiêu chí chất lượng cuối (`LOOP-STOP-018`, ADR-0008 của khung). Người xem lại bất cứ lúc nào; đổi ý → quyết định mới ghi "thay D-NNN", không sửa mục cũ. Chủ dự án quyết đề xuất "Khi chạy thật" bằng `xt.py loop decide-prod` (mục mới), không đổi nhãn dòng cũ.
+
+### D-001 · 2026-12-31T05:41:38+00:00 · Đặt dịch vụ giọng nói ở đâu?
+
+- Phương án: (1) Dịch vụ độc lập tại gốc, lưu Xgold trong archive/xgold · (2) Gắn STT/TTS vào Next.js Xgold
+- Chọn: Dịch vụ độc lập tại gốc, lưu Xgold trong archive/xgold
+- Lý do (tiêu chí chất lượng cuối): Hai sản phẩm không chung dữ liệu hay vòng đời. Giữ bản cũ và toàn bộ migration để khôi phục.
+- Đường lùi: Phục hồi cây tại 426ffc4 trên một nhánh riêng, không đụng DB.
+
+### D-002 · 2026-12-31T05:41:44+00:00 · Chọn bộ suy luận nào cho CPU song ngữ?
+
+- Phương án: (1) Whisper turbo + Silero VAD + Mimic3 VAIS + Kokoro qua sherpa-onnx, cho phép VieNeu nội bộ · (2) faster-whisper + Piper Lessac + nhiều runtime riêng
+- Chọn: Whisper turbo + Silero VAD + Mimic3 VAIS + Kokoro qua sherpa-onnx, cho phép VieNeu nội bộ
+- Lý do (tiêu chí chất lượng cuối): Một runtime CPU, trọng số tải có kiểm tra, giọng Việt có ghi rõ CC BY 4.0, tách VieNeu ra để đánh giá chất lượng. Bản Piper của Sherpa dựa trên Lessac.
+- Đường lùi: Thay backend sau hợp đồng HTTP, giữ provider hiện hành của hai ứng dụng.
+
+### D-003 · 2026-12-31T05:54:45+00:00 · Xử lý tiếng Việt trên CPU và tăng tốc GPU như thế nào?
+
+- Phương án: (1) Thêm Zipformer theo lựa chọn rõ ràng và CTranslate2 cục bộ cho CPU hoặc CUDA · (2) Dùng duy nhất Whisper Turbo trên CPU
+- Chọn: Thêm Zipformer theo lựa chọn rõ ràng và CTranslate2 cục bộ cho CPU hoặc CUDA
+- Lý do (tiêu chí chất lượng cuối): Cùng 10,041 giây mẫu Việt, lượt đầu Zipformer chạy 2,846 giây, Whisper 49,198 giây. Giữ quyền chọn theo ngôn ngữ, chờ kiểm tra quyền trên trọng số chuyên Việt và chờ đo GPU thật.
+- Đường lùi: Tắt SPEECH_ZIPFORMER, bỏ SPEECH_CT2_DIR và dùng SPEECH_DEVICE=cpu.

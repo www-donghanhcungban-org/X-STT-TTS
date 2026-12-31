@@ -7,6 +7,6 @@
 
 # Khu vực nhạy cảm — nên có review kỹ hơn (giữ đồng bộ khi thêm người).
 /.github/                 @www-donghanhcungban-org
-/supabase/                @www-donghanhcungban-org
+/archive/xgold/supabase/                @www-donghanhcungban-org
 /docs/framework/          @www-donghanhcungban-org
 /CLAUDE.md                @www-donghanhcungban-org

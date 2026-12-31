@@ -62,7 +62,8 @@ copy_if_absent() {      # chỉ copy nếu đích chưa có; nếu có thì đ�
   fi
 }
 stage() {               # đưa vào _framework-dropins/ (không đụng file đang chạy)
-  local rel="$1"
+  local rel="$1" SRC="$SRC"
+  if [ ! -e "$SRC/$rel" ]; then SRC="$SRC/archive/xgold"; fi
   [ -e "$SRC/$rel" ] || return 0
   if [ -d "$SRC/$rel" ]; then
     mkdir -p "$TARGET/_framework-dropins/$rel"

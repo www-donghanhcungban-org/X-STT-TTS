@@ -1,105 +1,91 @@
-# Xgold
+# X-STT-TTS
 
-Web app theo dõi giá kim loại quý (vàng XAU/USD, bạc XAG/USD) với chart nến kiểu TradingView — thu
-thập dữ liệu vào Postgres (Supabase), hiển thị bằng
-[lightweight-charts](https://tradingview.github.io/lightweight-charts/) kèm bộ chỉ báo kỹ thuật:
-**Multi-MA** (nhiều đường SMA/EMA), **Multi-RSI**, **MACD**, **Bollinger Bands**, và **gợi ý phân
-tích kết hợp** (tín hiệu Mua/Bán/Trung lập tham khảo). Cấu hình lưu localStorage + chia sẻ qua URL.
+Máy chủ nhận dạng và tổng hợp giọng nói tiếng Việt, tiếng Anh cho X-Studio và Đồng Hành Cùng Bạn (DHCB). Chạy trên máy của bạn. Khi đã có thư viện và trọng số, cấu hình mặc định suy luận hoàn toàn ngoại tuyến. Không cần tài khoản hay khóa dịch vụ AI.
 
-> Đặc tả đầy đủ (vấn đề, MVP, schema, kiến trúc, DoD): [`PROJECT.md`](./PROJECT.md).
-> Quyết định kỹ thuật lớn: [`docs/adr/`](./docs/adr/) (chart lib, nguồn dữ liệu, lưu trữ time-series...).
-> Trạng thái/tiến độ hiện tại: [`PROGRESS.md`](./PROGRESS.md).
+| Nhu cầu | Cấu hình |
+|---|---|
+| Chép lời song ngữ, xuất phụ đề | Whisper large-v3-turbo INT8 và Silero VAD trên CPU |
+| Luyện nói tiếng Việt trên CPU | Tùy chọn Zipformer 30M INT8. Xác minh quyền trọng số trước khi dùng ngoài phạm vi thử nghiệm |
+| Lời đọc tiếng Anh | Kokoro 82M INT8, bốn giọng, 24 kHz |
+| Lời đọc tiếng Việt | Mimic 3 VAIS-1000, 22,05 kHz. Đây là bản nhẹ, cần nghe duyệt. Có thể nối VieNeu v3 Turbo cục bộ |
+| GPU NVIDIA | faster-whisper với thư mục CTranslate2 trên máy. Có thể chạy VieNeu trên GPU riêng |
 
-## Tính năng
+Xem [so sánh các mô hình và kết quả đo](docs/research/models.md), [hướng dẫn tích hợp](docs/integration.md), [giấy phép](NOTICE) và [vận hành](SECURITY.md). Bản Xgold cũ ở [archive/xgold](archive/xgold), không nằm trong image giọng nói.
 
-- Chart nến **đa mã** (XAU/USD, XAG/USD — thêm mã mới chỉ cần một mục trong registry
-  `lib/instruments.ts`), đủ dải khung kiểu TradingView 5m/15m/30m/1h/4h/1D/1W/1M (khung không phải cơ sở tính từ 5m/1h/1D lúc đọc, không lưu trùng lặp).
-  Route động `/chart/[symbol]`, chuyển mã ngay trên trang qua SymbolSwitcher.
-- **Multi-MA:** nhiều đường trung bình động (SMA hoặc EMA), mỗi đường tự chọn chu kỳ + màu, chồng
-  lên nến.
-- **Multi-RSI:** nhiều đường RSI (Wilder smoothing) chu kỳ khác nhau trên cùng một pane phụ, kèm 2
-  vạch ngưỡng 30/70.
-- **MACD + Bollinger Bands** và **gợi ý phân tích kết hợp** (engine `lib/analysis/` rule-based, tất
-  định, có disclaimer — tín hiệu kỹ thuật tham khảo, không phải lời khuyên đầu tư).
-- Cấu hình chỉ báo lưu `localStorage` + đồng bộ URL (`?cfg=...`) — chia sẻ được, không cần tài khoản.
-- Theme **Dark blue** mặc định + **Light**, mobile-first, WCAG AA cả hai chế độ.
-- Chạy được ngay cả khi **chưa cấu hình Supabase** — tự chuyển sang dữ liệu mẫu có gắn nhãn rõ ràng
-  trên UI (không bao giờ giả là dữ liệu thật).
+## Chạy trên CPU bằng Docker Compose
 
-## Tech stack
-
-Next.js 16 (App Router) · React 19 · TypeScript `strict` 6 · Tailwind CSS 4 · Supabase (Postgres +
-RLS + Edge Functions) · lightweight-charts 5 · Zod 4. Nguồn dữ liệu: Twelve Data (chính) + Stooq
-(backfill lịch sử). Chi tiết lựa chọn + lý do: `docs/plans/xgold-mvp-plan.md`, `docs/adr/0001`–`0004`.
-
-## Chạy dự án
+Cần Docker Compose v2. Dùng một khóa ngẫu nhiên cho kết nối nội bộ. Lệnh sau giữ khóa trong phiên shell, không ghi đè cấu hình đang có.
 
 ```bash
-npm install
-npm run dev        # http://localhost:3000 — chạy được ngay, chưa cần cấu hình gì (dùng dữ liệu mẫu)
+export SPEECH_API_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+docker compose up --build -d
+docker compose logs -f models
+curl -fsS http://127.0.0.1:8766/readyz
 ```
 
-Muốn dùng dữ liệu thật, tạo `.env.local` (xem `.env.example`) với:
+Lần đầu, bộ cài tải khoảng 730 MiB từ bản phát hành của Sherpa, đối chiếu SHA-256 rồi giải nén vào volume `weights`. Chờ dịch vụ `models` kết thúc thành công và `speech` báo ready. Nếu muốn dùng lại khóa sau khi đóng terminal, lưu trong kho bí mật hoặc tệp `.env` riêng với quyền đọc hạn chế, theo [.env.example](.env.example). Dừng bằng `docker compose down` để giữ trọng số.
 
-```
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-```
+## Chạy bằng Python
 
-Sau đó: áp migration (`supabase/migrations/`) lên project Supabase, backfill lịch sử
-(`npm run backfill` — cần thêm `SUPABASE_SERVICE_ROLE_KEY` + `TWELVEDATA_API_KEY`), và deploy Edge
-Function `supabase/functions/ingest-gold/` để cập nhật định kỳ (xem README trong thư mục đó).
+Dùng CPython 3.13, uv, FFmpeg có libmp3lame và libopus. Dockerfile là cấu hình Linux tham chiếu. Cài thư viện, cài mô hình, sau đó khởi động.
 
-## Lệnh hay dùng
-
-| Lệnh                                                     | Việc gì                                                  |
-| -------------------------------------------------------- | -------------------------------------------------------- |
-| `npm run dev`                                            | Dev server (Turbopack)                                   |
-| `npm run build` / `npm run start`                        | Build & chạy bản production                              |
-| `npm run lint` / `npm run type-check` / `npm run format` | Cổng chất lượng (0 cảnh báo)                             |
-| `npm run test` / `npm run test:coverage`                 | Unit test (Vitest)                                       |
-| `npm run test:e2e`                                       | E2E (Playwright + axe)                                   |
-| `npm run backfill`                                       | Backfill lịch sử giá từ Twelve Data + Stooq vào Supabase |
-
-## Cấu trúc thư mục
-
-```
-app/                    Route Next.js (App Router) — trang chủ, /chart/[symbol] (đa mã), /api/candles
-components/chart/       GoldChart (lightweight-charts), IndicatorPanel, SymbolSwitcher, TimeframeSwitcher, hooks
-lib/instruments.ts      Registry mã (nguồn sự thật đa symbol: XAU/USD, XAG/USD) — slug/label/dữ liệu mẫu
-lib/indicators/         SMA, EMA, RSI, MACD, Bollinger (pure TS, test đối chiếu giá trị tính tay) + cấu hình chỉ báo
-lib/analysis/           Engine phân tích kết hợp (rule-based) → gợi ý Mua/Bán/Trung lập + backtest mô tả
-lib/providers/          Adapter nguồn dữ liệu (Twelve Data, Stooq) — pattern chung, dễ thêm nguồn
-lib/candles/            Kiểu dữ liệu nến dùng chung + resample (1h→4h, 1D→1W)
-lib/fixtures/           Dữ liệu mẫu đa mã (dev/demo khi chưa cấu hình Supabase) + generator dùng chung
-lib/supabase/           Client Supabase (chỉ đọc) + kiểu Database viết tay khớp migration
-supabase/migrations/    Schema CSDL có phiên bản (instruments, candles, ingest_runs — RLS bật)
-supabase/functions/     Edge Function ingest-gold (Deno) — thu thập định kỳ qua pg_cron
-scripts/backfill.ts     Script backfill lịch sử chạy tay (npm run backfill)
-e2e/                    Playwright E2E (chart, indicators, smoke) + quét a11y axe
-docs/                   PROJECT.md liên quan, ADR, kế hoạch MVP, tài liệu khung phát triển (docs/framework/)
+```bash
+uv sync --locked
+export SPEECH_API_KEY="$(uv run --locked python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+uv run --locked python -m xspeech.models
+uv run --locked uvicorn xspeech.api:create_app --factory --host 127.0.0.1 --port 8766 --no-access-log
 ```
 
-## Quy ước phát triển
+Để thử Zipformer, đặt `SPEECH_ZIPFORMER=1` **trước cả bước cài và chạy**. Dùng model `zipformer-vi` và `language=vi`. Máy cách ly có thể chép thư mục `models` đã chuẩn bị, hoặc đặt `SPEECH_BUNDLES` trỏ đến thư mục chứa các gói nguyên bản trong [danh sách băm](xspeech/models.py). Đường dẫn có sẵn được coi là đã cài, chỉ dùng thư mục đáng tin cậy. Dùng `uv run --offline --locked` khi đã lưu sẵn các phụ thuộc. Dịch vụ không tự tải trọng số lúc nhận yêu cầu.
 
-Dự án này dùng khung quản lý dự án bằng AI (Claude Code) — quy trình giai đoạn, cổng commit/merge,
-ADR, chống ảo giác... xem [`CLAUDE.md`](./CLAUDE.md). Tài liệu khung chi tiết ở `docs/framework/`
-(tham khảo khi cần, không bắt buộc đọc để chạy dự án).
+## Thử một vòng Việt → giọng nói → phụ đề
 
-## Ủng hộ và liên hệ
+Chạy trong terminal có cùng `SPEECH_API_KEY`. Chỉ dùng các câu hoặc bản ghi có quyền sử dụng.
 
-Dự án miễn phí và mở mã. Nếu nó giúp bạn tiết kiệm thời gian, bạn có thể ủng hộ để tác giả duy trì và phát triển tiếp:
+```bash
+base=http://127.0.0.1:8766/v1
+curl -fsS "$base/audio/voices" -H "Authorization: Bearer $SPEECH_API_KEY"
+curl -fsS "$base/audio/speech" -H "Authorization: Bearer $SPEECH_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"x-tts","voice":"vi-vais","input":"Xin chào các bạn. Hôm nay chúng ta cùng học tiếng Việt.","response_format":"mp3"}' \
+  --output sample.mp3
+curl -fsS "$base/audio/transcriptions" -H "Authorization: Bearer $SPEECH_API_KEY" \
+  -F file=@sample.mp3 -F model=whisper-1 -F language=vi -F response_format=srt
+```
 
-<img src="docs/assets/donate-vietqr-techcombank.png" alt="Mã VietQR ủng hộ: Techcombank, số tài khoản 890977819110" width="260">
+| Đường dẫn | Hợp đồng |
+|---|---|
+| `GET /healthz`, `GET /readyz` | Kiểm tra tiến trình và các mô hình chính. VieNeu tùy chọn được kiểm tra khi gọi |
+| `GET /v1/models`, `GET /v1/audio/voices` | Danh sách theo cấu hình đang chạy |
+| `POST /v1/audio/speech` | JSON `input` tối đa 4.000 ký tự, `voice`, `model=x-tts` hoặc `tts-1`, `speed` 0,5–2. MP3 mặc định, WAV hoặc PCM s16le mono 24 kHz. Tối đa 600 giây trước đổi tốc độ |
+| `POST /v1/audio/transcriptions` | Multipart `file` tối đa 10 MiB và 300 giây, `language=vi/en/auto`, `model=whisper-1` chọn Whisper đã nạp. Hỗ trợ WAV, MP3, WebM/Opus, Ogg, FLAC, AAC và M4A tương thích đọc tuần tự |
+| `GET /openapi.json` | Đặc tả sinh từ mã. Tất cả trừ hai đường kiểm tra sức khỏe yêu cầu Bearer |
 
-- Quét mã VietQR bằng ứng dụng ngân hàng bất kỳ, hoặc chuyển khoản **Techcombank — số tài khoản `890977819110`**.
-- Liên hệ, góp ý, hợp tác: điện thoại / Zalo **[+84 977 819 110](https://zalo.me/0977819110)** ·
-  email **admin@donghanhcungban.org**. Lỗi và đề xuất tính năng xin mở issue trên GitHub.
-- **Hỗ trợ triển khai:** tác giả hỗ trợ cài đặt và áp dụng dự án cho nhu cầu của bạn — **trực tiếp tại TP. Hồ Chí Minh**
-  hoặc **online** ở bất kỳ đâu. Liên hệ qua điện thoại/Zalo hoặc email ở trên để trao đổi.
+STT trả `{"text":"…"}` mặc định. Các dạng `text`, `verbose_json`, `srt`, `vtt` dùng chung văn bản. Mốc phụ đề theo **đoạn có tiếng nói**, chưa căn từng từ hay xác định người nói. Khoảng im lặng có thể trả chuỗi rỗng. Với video dài, tách cảnh trước khi gọi và cộng lại mốc đầu cảnh. Các endpoint này xử lý tệp hoàn chỉnh.
 
-Ủng hộ là tự nguyện, không kèm quyền lợi riêng; hỗ trợ triển khai thoả thuận riêng theo từng dự án.
+## Cấu hình tăng chất lượng
 
-## Giấy phép
+- **Whisper trên GPU NVIDIA.** Chuẩn bị CUDA/cuDNN tương thích CTranslate2 và một thư mục model đa ngôn ngữ đã chuyển đổi, ví dụ large-v3. Cần `model.bin`, `config.json`, `tokenizer.json`, `preprocessor_config.json` cùng từ vựng của checkpoint. Chạy bằng Python theo khối dưới. Đặt `SPEECH_DEVICE=cpu` để dùng cùng backend với INT8. API công bố `whisper-local` khi dùng CT2.
+- **Giọng Việt chất lượng cao.** Dùng VieNeu v3 Turbo tự chạy trên máy tin cậy, theo [cấu hình riêng](docs/integration.md). Bản CPU mặc định không cần tiến trình này. Không có chức năng đăng ký hoặc sao chép giọng người qua API này.
 
-Xem [`LICENSE`](./LICENSE).
+```bash
+export SPEECH_CT2_DIR=/srv/weights/whisper-large-v3
+export SPEECH_DEVICE=cuda
+uv sync --locked --extra accelerated
+uv run --locked --extra accelerated python -m xspeech.models
+uv run --locked --extra accelerated uvicorn xspeech.api:create_app --factory --host 127.0.0.1 --port 8766 --no-access-log
+```
+
+## Kiểm thử
+
+```bash
+uv sync --locked
+bash scripts/dev-task.sh gate
+# Cần máy chủ đang chạy và khóa trong môi trường
+uv run --locked python -m scripts.smoke
+uv run --locked python -m scripts.benchmark recordings/labels.csv --language vi --models zipformer-vi whisper-1
+```
+
+CSV có ba cột `file,language,reference`. Đường dẫn tệp tương đối với CSV. Bỏ trống `reference` nếu chỉ đo thời gian. Script benchmark chỉ gọi loopback. Dùng một môi trường Python khác để đo nếu dịch vụ đang chạy cùng bộ phụ thuộc GPU, hoặc thêm `--extra accelerated` vào lệnh uv. Xem [cách đọc số đo](docs/research/models.md).
+
+Mã dịch vụ theo MIT. Giọng và model tải riêng có điều khoản riêng. [NOTICE](NOTICE) có mẫu ghi công.

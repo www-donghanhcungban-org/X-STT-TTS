@@ -104,6 +104,9 @@ function Add-Dropin {           # đưa vào _framework-dropins/ (không đụng
   param([string] $Rel)
   $relN = Resolve-Rel $Rel
   $srcFull = Join-Path $Src $relN
+  if (-not (Test-Path -LiteralPath $srcFull)) {
+    $srcFull = Join-Path (Join-Path $Src 'archive/xgold') $relN
+  }
   if (-not (Test-Path -LiteralPath $srcFull)) { return }
   Copy-Tree -SrcFull $srcFull -DestFull (Join-Path (Join-Path $Target '_framework-dropins') $relN)
   Write-Host "  → _framework-dropins/$Rel"

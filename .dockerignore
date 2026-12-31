@@ -1,0 +1,7 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!xspeech/
+!xspeech/*.py
+xspeech/__pycache__/

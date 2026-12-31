@@ -1,13 +1,13 @@
 # AGENTS.md — luật vận hành cho AI agent trong dự án này
 
 > File này do `install.py` của khung X-Templates tạo (copy-if-absent). Sửa phần `[ĐIỀN]` cho dự án của bạn; phần còn lại là
-> luật chung của khung. Khung nằm ở `.xtemplates/` (`framework/` = thư viện yêu cầu, `scripts/xt.py` = công cụ).
+> luật chung của khung. Khung nằm ở `.xtemplates/` (`framework/` = thư viện yêu cầu, `.xtemplates/scripts/xt.py` = công cụ).
 > Dùng chung cho Claude Code, Codex, Gemini CLI, Cursor…; `CLAUDE.md` chỉ import file này.
 
 ## 1. Dự án này
 
-- **Tên / mục tiêu:** Xgold — web app theo dõi giá vàng (XAU/USD, bạc, DXY, USD/VND, vàng trong nước) trên chart kỹ thuật kiểu TradingView, dữ liệu lưu trong Postgres (Supabase) của chính dự án, kèm engine phân tích gợi ý mua/bán.
-- **Hồ sơ khung:** `web-app` (theo `PROJECT.md` §0) · **Gói ngành:** `(không)` · **Quy mô:** `[S|M|L — chưa chốt, phiên chính quyết khi compose BLUEPRINT.md]`
+- **Tên / mục tiêu:** X-STT-TTS — máy chủ giọng nói Việt và Anh trên CPU hoặc GPU do người dùng tự vận hành cho X-Studio và DHCB.
+- **Hồ sơ khung:** `api-service` · **Quy mô:** S.
 - **Blueprint:** `BLUEPRINT.md` (sinh bằng `python3 .xtemplates/scripts/xt.py compose ...`) — phạm vi chất lượng đã thống nhất.
 - **Stack thật:** đọc `package.json` / `pyproject.toml` / `go.mod` / CI — **không hỏi người điều đã có trong code**. Lệnh chuẩn ở `xt.yaml`.
 - **Tài liệu:** `PROJECT.md` (vấn đề, người dùng, MVP, chỉ số) · `docs/specs/` · `docs/adr/` · `PROGRESS.md` (trạng thái) · `docs/autopilot/PLAN.md` (khi chạy tự động).
@@ -63,9 +63,9 @@ Autopilot bắt đầu bằng `python3 .xtemplates/scripts/xt.py doctor --fix` (
 
 ## 9. Quy ước riêng của dự án
 
-- Cấu trúc thư mục: `app/` (Next.js App Router: trang + `api/`) · `components/` · `lib/` (analysis, indicators, providers, supabase… — logic thuần tách khỏi UI) · `supabase/` (migrations, edge functions ingest) · `scripts/` · `e2e/` (Playwright) · `docs/` (adr, plans, FEATURE-MAP, CONVENTIONS).
-- Kiến trúc/thư viện chính và lý do: `docs/adr/` (bắt đầu từ `0001-stack-selection.md`); quy ước code ở `docs/CONVENTIONS.md`. `CLAUDE.md` của dự án vẫn là luật riêng (quy trình PR, báo cáo xác thực); mâu thuẫn với file này → theo cái chặt hơn về an toàn/dữ liệu.
-- Môi trường & secrets: biến môi trường validate bằng zod lúc khởi động (`lib/env.ts`); mẫu ở `.env.example`; không ghi giá trị thật vào code/log/commit; CI nạp qua GitHub Secrets.
+- Mã máy chủ trong `xspeech/`, kiểm thử trong `tests/`, hợp đồng hai ứng dụng trong `examples/`. Dùng CPython 3.13, uv và FFmpeg. Lệnh kiểm tra theo `xt.yaml`.
+- Không ghi khóa, văn bản người dùng, bản ghi, trọng số hoặc dữ liệu thử riêng vào Git. Không tự chuyển yêu cầu sang dịch vụ bên ngoài. Đánh giá riêng quyền mã, trọng số, bộ giọng và đầu ra.
+- `archive/xgold/` bảo toàn ứng dụng trước đây tại 426ffc4. Không chạy migration hay dùng cấu hình của ứng dụng đó cho dịch vụ giọng nói.
 - Giao tiếp: tiếng Việt có dấu, ngắn, dẫn đầu bằng kết quả; báo cáo cuối việc: đã làm · bằng chứng · quyết định tự duyệt (D-NNN) · còn treo · đề xuất.
 
 ## Luật bổ sung từ khung 3.48.0
