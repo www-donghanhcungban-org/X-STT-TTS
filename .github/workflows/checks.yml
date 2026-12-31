@@ -1,0 +1,109 @@
+name: Checks
+
+# Phần kiểm bổ sung cho ci.yml: image, giấy phép, hợp đồng API, tên commit. Lịch hằng tuần bắt những thứ
+# đổi khi mã đứng yên: lỗ hổng mới, liên kết chết, bản Rust cũ, bước cài đặt hỏng.
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TRIVY: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 # 0.77.0
+  REDOCLY: redocly/cli@sha256:6f343e8c70bb5a1419abe420ab89f83d644acfbadd9a87ac90fb0699f5ec121b # 2.99.0
+  OASDIFF: tufin/oasdiff@sha256:2b2535ef4ee217d8e53b134396e57c11e56678a7a019413e9dc1497d94664b60
+  LYCHEE: lycheeverse/lychee@sha256:8ee9f98d9812310c5b20b14b8f805df0360acce988ea3cb50fcb3a6a8505643f # 0.25.0
+
+jobs:
+  image-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t x-stt-tts:scan .
+      - run: docker save x-stt-tts:scan -o "$RUNNER_TEMP/image.tar"
+      - name: Không có lỗ hổng nghiêm trọng
+        run: >
+          docker run --rm -v "$RUNNER_TEMP:/scan:ro" "$TRIVY"
+          image --input /scan/image.tar --severity CRITICAL --exit-code 1
+
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
+          key: licenses-${{ runner.os }}-0.22.3
+      - run: rustup toolchain install
+      - run: cargo install --locked cargo-deny@0.22.3
+      - run: cargo deny --locked check licenses
+
+  api-contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: docker run --rm --network none -v "$PWD/docs:/spec:ro" "$REDOCLY" lint openapi.json
+      - name: Không phá vỡ hợp đồng
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'api-breaking-approved') }}
+        run: |
+          mkdir spec
+          git show "$BASE:docs/openapi.json" > spec/base.json
+          cp docs/openapi.json spec/head.json
+          docker run --rm --network none -v "$PWD/spec:/spec:ro" "$OASDIFF" \
+            breaking /spec/base.json /spec/head.json --fail-on ERR || [ "$ALLOWED" = true ]
+
+  commits:
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/check-commits.sh
+
+  # Cài như trên VPS rồi nói và nghe thật hai câu, với trọng số tải mới.
+  install:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/install-vps.sh
+      - run: docker compose --env-file .env.speech.local exec -T speech xspeech smoke
+
+  weekly:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - run: cargo install --locked cargo-audit@0.23.0
+      - run: cargo audit
+      - name: Rust ghim không cũ hơn bản ổn định quá hai bản
+        run: |
+          pinned=$(sed -n 's/^channel = "1\.\([0-9]*\)\..*/\1/p' rust-toolchain.toml)
+          stable=$(curl -fsS https://static.rust-lang.org/dist/channel-rust-stable.toml \
+            | sed -n '/^\[pkg.rustc\]/,/^version/s/^version = "1\.\([0-9]*\)\..*/\1/p')
+          echo "pinned 1.$pinned, stable 1.$stable"
+          [ -n "$pinned" ] && [ -n "$stable" ] && [ $((stable - pinned)) -le 2 ]
+      - name: Liên kết ra ngoài còn sống
+        if: success() || failure()
+        run: >
+          docker run --rm -v "$PWD:/repo:ro" -w /repo "$LYCHEE"
+          --no-progress --accept '200..=299,403,429' README.md CONTRIBUTING.md SECURITY.md docs/integration.md docs/ops docs/research

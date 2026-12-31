@@ -127,3 +127,10 @@
 - Chọn: Chỉ nhận công cụ, hook và skill, giữ AGENTS.md và workflow của dự án
 - Lý do (tiêu chí chất lượng cuối): Workflow mới có quyền ghi và AGENTS.md mẫu cho tự deploy, tự đổi cổng. Chủ dự án chỉ yêu cầu 3.53.0, L4 và auto-merge.
 - Đường lùi: Chạy lại install.py với --with-github, rồi gộp tay AGENTS.md.xtemplates-new.
+
+### D-019 · 2026-12-31T15:19:19+00:00 · Bổ sung CI bằng cách nào?
+
+- Phương án: (1) Workflow checks.yml riêng, công cụ chạy bằng image ghim digest · (2) Cài các workflow mẫu của X-Templates
+- Chọn: Workflow checks.yml riêng, công cụ chạy bằng image ghim digest
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án duyệt ngày 31/12/2026. Workflow riêng chỉ có quyền đọc, không đụng job đang bắt buộc trong ci.yml.
+- Đường lùi: Xóa .github/workflows/checks.yml và scripts/check-commits.sh.
