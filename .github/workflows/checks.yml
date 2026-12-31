@@ -25,6 +25,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t x-stt-tts:scan .
       - run: docker save x-stt-tts:scan -o "$RUNNER_TEMP/image.tar"
+      - name: FFmpeg của image ghi và đọc lại được MP3
+        run: |
+          converter() { docker run --rm -i --network none x-stt-tts:scan ffmpeg -v error "$@" pipe:1; }
+          head -c 96000 /dev/zero | converter -f s16le -ar 24000 -ac 1 -i pipe:0 -c:a libmp3lame -f mp3 > voice.mp3
+          size=$(converter -i pipe:0 -ar 16000 -ac 1 -f s16le < voice.mp3 | wc -c)
+          echo "$size bytes"
+          [ "$size" -ge 64000 ]
       - name: Không có lỗ hổng nghiêm trọng
         run: >
           docker run --rm -v "$RUNNER_TEMP:/scan:ro" "$TRIVY"
@@ -102,6 +109,15 @@ jobs:
             | sed -n '/^\[pkg.rustc\]/,/^version/s/^version = "1\.\([0-9]*\)\..*/\1/p')
           echo "pinned 1.$pinned, stable 1.$stable"
           [ -n "$pinned" ] && [ -n "$stable" ] && [ $((stable - pinned)) -le 2 ]
+      # Trivy không thấy FFmpeg tự dịch, nên phải theo bản vá của nhánh đang ghim ở đây.
+      - name: FFmpeg ghim là bản vá mới nhất của nhánh
+        if: success() || failure()
+        run: |
+          pinned=$(sed -n 's/^version=//p' scripts/build-ffmpeg.sh)
+          latest=$(git ls-remote --refs --tags https://github.com/FFmpeg/FFmpeg "n${pinned%.*}.*" \
+            | sed 's#.*/n##' | grep -xE '[0-9.]+' | sort -V | tail -1)
+          echo "pinned $pinned, latest $latest"
+          [ -n "$latest" ] && [ "$pinned" = "$latest" ]
       - name: Liên kết ra ngoài còn sống
         if: success() || failure()
         run: >

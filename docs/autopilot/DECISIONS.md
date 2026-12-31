@@ -134,3 +134,10 @@
 - Chọn: Workflow checks.yml riêng, công cụ chạy bằng image ghim digest
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án duyệt ngày 31/12/2026. Workflow riêng chỉ có quyền đọc, không đụng job đang bắt buộc trong ci.yml.
 - Đường lùi: Xóa .github/workflows/checks.yml và scripts/check-commits.sh.
+
+### D-020 · 2026-12-31T15:43:11+00:00 · Bỏ lỗ hổng CRITICAL do FFmpeg của Debian kéo vào image bằng cách nào?
+
+- Phương án: (1) Tự dịch FFmpeg 8.1.4 chỉ có âm thanh, nền Debian 13 · (2) Giữ gói Debian và miễn trừ từng CVE · (3) Chỉ chuyển sang gói FFmpeg của Debian 13
+- Chọn: Tự dịch FFmpeg 8.1.4 chỉ có âm thanh, nền Debian 13
+- Lý do (tiêu chí chất lượng cuối): Trivy báo 18 mục CRITICAL trong image. mbedtls và libxml2 của Debian 13 vẫn chưa vá. Bản tự dịch bỏ hẳn các thư viện đó, không có mạng và video. Trivy không quét được bản tự dịch nên checks.yml kiểm bản vá mới hằng tuần.
+- Đường lùi: Trả lại hai dòng FROM và gói ffmpeg trong Dockerfile.

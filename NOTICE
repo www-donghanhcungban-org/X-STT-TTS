@@ -19,6 +19,8 @@ Tệp chạy và image chứa mã của bên khác:
   image cho người khác, bản phân phối đó phải tuân theo GPL-3.0-or-later,
   gồm việc cung cấp mã nguồn tương ứng. Chỉ chạy nội bộ thì không phát sinh.
 - TinyASR, DongLao-TTS và sea-g2p trong thư mục vendor, xem vendor/README.md.
+- FFmpeg theo LGPL-2.1-or-later, dịch từ mã gốc không sửa bằng
+  scripts/build-ffmpeg.sh, và libmp3lame theo LGPL-2.0-or-later của Debian.
 - Các gói Rust trong Cargo.lock, mỗi gói giữ giấy phép riêng.
 
 Kokoro-82M (hexgrad), sherpa-onnx (k2-fsa) và quy tắc chuẩn hóa tiếng Việt
