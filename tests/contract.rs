@@ -1,6 +1,7 @@
 //! The HTTP contract, checked through the real router with models that only pretend.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
@@ -26,7 +27,9 @@ struct Fake {
     stt: Vec<&'static str>,
     voices: Vec<String>,
     calls: Mutex<Vec<String>>,
-    running: Mutex<HashSet<String>>,
+    running: Mutex<HashMap<String, usize>>,
+    /// Calls that one model may get at the same time.
+    width: AtomicUsize,
     broken: Mutex<HashMap<&'static str, Error>>,
     held: Mutex<bool>,
     released: Condvar,
@@ -40,6 +43,7 @@ impl Fake {
             voices: voices.iter().map(|&name| name.to_owned()).collect(),
             calls: Mutex::default(),
             running: Mutex::default(),
+            width: AtomicUsize::new(1),
             broken: Mutex::default(),
             held: Mutex::new(false),
             released: Condvar::new(),
@@ -61,14 +65,19 @@ impl Fake {
     }
 
     fn work(&self, name: &str, call: String) -> Result<()> {
-        assert!(self.running.lock().unwrap().insert(name.to_owned()), "one request per model");
+        {
+            let mut running = self.running.lock().unwrap();
+            let count = running.entry(name.to_owned()).or_default();
+            *count += 1;
+            assert!(*count <= self.width.load(Relaxed), "too many calls for one model");
+        }
         self.calls.lock().unwrap().push(call);
         if name != "tinyasr" {
             self.started.add_permits(1);
             let held = self.held.lock().unwrap();
             drop(self.released.wait_while(held, |held| *held).unwrap());
         }
-        self.running.lock().unwrap().remove(name);
+        *self.running.lock().unwrap().get_mut(name).unwrap() -= 1;
         self.broken.lock().unwrap().get(name).map_or(Ok(()), |error| Err(*error))
     }
 }
@@ -527,6 +536,28 @@ async fn a_busy_voice_does_not_stop_transcripts() {
     fake.hold(false);
     assert_eq!((first.await.unwrap().status, other.await.unwrap().status), (200, 200));
     assert_eq!(speak(&app, &sentence()).await.status, 200);
+}
+
+#[tokio::test]
+async fn parallel_calls_run_together() {
+    let fake = dual();
+    fake.width.store(2, Relaxed);
+    let app = serve(&fake, &[("SPEECH_PARALLEL", "2"), ("SPEECH_QUEUE", "0")]);
+    fake.hold(true);
+    let voice = json!({"voice": "dl-bich-tinh"});
+    let calls: Vec<_> = (0..2)
+        .map(|_| {
+            let (app, body) = (app.clone(), with(voice.clone()));
+            tokio::spawn(async move { speak(&app, &body).await.status })
+        })
+        .collect();
+    // Both are inside the model before the first one ends.
+    fake.started.acquire_many(2).await.unwrap().forget();
+    assert_eq!(speak(&app, &with(voice)).await.status, 429);
+    fake.hold(false);
+    for call in calls {
+        assert_eq!(call.await.unwrap(), 200);
+    }
 }
 
 #[tokio::test]

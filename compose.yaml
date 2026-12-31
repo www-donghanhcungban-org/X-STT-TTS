@@ -17,6 +17,7 @@ services:
       models:
         condition: service_completed_successfully
     stop_grace_period: 75s
+    restart: unless-stopped
     logging:
       driver: json-file
       options:
@@ -27,6 +28,7 @@ services:
       SPEECH_PROFILE: ${SPEECH_PROFILE:-compact}
       SPEECH_ENGLISH_STT: ${SPEECH_ENGLISH_STT:-}
       SPEECH_THREADS: ${SPEECH_THREADS:-2}
+      SPEECH_PARALLEL: ${SPEECH_PARALLEL:-1}
       SPEECH_QUEUE: ${SPEECH_QUEUE:-4}
       SPEECH_RATE_PER_MINUTE: ${SPEECH_RATE_PER_MINUTE:-120}
       VIENEU_URL: ${VIENEU_URL:-}

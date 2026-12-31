@@ -120,13 +120,13 @@ pub trait Recognizer: Send {
     fn hear(&mut self, region: &[f32], language: Language) -> Result<(String, String)>;
 }
 
-/// Hears a whole recording and times every word.
-pub trait Listener: Send {
+/// Hears a whole recording and times every word. Several calls may run at the same time.
+pub trait Listener: Send + Sync {
     fn detect(&self, samples: &[f32]) -> Language;
     fn words(&self, samples: &[f32], language: Language) -> Result<Vec<TimedWord>>;
 }
 
-/// Speaks a whole text. Returns 16-bit PCM and its sample rate.
+/// Speaks a whole text. Returns 16-bit PCM and its sample rate. Several calls may run at the same time.
 pub trait Narrator: Send + Sync {
     fn generate(&self, text: &str, voice: &str) -> Result<(Vec<u8>, usize)>;
 }
@@ -168,14 +168,34 @@ enum Voices {
 }
 
 /// Locks keep each native model to one call at a time, whatever the HTTP layer admits.
+/// TinyASR and DongLao need none: their weights are read-only and shared by parallel calls.
 pub struct Engine {
     stt_models: Vec<&'static str>,
     voices: Vec<String>,
-    tiny: Option<Shared<dyn Listener>>,
+    tiny: Option<Box<dyn Listener>>,
     whisper: Option<Shared<dyn Recognizer>>,
     vad: Option<Shared<dyn Detector>>,
     tts: Voices,
     remote: Option<VieNeu>,
+}
+
+/// The product's own voices: a stable name in front of a DongLao voice.
+const NAMED: [(&str, &str); 4] = [
+    ("bao-an", "dl-dung-trung"),
+    ("my-duyen", "dl-an-duyen"),
+    ("anna", "dl-nora-grant"),
+    ("joseph", "dl-ethan-vance"),
+];
+
+/// The voice behind a product name, or the name itself.
+fn resolve(voice: &str) -> &str {
+    NAMED.iter().find(|(name, _)| *name == voice).map_or(voice, |(_, real)| real)
+}
+
+/// The product names whose voice is installed, then every voice.
+fn with_names(voices: &[String]) -> Vec<String> {
+    let named = NAMED.iter().filter(|(_, real)| voices.iter().any(|voice| voice == real));
+    named.map(|(name, _)| (*name).to_owned()).chain(voices.iter().cloned()).collect()
 }
 
 impl Engine {
@@ -191,8 +211,8 @@ impl Engine {
             let donglao = DongLao::open(root, threads)?;
             let mut engine = Self {
                 stt_models: vec!["tinyasr"],
-                voices: donglao.voices().iter().cloned().chain(remote_voices).collect(),
-                tiny: Some(Mutex::new(Box::new(tiny))),
+                voices: with_names(donglao.voices()).into_iter().chain(remote_voices).collect(),
+                tiny: Some(Box::new(tiny)),
                 whisper: None,
                 vad: None,
                 tts: Voices::DongLao(Box::new(donglao)),
@@ -218,13 +238,13 @@ impl Engine {
                 Some(turbo()?)
             }
         };
-        let mut tiny: Option<Shared<dyn Listener>> = None;
+        let mut tiny: Option<Box<dyn Listener>> = None;
         let mut vad: Option<Shared<dyn Detector>> = None;
         if bilingual {
             vad = Some(Mutex::new(Box::new(Vad::open(root)?)));
         } else {
             stt_models.push("tinyasr");
-            tiny = Some(Mutex::new(Box::new(TinyAsr::open(root, threads)?)));
+            tiny = Some(Box::new(TinyAsr::open(root, threads)?));
         }
         let mut en: Option<Shared<dyn Synthesizer>> = None;
         if bilingual {
@@ -308,7 +328,7 @@ impl Speech for Engine {
         }
         match &self.tts {
             Voices::DongLao(donglao) => {
-                let (pcm, rate) = donglao.generate(text, voice)?;
+                let (pcm, rate) = donglao.generate(text, resolve(voice))?;
                 audio::encode(pcm, rate, format, speed)
             }
             Voices::Local { vi, en } => {
@@ -328,7 +348,7 @@ impl Speech for Engine {
     fn identify(&self, data: &[u8]) -> Result<Language> {
         let tiny = self.tiny.as_ref().ok_or(Error::Failed("Language detection is disabled"))?;
         let samples = louder(audio::decode(data)?);
-        Ok(lock(tiny).detect(&samples))
+        Ok(tiny.detect(&samples))
     }
 
     fn transcribe(&self, data: &[u8], language: Language, model: &str) -> Result<Transcript> {
@@ -336,7 +356,6 @@ impl Speech for Engine {
         match (model, &self.tiny, &self.whisper) {
             ("tinyasr", Some(tiny), _) => {
                 let samples = louder(samples);
-                let tiny = lock(tiny);
                 let spoken = if language == Language::Auto { tiny.detect(&samples) } else { language };
                 let words = tiny.words(&samples, spoken)?;
                 let duration = samples.len() as f64 / RATE as f64;
@@ -487,7 +506,7 @@ mod tests {
         Engine {
             stt_models: vec!["tinyasr"],
             voices: vec!["dl-x".into()],
-            tiny: Some(Mutex::new(stub(log, &[]))),
+            tiny: Some(stub(log, &[])),
             whisper: None,
             vad: None,
             tts: Voices::DongLao(stub(log, &[])),
@@ -553,6 +572,10 @@ mod tests {
         let small = compact(&log);
         assert_eq!(small.speak("chào", "dl-x", Format::Wav, 1.0).unwrap().len(), 44 + 4800);
         assert_eq!(taken(&log), ["dl-x: chào"]);
+        small.speak("hello", "anna", Format::Wav, 1.0).unwrap();
+        assert_eq!(taken(&log), ["dl-nora-grant: hello"]);
+        // A name is offered only when its voice is installed.
+        assert_eq!(with_names(&["dl-x".into(), "dl-nora-grant".into()]), ["anna", "dl-x", "dl-nora-grant"]);
         // Nothing listens on that port.
         assert!(matches!(small.speak("chào", "vi-maianh", Format::Wav, 1.0), Err(Error::Upstream(_))));
     }
