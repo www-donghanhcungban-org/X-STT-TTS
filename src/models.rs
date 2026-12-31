@@ -234,7 +234,7 @@ mod tests {
             // Written directly, because the safe setter refuses "..".
             header.as_mut_bytes()[..path.len()].copy_from_slice(path.as_bytes());
             header.set_entry_type(*kind);
-            header.set_mode(0o644);
+            header.set_mode(if kind.is_dir() { 0o755 } else { 0o644 });
             let data: &[u8] = if kind.is_file() { b"weights" } else { b"" };
             header.set_size(data.len() as u64);
             if kind.is_symlink() {

@@ -21,6 +21,21 @@ Máy chủ mặc định dùng Whisper cho tiếng Anh, khoảng 4 giây mỗi c
 
 Adapter và media.yaml mẫu khớp với cấu hình mặc định `compact`: máy chủ tự chọn model, giọng `dl-bich-tinh`, `dl-nora-grant` và `dl-ethan-vance`. Nếu máy chủ chạy `bilingual`, đặt `SPEECH_PROFILE=bilingual` ở cả phía adapter và đổi media.yaml sang `vi-vais`, `af_heart`, `am_michael`. Gửi tên model hoặc giọng không có trong cấu hình đang chạy sẽ nhận 422.
 
+### Tải đồng thời
+
+Đo ngày 31/12/2026 trên 4 CPU x86-64, 2 luồng mỗi mô hình, câu nói khoảng 5 giây, gửi dồn cùng lúc. Cột lâu nhất là thời gian chờ của người cuối.
+
+| Việc | Câu mỗi giây | 1 người | 8 người, lâu nhất | 16 người, lâu nhất |
+|---|---:|---:|---:|---:|
+| Nhận dạng Việt, TinyASR | 4,2 | 0,24 s | 1,9 s | 3,8 s |
+| Nhận dạng Anh, TinyASR | 5,7 | 0,16 s | 1,4 s | 2,8 s |
+| Nhận dạng Anh, Whisper | **0,5** | 1,9 s | **15,7 s** | chưa đo |
+| Đọc câu Việt 12 từ, DongLao | 2,7 | 0,36 s | 3,1 s | chưa đo |
+
+RAM đỉnh 287 MiB khi `SPEECH_ENGLISH_STT=tinyasr`, 2,2 GiB khi có Whisper. Với lớp học nói cùng lúc trên CPU, dùng TinyASR cho cả hai ngôn ngữ. Mọi yêu cầu của DHCB đến từ một địa chỉ, nên nâng `SPEECH_RATE_PER_MINUTE` và `SPEECH_QUEUE`, rồi giới hạn từng người học ở DHCB.
+
+DHCB có sẵn dịch vụ `dhcb-voice` trên VPS ARM64, dùng cùng TinyASR và DongLao. Chưa thay dịch vụ đó (D-014).
+
 Hai repo ứng dụng và cấu hình production chưa thay đổi. Chỉ worker hoặc backend gọi dịch vụ.
 
 ## VieNeu nội bộ
