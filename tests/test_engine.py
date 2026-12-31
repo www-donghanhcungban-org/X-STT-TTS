@@ -195,6 +195,7 @@ def test_installer_profiles(monkeypatch):
     monkeypatch.setattr(models, "install", lambda root, name, cache: called.append(name))
     monkeypatch.delenv("SPEECH_ZIPFORMER", raising=False)
     monkeypatch.delenv("SPEECH_CT2_DIR", raising=False)
+    monkeypatch.setenv("SPEECH_PROFILE", "bilingual")
     models.main()
     assert set(called) == {models.WHISPER, models.VAD, models.VI, models.EN, models.TN}
     called.clear()

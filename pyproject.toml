@@ -14,14 +14,12 @@ dependencies = [
     "sherpa-onnx==1.13.8",
     "sherpa-onnx-core==1.13.8",
     "httpx>=0.28,<1",
+    "donglaotts-rs==0.4.0",
 ]
 
 [project.optional-dependencies]
 accelerated = [
     "faster-whisper>=1.2,<2",
-]
-compact = [
-    "donglaotts-rs==0.4.0",
 ]
 
 [build-system]

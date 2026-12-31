@@ -36,3 +36,10 @@
 - Chọn: TinyASR và DongLao-TTS trong cấu hình tùy chọn compact, giữ bilingual mặc định
 - Lý do (tiêu chí chất lượng cuối): WER tiếng Việt 5,17% trên 100 câu FLEURS, giọng nghe lại sai 0-3% so với 27-29% của VAIS, RAM 346 MiB, giấy phép Apache-2.0 và MIT. Người dùng muốn tự chọn từ 10 ứng viên và chưa nghe duyệt nên chưa đổi mặc định.
 - Đường lùi: Đặt SPEECH_PROFILE=bilingual và khởi động lại.
+
+### D-006 · 2026-12-31T08:57:45+00:00 · Cấu hình mặc định của máy chủ là gì?
+
+- Phương án: (1) compact (TinyASR và DongLao-TTS) · (2) Giữ bilingual (Whisper, Kokoro, VAIS)
+- Chọn: compact (TinyASR và DongLao-TTS)
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án yêu cầu chuyển sau khi xem số đo. WER tiếng Việt 5,17% so với khoảng 16,5%, giọng Việt nghe lại sai 0-2,8% so với 27-29%, RAM khoảng 350 MiB.
+- Đường lùi: Đặt SPEECH_PROFILE=bilingual, chạy lại bước cài trọng số và khởi động lại.

@@ -69,6 +69,16 @@ def test_configuration_errors_name_the_variable_only(name, value):
     assert value not in str(caught.value) or value == "0"
 
 
+@pytest.mark.parametrize(
+    "name,value",
+    [("SPEECH_ZIPFORMER", "1"), ("SPEECH_CT2_DIR", "weights"), ("SPEECH_DEVICE", "cuda")],
+)
+def test_default_profile_rejects_options_of_other_profiles(name, value):
+    assert Settings.load({}).profile == "compact"
+    with pytest.raises(ValueError, match="SPEECH_PROFILE=bilingual"):
+        Settings.load({name: value})
+
+
 def test_safe_defaults_and_secrets_hidden():
     settings = Settings.load({"SPEECH_API_KEY": KEY, "VIENEU_URL": "", "VIENEU_API_KEY": ""})
     assert settings.host == "127.0.0.1" and settings.vieneu_url is None

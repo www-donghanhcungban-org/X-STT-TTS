@@ -1,5 +1,5 @@
-// Set SPEECH_PROFILE to the profile the speech server runs: bilingual (default), vi-cpu or compact.
-const compact = () => process.env.SPEECH_PROFILE === 'compact'
+// Set SPEECH_PROFILE to the profile the speech server runs: compact (default), bilingual or vi-cpu.
+const compact = () => (process.env.SPEECH_PROFILE || 'compact') === 'compact'
 
 // Server-only provider. Keep DHCB's quota, input validation, cache and encryption.
 async function request(path, body, json = false) {

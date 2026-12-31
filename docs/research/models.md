@@ -4,7 +4,7 @@ Ngày đối chiếu và thử nghiệm 31/12/2026. Chỉ xét mô hình có đ�
 
 ## So sánh ngày 31/12/2026 với dữ liệu có nhãn
 
-**Kết luận.** Trên CPU, dùng TinyASR để nhận dạng và DongLao-TTS để đọc. Hai mô hình này tốt nhất hoặc ngang nhóm tốt nhất trong các phép đo dưới đây, nhẹ nhất và có giấy phép cho phép dùng thương mại. Cấu hình `compact` đóng gói cả hai. `bilingual` vẫn là mặc định cho tới khi có người nghe duyệt.
+**Kết luận.** Trên CPU, dùng TinyASR để nhận dạng và DongLao-TTS để đọc. Hai mô hình này tốt nhất hoặc ngang nhóm tốt nhất trong các phép đo dưới đây, nhẹ nhất và có giấy phép cho phép dùng thương mại. Cấu hình mặc định `compact` đóng gói cả hai. Giọng vẫn cần người nghe duyệt trước khi xuất bản.
 
 ### Nhận dạng
 
@@ -17,10 +17,14 @@ Tập kiểm thử [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC B
 | VietASR 68M INT8 | Việt | 100 | 1 | 6,95% | 4,23% | 0,034 | 373 MiB | Apache-2.0 |
 | Whisper Turbo INT8 | Việt | 16 | 2 | 16,54% | 8,94% | 0,479 | 1.718 MiB | MIT |
 | TinyASR `en-es-it-pt` | Anh | 100 | 1 | 9,50% | 4,34% | 0,033 | 207 MiB | Apache-2.0 |
+| TinyASR `en-es-it-pt` | Anh | 50 | 2 | 10,14% | 4,33% | 0,020 | 208 MiB | Apache-2.0 |
+| Whisper Turbo INT8 | Anh | 50 | 4 | **6,91%** | 3,71% | 0,435 | 2.091 MiB | MIT |
 
 - Các lượt chạy song song trên máy 4 CPU nên RTF chỉ để so tương đối. Whisper chỉ có 16 câu, sai số lớn.
 - Chênh lệch dưới 1 điểm giữa ba mô hình đầu chưa chắc có ý nghĩa thống kê với 100 câu. FLEURS là giọng đọc, chưa đại diện cho học viên, tiếng ồn hay điện thoại.
 - Zipformer nêu có dùng FLEURS khi huấn luyện. TinyASR nêu dữ liệu chính là YODAS v3. Tác giả TinyASR công bố WER 6,8% trên toàn bộ FLEURS tiếng Việt.
+- **Với tiếng Anh, Whisper Turbo chính xác hơn TinyASR** trên cùng 50 câu (6,91% so với 10,14%) nhưng chậm hơn khoảng 20 lần. TinyASR sai chủ yếu ở tên riêng và từ hiếm. Nếu bài học tiếng Anh cần độ chính xác hơn tốc độ, chạy thêm một máy chủ `bilingual`.
+- TinyASR bỏ mất một phần câu khi bản ghi rất nhỏ tiếng. Máy chủ tự tăng âm lượng khi đỉnh dưới 0,1. Trên 100 câu, WER tiếng Anh giảm từ 9,50% xuống 8,73%, tiếng Việt từ 5,17% xuống 5,07%. Khi hạ đỉnh xuống 0,005, tiếng Anh giảm từ 12,33% xuống 9,14% và số câu bị cắt giảm từ 4 xuống 0. Nhiễu trắng, nhiễu trầm và tiếng ù ở bốn mức âm lượng không sinh ra chữ. Các dòng TinyASR trong bảng đo trước khi có bước này.
 - WER tiếng Anh bao gồm khác biệt cách viết số, ví dụ “one-hundred percent” và “100%”.
 - TinyASR trả danh sách rỗng với 5 giây im lặng và 5 giây nhiễu trắng.
 - Môi trường thử tự thay tệp Whisper Turbo bằng bản đã tối ưu. Số trong bảng đo với tệp gốc (đặt `SANDBOX_SHERPA_ONNX_WHISPER_FILES=0`).
@@ -36,7 +40,7 @@ Mười câu tự viết, có số, ngày tháng, tên riêng và từ khó, 2 C
 | VieNeu v3 Turbo INT8 | 0,0% / 0,9% | 0,608 | 1,63 s | 906 MiB | 48 kHz | Apache-2.0 |
 | Supertonic 3 INT8 | 0,9% / 0,9% | 0,306 | 1,61 s | 330 MiB | 44,1 kHz | OpenRAIL-M |
 | ZeroTTS | 0,9% / 2,8% | 1,114 | 3,85 s | 1.561 MiB | 48 kHz | MIT |
-| VAIS (mặc định hiện tại) | 27,1% / 29,0% | 0,079 | 0,18 s | 261 MiB | 22,05 kHz | CC BY 4.0 |
+| VAIS (cấu hình `bilingual`) | 27,1% / 29,0% | 0,079 | 0,18 s | 261 MiB | 22,05 kHz | CC BY 4.0 |
 
 - Giọng Nam `an-duyen` của DongLao đạt 1,9% / 3,7%, RTF 0,126.
 - Supertonic đọc chậm: 62 giây cho phần nội dung mà các mô hình khác đọc trong 30–38 giây. Giấy phép OpenRAIL-M cho phép dùng thương mại kèm danh sách mục đích bị cấm, trong đó có yêu cầu nói rõ nội dung do máy tạo.
@@ -76,14 +80,14 @@ Mỗi mức 16 yêu cầu, một câu ngắn hoặc một tệp FLEURS. Trước
 | Tình huống | Dùng để bắt đầu | Đối chứng đáng thử | Tiêu chí quyết định |
 |---|---|---|---|
 | DHCB, câu Việt ngắn | TinyASR trong cấu hình compact | Zipformer 150M, Eliana 2, ViStreamASR | Bỏ sót từ cuối, sai thanh điệu, độ trễ trên máy đích |
-| DHCB, học tiếng Anh | Whisper Turbo và Kokoro af_heart, am_michael | TinyASR tiếng Anh INT8, Distil-Whisper, Parakeet, KittenTTS | Âm cuối, tên riêng, giọng Anh/Mỹ, người Việt nói tiếng Anh |
+| DHCB, học tiếng Anh | Cấu hình compact nếu cần nhanh, Whisper Turbo nếu cần chính xác. Giọng Anh của DongLao | Whisper Turbo và Kokoro, Distil-Whisper, Parakeet, KittenTTS | Âm cuối, tên riêng, giọng Anh/Mỹ, người Việt nói tiếng Anh |
 | X-Studio, tạo phụ đề | Whisper đa ngữ với VAD. Khi có GPU thử large-v3 và turbo cùng CT2 | PhoWhisper, Qwen3-ASR, ChunkFormer, căn chỉnh thêm bằng WhisperX | Sai tên, chữ số, độ lệch mốc và thời gian biên tập |
-| X-Studio, lời đọc Việt dài | VAIS cho bản nháp. Thử nghe VieNeu v3 Turbo qua adapter nội bộ | ZeroTTS trên CPU, VoxCPM2 và MOSS-TTS v1.5 trên GPU | Đọc đủ câu, ngữ điệu nhất quán, âm sắc và quyền thương mại |
-| Máy yếu, ngoại tuyến | Zipformer INT8 và giọng VITS. Server hiện cũng nạp Whisper để phục vụ tiếng Anh | Kokoro-Vietnamese-Lite và VieNeu Nano | RAM thực tế, thời gian khởi động, nhịp đọc số và chữ viết tắt |
+| X-Studio, lời đọc Việt dài | DongLao. Thử nghe VieNeu v3 Turbo qua adapter nội bộ | ZeroTTS trên CPU, VoxCPM2 và MOSS-TTS v1.5 trên GPU | Đọc đủ câu, ngữ điệu nhất quán, âm sắc và quyền thương mại |
+| Máy yếu, ngoại tuyến | Cấu hình compact | Kokoro-Vietnamese-Lite và VieNeu Nano | RAM thực tế, thời gian khởi động, nhịp đọc số và chữ viết tắt |
 
 ### Mức sẵn sàng của từng nhóm
 
-- **Đã chạy trên CPU và có API** gồm STT Whisper Turbo Việt/Anh và Zipformer 30M Việt tùy chọn, bộ tách tiếng Silero, TTS VAIS Việt và Kokoro Anh. Dùng giọng nháp trước khi nghe duyệt.
+- **Đã chạy trên CPU và có API** gồm TinyASR và DongLao Việt/Anh (mặc định), STT Whisper Turbo Việt/Anh và Zipformer 30M Việt tùy chọn, bộ tách tiếng Silero, TTS VAIS Việt và Kokoro Anh. Dùng giọng nháp trước khi nghe duyệt.
 - **Đã chạy đối chứng** có STT Whisper Small INT8. Chưa cung cấp trong API.
 - **Đã có phần kết nối và kiểm thử bằng dữ liệu mô phỏng** gồm STT faster-whisper/CT2 chạy CPU INT8 hoặc CUDA FP16 và TTS VieNeu v3 Turbo chạy tiến trình riêng. Chưa đánh giá chất lượng giọng, độ trễ và VRAM của hai tuyến này.
 - **Đủ thông tin để lập danh sách thử tiếp** gồm STT TinyASR cho tiếng Anh, Eliana và Zipformer 150M cho tiếng Việt, TTS VieNeu Nano cho CPU, VoxCPM2 hoặc MOSS-TTS cho GPU. Kiểm quyền từng gói trước khi thử trên dữ liệu thật. Các bảng bên dưới tách phép đo nội bộ khỏi điểm công bố của bên khác.

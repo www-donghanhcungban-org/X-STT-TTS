@@ -47,6 +47,14 @@ def cues(words: list[Word], duration: float) -> Iterator[tuple[float, float, str
             line = []
 
 
+def louder(samples: audio.SampleArray) -> audio.SampleArray:
+    """Raise quiet recordings. The voice detector drops part of a sentence far below -20 dBFS."""
+    peak = float(np.abs(samples).max(initial=0))
+    if not 0 < peak < 0.1:
+        return samples
+    return (samples * min(0.5 / peak, 100)).astype(np.float32)
+
+
 class TinyAsr:
     """One instance serves one call at a time. The API boundary guarantees that."""
 
@@ -148,7 +156,7 @@ class DongLao:
             runtime = importlib.import_module("donglaotts_rs")
             catalog = importlib.import_module("donglaotts.voices")
         except ImportError as exc:
-            raise RuntimeError("Install the compact extra") from exc
+            raise RuntimeError("Missing donglaotts-rs. Run uv sync --locked") from exc
         self.tts: Any = runtime.RustTTS(model, threads=threads)
         self.voices = [VOICE_PREFIX + name for name in catalog.voice_ids()]
 

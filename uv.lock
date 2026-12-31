@@ -1229,6 +1229,7 @@ name = "x-stt-tts"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "donglaotts-rs" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "numpy" },
@@ -1243,9 +1244,6 @@ dependencies = [
 accelerated = [
     { name = "faster-whisper" },
 ]
-compact = [
-    { name = "donglaotts-rs" },
-]
 
 [package.dev-dependencies]
 dev = [
@@ -1259,7 +1257,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "donglaotts-rs", marker = "extra == 'compact'", specifier = "==0.4.0" },
+    { name = "donglaotts-rs", specifier = "==0.4.0" },
     { name = "fastapi", specifier = ">=0.135,<1" },
     { name = "faster-whisper", marker = "extra == 'accelerated'", specifier = ">=1.2,<2" },
     { name = "httpx", specifier = ">=0.28,<1" },
@@ -1270,7 +1268,7 @@ requires-dist = [
     { name = "sherpa-onnx-core", specifier = "==1.13.8" },
     { name = "uvicorn", specifier = ">=0.41,<1" },
 ]
-provides-extras = ["accelerated", "compact"]
+provides-extras = ["accelerated"]
 
 [package.metadata.requires-dev]
 dev = [

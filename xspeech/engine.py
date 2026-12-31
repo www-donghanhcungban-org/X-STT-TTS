@@ -15,7 +15,7 @@ import sherpa_onnx as sherpa
 from pydantic import BaseModel
 
 from . import audio, models, telemetry
-from .compact import DongLao, TinyAsr, cues
+from .compact import DongLao, TinyAsr, cues, louder
 from .config import Settings
 
 Language = Literal["vi", "en", "auto"]
@@ -337,6 +337,7 @@ class Engine:
     def transcribe_tiny(
         tiny: TinyAsr, samples: audio.SampleArray, language: Language
     ) -> Transcript:
+        samples = louder(samples)
         spoken = tiny.detect(samples) if language == "auto" else language
         words = tiny.words(samples, spoken)
         duration = len(samples) / audio.RATE

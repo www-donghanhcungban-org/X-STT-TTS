@@ -191,3 +191,24 @@ def test_single_file_install_checks_digest(monkeypatch, tmp_path):
     models.install_file(target, "x.bin", cache)
     models.install_file(target, "x.bin", cache)
     assert (target / "x.bin").read_bytes() == b"abc"
+
+
+def test_quiet_audio_is_raised_and_the_rest_untouched():
+    quiet = np.array([0.005, -0.0025], dtype=np.float32)
+    raised = compact.louder(quiet)
+    assert raised.dtype == np.float32
+    assert np.allclose(raised, [0.5, -0.25])
+    # One quantisation step must not become full scale noise.
+    assert np.abs(compact.louder(np.array([1 / 32768], dtype=np.float32))).max() < 0.004
+    for same in (np.array([0.1, -0.4], dtype=np.float32), np.zeros(4, np.float32), np.zeros(0)):
+        assert compact.louder(same) is same
+
+
+def test_transcription_uses_the_raised_audio():
+    heard = []
+    tiny = Box(
+        detect=lambda x: heard.append(float(x.max())) or "vi",
+        words=lambda x, _: heard.append(float(x.max())) or [],
+    )
+    engine.Engine.transcribe_tiny(tiny, np.full(16000, 0.005, dtype=np.float32), "auto")
+    assert heard == pytest.approx([0.5, 0.5])

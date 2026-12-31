@@ -23,7 +23,7 @@ class Settings(BaseModel):
     rate_per_minute: int = Field(120, alias="SPEECH_RATE_PER_MINUTE", ge=1, le=100_000)
     queue: int = Field(4, alias="SPEECH_QUEUE", ge=0, le=64)
     queue_seconds: int = Field(10, alias="SPEECH_QUEUE_SECONDS", ge=1, le=60)
-    profile: Profile = Field("bilingual", alias="SPEECH_PROFILE")
+    profile: Profile = Field("compact", alias="SPEECH_PROFILE")
     zipformer: Literal["0", "1"] = Field("0", alias="SPEECH_ZIPFORMER")
     threads: int = Field(2, alias="SPEECH_THREADS", ge=1, le=32)
     device: Literal["cpu", "cuda"] = Field("cpu", alias="SPEECH_DEVICE")
@@ -43,7 +43,7 @@ class Settings(BaseModel):
         if self.profile == "vi-cpu" and self.zipformer != "1":
             raise ValueError("SPEECH_PROFILE=vi-cpu requires SPEECH_ZIPFORMER=1")
         if self.profile == "compact" and self.zipformer == "1":
-            raise ValueError("SPEECH_PROFILE=compact does not use SPEECH_ZIPFORMER")
+            raise ValueError("SPEECH_ZIPFORMER=1 needs SPEECH_PROFILE=bilingual or vi-cpu")
         if self.profile != "bilingual" and (self.ct2_dir or self.device != "cpu"):
             raise ValueError("SPEECH_CT2_DIR and SPEECH_DEVICE need SPEECH_PROFILE=bilingual")
         if self.vieneu_url and not self.vieneu_key:

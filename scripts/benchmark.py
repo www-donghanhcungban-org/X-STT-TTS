@@ -60,7 +60,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path, help="CSV columns: file,language,reference")
     parser.add_argument("--language", choices=["vi", "en"], required=True)
-    parser.add_argument("--models", nargs="+", default=["whisper-1"])
+    parser.add_argument("--models", nargs="+", default=["tinyasr"])
     args = parser.parse_args()
     key = os.environ["SPEECH_API_KEY"]
     with httpx.Client(

@@ -4,9 +4,9 @@ tts:
   base_url: http://127.0.0.1:8766/v1
   api_key_env: SPEECH_API_KEY
   model: x-tts
-  voice: vi-vais
+  voice: dl-bich-tinh
   voices:
-    alloy: vi-vais
-    narrator_vi: vi-vais
-    narrator_en: af_heart
-    teacher_en: am_michael
+    alloy: dl-bich-tinh
+    narrator_vi: dl-bich-tinh
+    narrator_en: dl-nora-grant
+    teacher_en: dl-ethan-vance

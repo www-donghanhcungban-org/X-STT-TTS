@@ -16,7 +16,7 @@ RUN useradd --uid 10001 --create-home speech \
 RUN pip install --no-cache-dir uv==0.13.9
 COPY pyproject.toml uv.lock LICENSE NOTICE ./
 COPY --chown=speech:speech xspeech ./xspeech
-RUN uv sync --locked --no-dev --no-cache --no-editable --extra compact && uv pip check
+RUN uv sync --locked --no-dev --no-cache --no-editable && uv pip check
 COPY --from=tinyasr /out/libtinyasr.so /opt/tinyasr/libtinyasr.so
 USER speech
 WORKDIR /home/speech

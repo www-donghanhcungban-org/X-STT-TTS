@@ -57,7 +57,7 @@ def measure(manifest: Path, repeats: int, model: str) -> dict[str, object]:
         engine.speak(prompt, voice, "mp3", 1.0)
         synthesis.append(round(time.monotonic() - start, 3))
     return {
-        "profile": os.getenv("SPEECH_PROFILE", "bilingual"),
+        "profile": os.getenv("SPEECH_PROFILE", "compact"),
         "model": model,
         "threads": int(os.getenv("SPEECH_THREADS", "2")),
         "startup_s": round(startup, 3),
