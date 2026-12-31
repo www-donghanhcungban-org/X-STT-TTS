@@ -2,11 +2,80 @@
 
 Ngày đối chiếu và thử nghiệm 31/12/2026. Chỉ xét mô hình có đường suy luận cục bộ trên CPU hoặc GPU. Không tính dịch vụ đám mây vào danh sách. Bảng phản ánh các nguồn đã thu thập và các gói hiện có trên máy. Mã nguồn mở, quyền với trọng số, dữ liệu huấn luyện, danh tính người đọc và quyền phát hành audio là các câu hỏi riêng.
 
+## So sánh ngày 31/12/2026 với dữ liệu có nhãn
+
+**Kết luận.** Trên CPU, dùng TinyASR để nhận dạng và DongLao-TTS để đọc. Hai mô hình này tốt nhất hoặc ngang nhóm tốt nhất trong các phép đo dưới đây, nhẹ nhất và có giấy phép cho phép dùng thương mại. Cấu hình `compact` đóng gói cả hai. `bilingual` vẫn là mặc định cho tới khi có người nghe duyệt.
+
+### Nhận dạng
+
+Tập kiểm thử [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0), 100 câu khác nhau rải đều, bỏ câu có chữ số vì mỗi mô hình viết số một kiểu. Tiếng Việt dài 1.287 giây, tiếng Anh 980 giây. WER tính theo đơn vị cách nhau bằng khoảng trắng, bỏ hoa thường và dấu câu. Thời gian gồm FFmpeg và VAD, không gồm HTTP.
+
+| Mô hình | Ngôn ngữ | Câu | Luồng | WER | CER | RTF | RAM đỉnh | Giấy phép trọng số |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| **TinyASR `vi`** | Việt | 100 | 1 | **5,17%** | 2,92% | 0,073 | 222 MiB | Apache-2.0 |
+| Zipformer 30M INT8 | Việt | 100 | 1 | 5,93% | 2,97% | 0,030 | 325 MiB | CC BY-NC-ND 4.0 |
+| VietASR 68M INT8 | Việt | 100 | 1 | 6,95% | 4,23% | 0,034 | 373 MiB | Apache-2.0 |
+| Whisper Turbo INT8 | Việt | 16 | 2 | 16,54% | 8,94% | 0,479 | 1.718 MiB | MIT |
+| TinyASR `en-es-it-pt` | Anh | 100 | 1 | 9,50% | 4,34% | 0,033 | 207 MiB | Apache-2.0 |
+
+- Các lượt chạy song song trên máy 4 CPU nên RTF chỉ để so tương đối. Whisper chỉ có 16 câu, sai số lớn.
+- Chênh lệch dưới 1 điểm giữa ba mô hình đầu chưa chắc có ý nghĩa thống kê với 100 câu. FLEURS là giọng đọc, chưa đại diện cho học viên, tiếng ồn hay điện thoại.
+- Zipformer nêu có dùng FLEURS khi huấn luyện. TinyASR nêu dữ liệu chính là YODAS v3. Tác giả TinyASR công bố WER 6,8% trên toàn bộ FLEURS tiếng Việt.
+- WER tiếng Anh bao gồm khác biệt cách viết số, ví dụ “one-hundred percent” và “100%”.
+- TinyASR trả danh sách rỗng với 5 giây im lặng và 5 giây nhiễu trắng.
+- Môi trường thử tự thay tệp Whisper Turbo bằng bản đã tối ưu. Số trong bảng đo với tệp gốc (đặt `SANDBOX_SHERPA_ONNX_WHISPER_FILES=0`).
+
+### Tổng hợp tiếng Việt
+
+Mười câu tự viết, có số, ngày tháng, tên riêng và từ khó, 2 CPU cho mỗi tiến trình. “Nghe lại” là tỷ lệ âm tiết sai khi TinyASR và Zipformer chép lại tám câu không có chữ số. Đây là thước đo độ rõ, **không phải độ tự nhiên**. Cần người nghe trước khi xuất bản.
+
+| Mô hình | Nghe lại (TinyASR / Zipformer) | RTF | Một câu 12 âm tiết | RAM đỉnh | Tần số | Giấy phép |
+|---|---:|---:|---:|---:|---:|---|
+| **DongLao v1** (GGUF, Rust) | 0,0% / 2,8% | **0,110** | **0,24 s** | **198 MiB** | 24 kHz | MIT |
+| VieNeu v3 Nano | 0,0% / 0,0% | 0,420 | 1,18 s | 575 MiB | 24 kHz | Apache-2.0 |
+| VieNeu v3 Turbo INT8 | 0,0% / 0,9% | 0,608 | 1,63 s | 906 MiB | 48 kHz | Apache-2.0 |
+| Supertonic 3 INT8 | 0,9% / 0,9% | 0,306 | 1,61 s | 330 MiB | 44,1 kHz | OpenRAIL-M |
+| ZeroTTS | 0,9% / 2,8% | 1,114 | 3,85 s | 1.561 MiB | 48 kHz | MIT |
+| VAIS (mặc định hiện tại) | 27,1% / 29,0% | 0,079 | 0,18 s | 261 MiB | 22,05 kHz | CC BY 4.0 |
+
+- Giọng Nam `an-duyen` của DongLao đạt 1,9% / 3,7%, RTF 0,126.
+- Supertonic đọc chậm: 62 giây cho phần nội dung mà các mô hình khác đọc trong 30–38 giây. Giấy phép OpenRAIL-M cho phép dùng thương mại kèm danh sách mục đích bị cấm, trong đó có yêu cầu nói rõ nội dung do máy tạo.
+- Tiếng Anh, bốn câu: DongLao RTF 0,09 và Kokoro INT8 RTF 1,01. TinyASR chép đúng cả hai.
+
+### Chạy thật cấu hình `compact`
+
+Máy chủ HTTP trong không gian mạng chỉ có loopback, 2 luồng: sẵn sàng sau 1,4 giây, RAM đỉnh 346 MiB cho cả hai ngôn ngữ.
+
+| Người dùng đồng thời | TTS trung vị / lâu nhất | STT trung vị / lâu nhất |
+|---:|---:|---:|
+| 1 | 0,33 / 0,38 s | 0,43 / 0,51 s |
+| 2 | 0,63 / 0,65 s | 0,84 / 0,86 s |
+| 4 | 1,21 / 1,31 s | 1,69 / 1,75 s |
+
+Mỗi mức 16 yêu cầu, một câu ngắn hoặc một tệp FLEURS. Trước khi có hàng đợi, mức 4 người dùng có yêu cầu chờ tới 8,9 giây.
+
+### Mười ứng viên để chọn
+
+| Loại | Ứng viên | Nên dùng khi | Lưu ý |
+|---|---|---|---|
+| STT | **TinyASR** | Mặc định cho CPU, phụ đề cần mốc từng từ | Dự án mới, build từ mã Rust |
+| STT | VietASR 68M | Cần nhẹ CPU hơn TinyASR và giữ runtime Sherpa | Không có dấu câu |
+| STT | Zipformer 30M | Chỉ nghiên cứu hoặc phi thương mại | CC BY-NC-ND 4.0 |
+| STT | Cohere Transcribe 2.0 Nano | Có GPU hoặc cần 14 ngôn ngữ | Chưa đo ở đây. Tác giả công bố WER 5,54% trên FLEURS Việt, Apache-2.0 |
+| STT | Whisper large-v3 qua CT2 | GPU, âm thanh trộn nhiều ngôn ngữ | Chưa đo trên GPU |
+| TTS | **DongLao v1** | Mặc định cho CPU, Việt và Anh, 655 giọng | 24 kHz |
+| TTS | VieNeu v3 Turbo | Lời đọc dài cho video, 48 kHz | Cần tiến trình riêng |
+| TTS | VieNeu v3 Nano | Độ rõ cao, RAM vừa | Tác giả ghi là bản xem trước |
+| TTS | Supertonic 3 | Muốn 44,1 kHz trong runtime Sherpa | Nhịp chậm, OpenRAIL-M |
+| TTS | ZeroTTS | Có GPU, cần 48 kHz và MIT | Chậm hơn thời gian thực trên 2 CPU |
+
+Đã xem xét và loại: F5-TTS Vietnamese, ZipVoice Vietnamese, wav2vec2-250h, ChunkFormer CTC, Gipformer (đều cấm thương mại), Kokoro-Vietnamese (Apache-2.0 nhưng không nêu nguồn giọng, chưa đo) và Parakeet Vietnamese (giấy phép riêng của NVIDIA, cho phép thương mại, chưa đo).
+
 ## Quyết định theo công việc
 
 | Tình huống | Dùng để bắt đầu | Đối chứng đáng thử | Tiêu chí quyết định |
 |---|---|---|---|
-| DHCB, câu Việt ngắn | Zipformer 30M sau khi duyệt quyền trọng số. Trong lúc chờ dùng Whisper với language=vi | Zipformer 150M, Eliana 2, ViStreamASR | Bỏ sót từ cuối, sai thanh điệu, độ trễ trên máy đích |
+| DHCB, câu Việt ngắn | TinyASR trong cấu hình compact | Zipformer 150M, Eliana 2, ViStreamASR | Bỏ sót từ cuối, sai thanh điệu, độ trễ trên máy đích |
 | DHCB, học tiếng Anh | Whisper Turbo và Kokoro af_heart, am_michael | TinyASR tiếng Anh INT8, Distil-Whisper, Parakeet, KittenTTS | Âm cuối, tên riêng, giọng Anh/Mỹ, người Việt nói tiếng Anh |
 | X-Studio, tạo phụ đề | Whisper đa ngữ với VAD. Khi có GPU thử large-v3 và turbo cùng CT2 | PhoWhisper, Qwen3-ASR, ChunkFormer, căn chỉnh thêm bằng WhisperX | Sai tên, chữ số, độ lệch mốc và thời gian biên tập |
 | X-Studio, lời đọc Việt dài | VAIS cho bản nháp. Thử nghe VieNeu v3 Turbo qua adapter nội bộ | ZeroTTS trên CPU, VoxCPM2 và MOSS-TTS v1.5 trên GPU | Đọc đủ câu, ngữ điệu nhất quán, âm sắc và quyền thương mại |
@@ -105,23 +174,15 @@ Dữ liệu tham khảo trước khi thử cục bộ lấy từ [vi-asr-bench](
 | whisper-large-v3-turbo | 28.72 | 81.21 | — | — | Mốc song ngữ, kiểm tra lặp từ và im lặng |
 | whisper-large-v3 | 37.30 | 103.50 | — | — | Đối chứng GPU, rà hallucination |
 
-### TinyASR của Telegram và VieNeu
+### TinyASR, DongLao và VieNeu
 
-**TinyASR** là ứng viên nhận dạng lời nói cho DHCB. Trong bản lưu của [danh mục ASR của Sherpa-ONNX](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) ngày 31/12/2026 có 32 gói mang tên `tiny-asr`. Mỗi mã dưới đây có một gói thường và một gói INT8. Đây là danh sách của bên chuyển đổi. Chưa xác minh riêng nguồn trọng số gốc của Telegram và điều kiện phân phối.
-
-- **Zipformer** có `de`, `en`, `es`, `fr`, `it`, `pt`, `zh-hans` và `zh-hant`.
-- **Zapformer** có `ja`, `kk`, `ko`, `ky`, `lo`, `lt`, `lv` và `th`.
-- **Tiếng Anh trên CPU** là cấu hình nên thử trước. Gói `sherpa-onnx-tiny-asr-zipformer-en-int8.tar.bz2` ghi 52,4 MB, bản thường 225 MB. Đây là dung lượng gói nén, chưa phải RAM lúc chạy. SHA-256 do danh mục công bố cho bản INT8 là `f14caa607a675f2e90251b2416630333e4fa08b2b2ce46093ddc4cdbee1ccdf1`.
-- **Tiếng Việt** chưa thấy mã `vi` trong 32 gói này. Phạm vi gói chuyển đổi chưa đủ để kết luận về mọi bản gốc. Tuyến `zipformer-vi` của server dùng checkpoint 30M khác. Kết quả đo của tuyến này không áp dụng cho TinyASR.
-- **Tình trạng** mới đối chiếu tên gói và siêu dữ liệu có sẵn. Chưa có trọng số TinyASR trên máy, chưa bật API hay đo CPU/GPU. Để đưa vào DHCB cần đối chiếu giấy phép, cấu trúc encoder/decoder, bộ token và phiên bản runtime, sau đó so với Whisper trên cùng câu ngắn của người Việt nói tiếng Anh. Ưu tiên tỷ lệ sót âm cuối, sai tên và độ trễ p95. Giữ riêng khỏi bảng WER tiếng Việt.
-
-**VieNeu** phục vụ chiều tổng hợp giọng Việt. Đã có [bộ kết nối v3 Turbo](../integration.md) cho hai giọng có sẵn và phép thử hợp đồng với âm thanh giả lập. Nano là ứng viên cho CPU. Chưa nạp trọng số thật của hai bản. Mẫu Việt trong thí nghiệm này do Mimic 3 VAIS tạo.
+Ba dòng này đã được đo với trọng số thật ở mục [So sánh ngày 31/12/2026](#so-sánh-ngày-31122026-với-dữ-liệu-có-nhãn) đầu trang. Bản trước ghi TinyASR chưa có tiếng Việt vì chỉ xét các gói `tiny-asr` do Sherpa-ONNX chuyển đổi. [Repo gốc](https://github.com/dkaraush/tinyasr) có gói `vi` riêng.
 
 ### Kiểm tra chéo và điều kiện thay đổi
 
 - [Whisper](https://github.com/openai/whisper/tree/86098128c0b4f24f0e2aa2994de830614b474227) công bố MIT cho code và trọng số. Tiny, base, small, medium phù hợp khi cần giảm tài nguyên, tránh biến thể .en khi đọc Việt. Large-v3 khoảng 1,55 tỉ tham số và Turbo 809 triệu. Ước lượng VRAM PyTorch của tác giả lần lượt khoảng 10 và 6 GB, không dùng làm số đo cho CT2. [faster-whisper](https://github.com/SYSTRAN/faster-whisper) chạy CPU INT8 hoặc GPU, còn [whisper.cpp](https://github.com/ggml-org/whisper.cpp) là phương án native và Apple Silicon. [Distil-Whisper](https://github.com/huggingface/distil-whisper) cần chọn đúng checkpoint tiếng Anh.
 - [PhoWhisper](https://github.com/VinAIResearch/PhoWhisper/tree/b06f1937995cfee75b9e4ad3e2ae0798faf1a562) tinh chỉnh từ 844 giờ tiếng Việt. Tác giả công bố WER VIVOS 4,67% cho large và 6,33% cho small. Khác số liệu bảng trên do quy trình đánh giá. Repo BSD-3-Clause, chưa kiểm chứng riêng quyền checkpoint. [PhoASR](https://github.com/Qualcomm-AI-research/PhoASR) nêu rõ BSD-3-Clause-Clear cả trọng số.
-- [Zipformer](https://github.com/k2-fsa/sherpa/blob/59d2325cda9a328edb2feed441cb0a728de42205/docs/source/onnx/pretrained_models/offline-transducer/zipformer-transducer-models.rst) bản thử là hynt/Zipformer-30M-RNNT-6000h, gói ngày 09/02/2026, dạng offline, thường trả chữ hoa thiếu dấu câu. Chưa xác minh giấy phép riêng trọng số, do đó tắt mặc định. [Gipformer](https://github.com/ggroup-ai-lab/gipformer/tree/4c76b74162785c42c3409769ea545e28a24846c0) CC BY-NC 4.0. [ChunkFormer](https://github.com/khanld/chunkformer), [ViStreamASR](https://github.com/nguyenvulebinh/ViStreamASR) và [Viet-ASR](https://github.com/dangvansam/viet-asr/tree/e580088c8bfd68dcbc321467489c125e8e3dabf3) đáng so cho audio dài, hội thoại và khôi phục dấu câu.
+- [Zipformer](https://github.com/k2-fsa/sherpa/blob/59d2325cda9a328edb2feed441cb0a728de42205/docs/source/onnx/pretrained_models/offline-transducer/zipformer-transducer-models.rst) bản thử là hynt/Zipformer-30M-RNNT-6000h, gói ngày 09/02/2026, dạng offline, thường trả chữ hoa thiếu dấu câu. Trang mô hình ghi CC BY-NC-ND 4.0, do đó tắt mặc định và không dùng cho kênh thương mại. [Gipformer](https://github.com/ggroup-ai-lab/gipformer/tree/4c76b74162785c42c3409769ea545e28a24846c0) CC BY-NC 4.0. [ChunkFormer](https://github.com/khanld/chunkformer), [ViStreamASR](https://github.com/nguyenvulebinh/ViStreamASR) và [Viet-ASR](https://github.com/dangvansam/viet-asr/tree/e580088c8bfd68dcbc321467489c125e8e3dabf3) đáng so cho audio dài, hội thoại và khôi phục dấu câu.
 - [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR/tree/7c6daf77a2421100f5fb066495372c00129d39ff) có tiếng Việt và Anh ở cả 0.6B lẫn 1.7B. Danh sách ngôn ngữ của ForcedAligner hẹp hơn, chưa có tiếng Việt. [VibeVoice-ASR](https://github.com/microsoft/VibeVoice) đáng thử cho ghi âm nhiều người, cần xác nhận tiếng Việt theo checkpoint và VRAM. [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) phù hợp khảo sát mở rộng ngôn ngữ.
 - [Moonshine](https://github.com/moonshine-ai/moonshine) có bản Việt cũ không streaming chịu điều khoản phi thương mại. [Vosk](https://github.com/alphacep/vosk-api) có hỗ trợ Việt, đáng thử thiết bị nhỏ. [Parakeet](https://github.com/huggingface/transformers/blob/main/docs/source/en/model_doc/parakeet.md), [Voxtral Realtime](https://github.com/huggingface/transformers/blob/main/docs/source/en/model_doc/voxtral_realtime.md) và [FunASR](https://github.com/modelscope/FunASR) cần xác nhận đúng biến thể trước khi đánh giá ngôn ngữ.
 - [Silero](https://github.com/snakers4/silero-vad) MIT tách tiếng nói trước ASR. [WhisperX](https://github.com/m-bain/whisperX) dùng căn chỉnh bổ sung. [pyannote.audio](https://github.com/pyannote/pyannote-audio) tách người nói. Hai bước sau chưa tích hợp và cần xem quyền từng checkpoint, đặc biệt khi xử lý giọng học viên.

@@ -17,7 +17,9 @@ Ghép mục `tts` của [media.yaml mẫu](../examples/media.yaml) vào cấu h�
 3. Thử bằng bài mẫu công khai hoặc câu tự viết, đo độ trễ và tỷ lệ lỗi. Mở theo cờ tính năng nội bộ sau khi kiểm tra. Giữ provider cũ để quay lại khi cần, không tự chuyển bản ghi sang nơi khác khi có lỗi.
 4. Với bài luyện nói, văn bản STT chỉ cho biết nội dung nghe được. Không dùng WER làm điểm phát âm, đặc biệt với giọng vùng miền và người học.
 
-Chỉ trỏ DHCB vào `vi-cpu` khi đã tách riêng bài Việt và đặt `SPEECH_ZIPFORMER=1` trong adapter. Các bài Anh tiếp tục dùng dịch vụ song ngữ. [TinyASR và VieNeu](research/models.md) có trạng thái thử nghiệm riêng. Không dùng tên TinyASR làm ID API khi chưa cài và kiểm trọng số.
+Với máy chủ chạy `compact`, đặt `SPEECH_PROFILE=compact` cả ở phía adapter. Khi đó adapter gọi `tinyasr` cho cả hai ngôn ngữ và dùng giọng `dl-bich-tinh`, `dl-nora-grant`. Với X-Studio, đổi `voice` và các dòng trong `voices` của media.yaml sang các giọng `dl-` đã chọn.
+
+Chỉ trỏ DHCB vào `vi-cpu` khi đã tách riêng bài Việt và đặt `SPEECH_ZIPFORMER=1` trong adapter. Các bài Anh tiếp tục dùng dịch vụ song ngữ. Trọng số Zipformer cấm dùng thương mại.
 
 Hai repo ứng dụng và cấu hình production chưa thay đổi. Chỉ worker hoặc backend gọi dịch vụ.
 
@@ -29,4 +31,4 @@ Hai ID `vi-haidang`, `vi-maianh` chọn Hải Đăng và Mai Anh. Yêu cầu dù
 
 ## Phục hồi và giới hạn
 
-401 kiểm tra khóa, 400 kiểm tra mã âm thanh, 413 chia tệp, 422 kiểm tra model, giọng, tốc độ và trường JSON, 429 đợi theo Retry-After, 502 kiểm tra VieNeu, 503 kiểm tra tiến trình và bộ nhớ. Không thử lại vô hạn. Với MP4 không truyền tuần tự được, chuyển sang WAV/FLAC trên máy khách trước khi gửi. Giữ một tiến trình cho mỗi bộ model và giám sát thời gian xử lý trước khi tăng số tiến trình.
+401 kiểm tra khóa, 400 kiểm tra mã âm thanh, 413 chia tệp, 422 kiểm tra model, giọng, tốc độ và trường JSON, 429 nghĩa là hàng đợi đầy (`engine_busy`) hoặc vượt hạn mức (`rate_limited`), đợi theo Retry-After, 502 kiểm tra VieNeu, 503 kiểm tra tiến trình và bộ nhớ. Không thử lại vô hạn. Với MP4 không truyền tuần tự được, chuyển sang WAV/FLAC trên máy khách trước khi gửi. Giữ một tiến trình cho mỗi bộ model và giám sát thời gian xử lý trước khi tăng số tiến trình.

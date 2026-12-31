@@ -18,6 +18,17 @@ của Tran Hoai Phu theo Apache-2.0. Whisper (OpenAI), Silero VAD và
 faster-whisper dùng MIT. Giữ nguyên giấy phép đi kèm từng gói.
 Đối chiếu nghĩa vụ khi phân phối lại FFmpeg, libmp3lame, eSpeak NG
 (GPL-3.0-or-later), thư viện native và dữ liệu phát âm theo đúng bản build.
-Quyền đối với checkpoint Zipformer, CT2, preset VieNeu và quyền nhân thân
+Cấu hình compact dùng:
+- TinyASR (dkaraush/tinyasr, commit c2e03f2), mã và mô hình theo Apache-2.0.
+  Tác giả nêu dữ liệu huấn luyện chính là YODAS v3, CC BY 3.0. Kèm Silero VAD, MIT.
+- DongLao-TTS v1 (DongLaoAI), mã, trọng số và giọng dựng sẵn theo MIT. Tác giả nêu
+  các giọng là giọng tổng hợp, không phải bản ghi người thật. Dữ liệu huấn luyện gồm
+  DongLaoAudio-Vi-5000h (Apache-2.0), DongLaoAudio-Vi-En-2000h (CC BY 4.0) và
+  HiFiTTS-2 (CC BY 4.0, NVIDIA, Langman và cộng sự, arXiv 2506.04152).
+- sea-g2p theo Apache-2.0.
+
+Zipformer 30M (hynt/Zipformer-30M-RNNT-6000h) theo CC BY-NC-ND 4.0: không dùng
+thương mại, không phân phối bản sửa đổi. Tắt theo mặc định.
+Quyền đối với checkpoint CT2, preset VieNeu và quyền nhân thân
 phải được xác minh theo mục đích cụ thể trước khi phát hành.
 Nguồn chi tiết ở docs/research/models.md.

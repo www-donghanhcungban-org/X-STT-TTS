@@ -2,16 +2,19 @@
 
 ## Hiện tại
 
-Đã triển khai API nội bộ và thử CPU. Chưa triển khai production. Xgold được chuyển nguyên mã và migration từ 426ffc4 vào archive/xgold. Không có thao tác CSDL.
+PR #54 (nháp, nhánh `feat/speech-server`) có API giọng nói nội bộ với ba cấu hình: `bilingual` (mặc định), `vi-cpu` và `compact`. Chưa triển khai production. Xgold nằm trong archive/xgold, không có thao tác CSDL.
 
-Đã thêm cấu hình CPU thuần Việt, phân loại TinyASR và VieNeu, đo thêm Whisper Small và tài nguyên theo số luồng.
+Cấu hình `compact` dùng TinyASR và DongLao-TTS, là lựa chọn được đề xuất cho CPU. Đang chờ chủ dự án nghe và chọn trong 10 ứng viên trước khi đổi mặc định.
 
 ## Bằng chứng
 
-- [Đo STT và TTS](docs/research/models.md). Container chạy với UID 10001, mạng tắt và hệ thống tệp chỉ đọc, dùng thư mục model đã tải. Một lượt tổng hợp Việt đọc lại sai một âm tiết.
-- `bash scripts/dev-task.sh gate` kiểm bản wheel, mypy strict, Ruff, pytest và coverage cả nhánh. Các phép thử model thật riêng biệt trong README.
-- [D-001 đến D-004](docs/autopilot/DECISIONS.md) và [ADR 0016](docs/adr/0016-local-speech.md).
+- [Phép đo và 10 ứng viên](docs/research/models.md), [ADR 0017](docs/adr/0017-compact-profile.md), [D-001 đến D-005](docs/autopilot/DECISIONS.md).
+- `bash scripts/dev-task.sh gate` xanh. `scripts.smoke` chạy với trọng số thật cho cả ba cấu hình.
+- `xt.py blueprint-status BLUEPRINT.md --run` chạy lại lệnh bằng chứng của từng mục đã tick.
 
 ## Còn mở trước khi phục vụ thật
 
-Xác minh quyền từng giọng và trọng số, chạy GPU đích, nghe duyệt mù, đo dữ liệu được phép theo miền, độ trễ dưới tải và giới hạn tài nguyên. Kiểm thử riêng hai ứng dụng trước khi bật provider. Xử lý các điều kiện phát hành còn mở của BLUEPRINT.md. PR #43 là bản phát hành Xgold cũ, không dùng để phát hành máy chủ.
+- Người nghe duyệt giọng, rồi quyết định cấu hình mặc định.
+- Thử trên GPU đích và dữ liệu được phép của DHCB, X-Studio. Tích hợp thật trong hai ứng dụng.
+- Bổ sung biến mới vào `.env.example` theo bảng trong README (BASE-CFG-003).
+- 32 mục MUST còn mở trong BLUEPRINT.md. PR #43 là bản phát hành Xgold cũ, không dùng để phát hành máy chủ.

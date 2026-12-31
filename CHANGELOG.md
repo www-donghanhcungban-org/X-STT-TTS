@@ -1,13 +1,26 @@
 # Changelog
 
-## Chưa phát hành
+## [Unreleased]
+
+### Bảo mật
+
+- Ghi rõ trọng số Zipformer 30M cấm dùng thương mại (CC BY-NC-ND 4.0).
+- Hạn mức theo địa chỉ IP, tính trước khi kiểm khóa. Ghim digest cho image nền.
 
 ### Thay đổi
+
+- Lỗi trả theo RFC 9457 với `request_id`, `trace_id`. Trường `error` giữ nguyên.
+- Yêu cầu đến khi máy bận được xếp hàng ngắn theo thứ tự thay vì nhận 429 ngay.
+- Khởi động bằng `python -m xspeech`. Biến môi trường sai thì thoát mã 2.
+- Log dạng JSON, không chứa nội dung yêu cầu.
 
 - Gốc repo chuyển từ ứng dụng Xgold sang máy chủ STT và TTS. Giữ bản nguồn, test và migration Xgold trong archive/xgold.
 - Cổng Python dùng uv, kiểm thử Node và Docker đi kèm. Các job của Xgold chạy tại đường dẫn lưu trữ.
 
 ### Thêm
+
+- Cấu hình `compact`: TinyASR và DongLao-TTS cho tiếng Việt và Anh, có mốc từng từ.
+- Đặc tả `docs/openapi.json` và kiểm thử hợp đồng bằng Schemathesis.
 
 - Nhận dạng Whisper và Zipformer, Silero VAD, xuất JSON, chữ và phụ đề.
 - Giọng Việt VAIS, tiếng Anh Kokoro, kết nối VieNeu và CTranslate2 cục bộ.

@@ -29,3 +29,10 @@
 - Chọn: Cấu hình vi-cpu chỉ nạp Zipformer, VAD, VAIS và luật đọc Việt, giữ song ngữ mặc định
 - Lý do (tiêu chí chất lượng cuối): Các gói Whisper Turbo và Kokoro chiếm hơn 1 GiB trên đĩa. Cấu hình tường minh giữ thời gian phản hồi ổn định khi chạy, tránh đổi model âm thầm và cho phép kiểm quyền riêng. Vẫn cần bật Zipformer.
 - Đường lùi: Bỏ SPEECH_PROFILE, cài lại các gói song ngữ và khởi động lại.
+
+### D-005 · 2026-12-31T07:50:27+00:00 · Chọn mô hình nào cho cấu hình CPU song ngữ có quyền thương mại?
+
+- Phương án: (1) TinyASR và DongLao-TTS trong cấu hình tùy chọn compact, giữ bilingual mặc định · (2) VietASR 68M và Supertonic 3 trên Sherpa · (3) Đổi mặc định sang compact ngay
+- Chọn: TinyASR và DongLao-TTS trong cấu hình tùy chọn compact, giữ bilingual mặc định
+- Lý do (tiêu chí chất lượng cuối): WER tiếng Việt 5,17% trên 100 câu FLEURS, giọng nghe lại sai 0-3% so với 27-29% của VAIS, RAM 346 MiB, giấy phép Apache-2.0 và MIT. Người dùng muốn tự chọn từ 10 ứng viên và chưa nghe duyệt nên chưa đổi mặc định.
+- Đường lùi: Đặt SPEECH_PROFILE=bilingual và khởi động lại.
