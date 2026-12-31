@@ -1,3 +1,11 @@
 # Đóng góp
 
-Cài CPython 3.13, FFmpeg và uv. Chạy `uv sync --locked`, `bash scripts/dev-task.sh gate` và kiểm tra lại bằng model thật khi đổi backend. Thêm test cho cả đầu vào lỗi, giữ bí mật và trọng số ngoài Git. Thay đổi giấy phép, điều kiện sử dụng hoặc yêu cầu thiết bị phải cập nhật trong báo cáo mô hình. Dùng Conventional Commits và PR riêng. Kiểm thử Xgold chạy trong archive/xgold nếu cần thay đổi bản lưu trữ.
+1. Cài Rust (bản ghim trong `rust-toolchain.toml`), trình biên dịch C++, FFmpeg, uv và `cargo-llvm-cov`. Chạy `bash scripts/fetch-sherpa.sh` một lần.
+2. Tạo nhánh từ `main`. Mỗi thay đổi một PR, dùng [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+3. Thêm ca thử, gồm cả đầu vào sai. Chạy `bash scripts/dev-task.sh gate` trước khi mở PR.
+4. Khi đổi cách gọi mô hình, chạy thêm `cargo test --features weights` với trọng số thật.
+5. Khi thêm thư viện, ghi tên, giấy phép, lý do và cách thay thế đã xét vào PR. Thư viện phải còn được bảo trì và không tự gửi dữ liệu ra ngoài. Chạy `cargo deny check licenses` và `cargo audit`.
+
+Không đưa khóa, bản ghi, trọng số hay văn bản người dùng vào Git. Không force-push nhánh `main` hoặc nhánh đã có người khác dùng. Thay đổi giấy phép hoặc yêu cầu thiết bị phải cập nhật trong [báo cáo mô hình](docs/research/models.md).
+
+Bản lưu trữ Xgold có kiểm thử riêng trong `archive/xgold`.

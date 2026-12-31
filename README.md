@@ -43,7 +43,7 @@ Caddy tự xin chứng chỉ HTTPS. Mỗi VPS có khóa riêng trong `.env.speec
 
 ## Chạy trực tiếp, không dùng Docker
 
-Máy chủ là một tệp chạy viết bằng Rust. Cần Rust 1.89 trở lên, trình biên dịch C++, curl và FFmpeg có libmp3lame, libopus. Đã dịch và chạy trên Linux x86-64. Có gói thư viện cho Linux aarch64 nhưng chưa thử.
+Máy chủ là một tệp chạy viết bằng Rust. Cần Rust 1.89 trở lên, trình biên dịch C++, curl và FFmpeg có libmp3lame, libopus. CI dịch và chạy ca thử trên Linux x86-64 và ARM64. Tốc độ mới đo trên x86-64.
 
 ```bash
 bash scripts/fetch-sherpa.sh
@@ -148,7 +148,7 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_MODELS`, `SPEECH_BUNDLES` | `models`, trống | Thư mục trọng số và thư mục gói tải sẵn |
 | `SPEECH_ENGLISH_STT` | `whisper` | `tinyasr` để bỏ Whisper, chỉ với `compact` |
 | `SPEECH_CT2_DIR`, `SPEECH_DEVICE` | trống, `cpu` | Backend tùy chọn |
-| `VIENEU_URL`, `VIENEU_API_KEY` | trống | Máy chủ VieNeu nội bộ |
+| `VIENEU_URL`, `VIENEU_API_KEY` | trống | Máy chủ VieNeu nội bộ. Dùng `http` được với loopback, mạng riêng hoặc tên không có dấu chấm, còn lại phải là `https` |
 
 ## Cấu hình tăng chất lượng
 
@@ -194,4 +194,10 @@ CSV có ba cột `file,language,reference`. Đường dẫn tệp tương đối
 
 Xem [vận hành](docs/ops/RUNBOOK.md) khi triển khai hoặc có sự cố, và [bảo mật](SECURITY.md) để báo lỗ hổng.
 
-Mã dịch vụ theo MIT. Giọng và model tải riêng có điều khoản riêng. [NOTICE](NOTICE) có mẫu ghi công.
+## Đóng góp
+
+Xem [CONTRIBUTING.md](CONTRIBUTING.md). Hỏi đáp và báo lỗi bằng issue của repo, lỗ hổng bảo mật theo [SECURITY.md](SECURITY.md).
+
+## Giấy phép
+
+Mã dịch vụ theo [MIT](LICENSE). Giọng và model tải riêng có điều khoản riêng. [NOTICE](NOTICE) có mẫu ghi công. `deny.toml` liệt kê giấy phép được chấp nhận cho thư viện, kiểm bằng `cargo deny check licenses`.

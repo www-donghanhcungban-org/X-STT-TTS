@@ -59,11 +59,13 @@ fn run(program: &str, data: &[u8], args: &[&str], timeout: Duration) -> Result<V
         scope.spawn(move || {
             let mut result = Vec::new();
             let read = output.read_to_end(&mut result).map(|_| result);
+            #[allow(clippy::let_underscore_must_use, reason = "nobody waits after the time limit")]
             let _ = send.send(read);
         });
         let result = receive.recv_timeout(timeout);
         if result.is_err() {
             // Ends both threads: their pipes close with the process.
+            #[allow(clippy::let_underscore_must_use, reason = "it fails only when FFmpeg has ended")]
             let _ = child.kill();
         }
         let status = child.wait().or(Err(Error::Failed("FFmpeg failed")))?;

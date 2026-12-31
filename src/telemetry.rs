@@ -114,7 +114,7 @@ pub fn log(level: Level, message: &str, trace: Option<&Trace>, fields: Value) {
         lines.lock().unwrap_or_else(PoisonError::into_inner).push(text);
         return;
     }
-    // A closed log pipe must not stop the service.
+    #[allow(clippy::let_underscore_must_use, reason = "a closed log pipe must not stop the service")]
     let _ = writeln!(std::io::stderr().lock(), "{text}");
 }
 

@@ -2,8 +2,18 @@
   "openapi": "3.1.0",
   "info": {
     "title": "X-STT-TTS",
-    "version": "0.2.0"
+    "version": "0.2.0",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
   },
+  "servers": [
+    {
+      "url": "/",
+      "description": "The address where the service runs"
+    }
+  ],
   "paths": {
     "/healthz": {
       "get": {
@@ -34,7 +44,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       }
     },
     "/readyz": {
@@ -70,7 +81,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       }
     },
     "/v1/models": {
