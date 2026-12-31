@@ -16,11 +16,14 @@ services:
     depends_on:
       models:
         condition: service_completed_successfully
+    stop_grace_period: 75s
     environment:
       SPEECH_API_KEY: ${SPEECH_API_KEY:?generate a random key in .env}
       SPEECH_PROFILE: ${SPEECH_PROFILE:-bilingual}
       SPEECH_ZIPFORMER: ${SPEECH_ZIPFORMER:-0}
       SPEECH_THREADS: ${SPEECH_THREADS:-2}
+      SPEECH_QUEUE: ${SPEECH_QUEUE:-4}
+      SPEECH_RATE_PER_MINUTE: ${SPEECH_RATE_PER_MINUTE:-120}
       VIENEU_URL: ${VIENEU_URL:-}
       VIENEU_API_KEY: ${VIENEU_API_KEY:-}
     ports:

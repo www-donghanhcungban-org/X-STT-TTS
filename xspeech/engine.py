@@ -1,7 +1,6 @@
 """CPU speech pipeline. The API serializes access to the native model instances."""
 
 import importlib
-import os
 import re
 import textwrap
 import time
@@ -15,7 +14,9 @@ import numpy as np
 import sherpa_onnx as sherpa
 from pydantic import BaseModel
 
-from . import audio, models
+from . import audio, models, telemetry
+from .compact import DongLao, TinyAsr, cues
+from .config import Settings
 
 Language = Literal["vi", "en", "auto"]
 KOKORO = {"af_heart": 3, "am_michael": 16, "bf_emma": 21, "bm_george": 26}
@@ -31,11 +32,19 @@ class Segment(BaseModel):
     text: str
 
 
+class TimedWord(BaseModel):
+    word: str
+    start: float
+    end: float
+
+
 class Transcript(BaseModel):
     text: str
     language: str
     duration: float
     segments: list[Segment]
+    # Only TinyASR reports word times. Other models leave the list empty.
+    words: list[TimedWord] = []
 
 
 def chunks(text: str) -> Iterator[str]:
@@ -135,7 +144,7 @@ class VieNeu:
                 "POST",
                 self.url,
                 json=payload,
-                headers={"Authorization": f"Bearer {self.key}"},
+                headers={"Authorization": f"Bearer {self.key}", **telemetry.outgoing()},
                 timeout=60,
                 trust_env=False,
             ) as response:
@@ -206,26 +215,32 @@ def zipformer(root: Path, threads: int) -> Any:
 
 
 class Engine:
-    def __init__(self) -> None:
-        root = models.directory()
-        threads = int(os.getenv("SPEECH_THREADS", "2"))
-        if not 1 <= threads <= 32:
-            raise ValueError("SPEECH_THREADS must be in 1..32")
-        url = os.getenv("VIENEU_URL")
-        self.remote = VieNeu(url, os.getenv("VIENEU_API_KEY", "")) if url else None
-        vi_only = models.vietnamese_only()
-        self.voices = [VAIS, *([] if vi_only else KOKORO), *(VIENEU if self.remote else {})]
-        self.zip = (
-            zipformer(root / models.ZIP, threads) if os.getenv("SPEECH_ZIPFORMER") == "1" else None
-        )
-        device = os.getenv("SPEECH_DEVICE", "cpu")
-        ct2 = os.getenv("SPEECH_CT2_DIR")
+    tiny: TinyAsr | None = None
+    donglao: DongLao | None = None
+    remote: VieNeu | None = None
+
+    def __init__(self, settings: Settings | None = None) -> None:
+        settings = settings or Settings.load()
+        root, threads = settings.models, settings.threads
+        if settings.vieneu_url and settings.vieneu_key:
+            self.remote = VieNeu(settings.vieneu_url, settings.vieneu_key.get_secret_value())
         self.stt_models: list[str] = []
+        if settings.profile == "compact":
+            library = settings.tinyasr_lib or root / "libtinyasr.so"
+            self.tiny = TinyAsr(library, root, threads)
+            self.donglao = DongLao(root, threads)
+            self.stt_models.append("tinyasr")
+            self.voices = [*self.donglao.voices, *(VIENEU if self.remote else {})]
+            return
+        vi_only = settings.profile == "vi-cpu"
+        self.voices = [VAIS, *([] if vi_only else KOKORO), *(VIENEU if self.remote else {})]
+        self.zip = zipformer(root / models.ZIP, threads) if settings.zipformer == "1" else None
+        device, ct2 = settings.device, settings.ct2_dir
         if not vi_only:
             self.stt_models.append("whisper-local" if ct2 else "whisper-large-v3-turbo")
         if self.zip:
             self.stt_models.append("zipformer-vi")
-        self.ct2 = accelerated_whisper(Path(ct2), device, threads) if ct2 else None
+        self.ct2 = accelerated_whisper(ct2, device, threads) if ct2 else None
         self.whisper: Any = None
         if not ct2 and not vi_only:
             if device != "cpu":
@@ -253,6 +268,9 @@ class Engine:
     def speak(self, text: str, voice: str, fmt: audio.Format, speed: float) -> bytes:
         if voice in VIENEU and self.remote:
             return audio.encode(self.remote.generate(text, voice), 48000, fmt, speed)
+        if self.donglao:
+            pcm, rate = self.donglao.generate(text, voice)
+            return audio.encode(pcm, rate, fmt, speed)
         tts = self.vi if voice == VAIS else self.en
         if tts is None:
             raise ValueError("Voice disabled")
@@ -261,6 +279,8 @@ class Engine:
 
     def transcribe(self, data: bytes, language: Language, model: str = "whisper-1") -> Transcript:
         samples = audio.decode(data)
+        if self.tiny:
+            return self.transcribe_tiny(self.tiny, samples, language)
         segments: list[Segment] = []
         detected = set()
         use_zip = model == "zipformer-vi"
@@ -311,4 +331,22 @@ class Engine:
             language=lang,
             duration=len(samples) / audio.RATE,
             segments=segments,
+        )
+
+    @staticmethod
+    def transcribe_tiny(
+        tiny: TinyAsr, samples: audio.SampleArray, language: Language
+    ) -> Transcript:
+        spoken = tiny.detect(samples) if language == "auto" else language
+        words = tiny.words(samples, spoken)
+        duration = len(samples) / audio.RATE
+        return Transcript(
+            text=" ".join(word.text for word in words),
+            language=spoken,
+            duration=duration,
+            segments=[
+                Segment(id=i, start=start, end=end, text=text)
+                for i, (start, end, text) in enumerate(cues(words, duration))
+            ],
+            words=[TimedWord(word=w.text, start=w.start, end=w.end) for w in words],
         )

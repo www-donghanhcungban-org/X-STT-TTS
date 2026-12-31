@@ -35,6 +35,7 @@ def measure(manifest: Path, repeats: int, model: str) -> dict[str, object]:
     load_memory = peak_mib()
     if model not in engine.stt_models:
         raise ValueError("Model must be enabled in the selected profile")
+    voice = "dl-bich-tinh" if model == "tinyasr" else "vi-vais"
     times: list[float] = []
     synthesis: list[float] = []
     errors: list[int] = []
@@ -53,7 +54,7 @@ def measure(manifest: Path, repeats: int, model: str) -> dict[str, object]:
         times.append(round(elapsed, 3))
         errors.append(error_count)
         start = time.monotonic()
-        engine.speak(prompt, "vi-vais", "mp3", 1.0)
+        engine.speak(prompt, voice, "mp3", 1.0)
         synthesis.append(round(time.monotonic() - start, 3))
     return {
         "profile": os.getenv("SPEECH_PROFILE", "bilingual"),

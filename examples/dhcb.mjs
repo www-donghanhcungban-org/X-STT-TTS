@@ -1,3 +1,6 @@
+// Set SPEECH_PROFILE to the profile the speech server runs: bilingual (default), vi-cpu or compact.
+const compact = () => process.env.SPEECH_PROFILE === 'compact'
+
 // Server-only provider. Keep DHCB's quota, input validation, cache and encryption.
 async function request(path, body, json = false) {
   const key = process.env.SPEECH_API_KEY
@@ -17,7 +20,8 @@ export async function transcribeAudio(audio, mime, lang) {
   const form = new FormData()
   form.set('file', new Blob([audio], { type: mime || 'audio/webm' }), 'audio')
   form.set('language', lang)
-  form.set('model', lang === 'vi' && process.env.SPEECH_ZIPFORMER === '1' ? 'zipformer-vi' : 'whisper-1')
+  const zipformer = lang === 'vi' && process.env.SPEECH_ZIPFORMER === '1'
+  form.set('model', compact() ? 'tinyasr' : zipformer ? 'zipformer-vi' : 'whisper-1')
   form.set('response_format', 'json')
   const result = await (await request('transcriptions', form)).json()
   if (typeof result?.text !== 'string') throw new Error('Invalid transcript')
@@ -26,7 +30,8 @@ export async function transcribeAudio(audio, mime, lang) {
 
 /** @param {string} text @param {'vi'|'en'} lang */
 export async function generateAudio(text, lang) {
-  const voice = lang === 'vi' ? 'vi-vais' : 'af_heart'
+  const voices = compact() ? { vi: 'dl-bich-tinh', en: 'dl-nora-grant' } : { vi: 'vi-vais', en: 'af_heart' }
+  const voice = lang === 'vi' ? voices.vi : voices.en
   const response = await request('speech', JSON.stringify({
     model: 'x-tts', voice, input: text, response_format: 'mp3',
   }), true)

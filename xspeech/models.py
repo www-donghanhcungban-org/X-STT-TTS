@@ -1,12 +1,13 @@
-"""Pinned ONNX bundles. Only the provisioning command has network access."""
+"""Pinned model bundles. Only the provisioning command has network access."""
 
 import hashlib
-import os
 import shutil
 import tarfile
 import tempfile
 import urllib.request
 from pathlib import Path
+
+from .config import Settings
 
 ROOT = "https://github.com/k2-fsa/sherpa-onnx/releases/download"
 WHISPER = "sherpa-onnx-whisper-turbo"
@@ -23,13 +24,57 @@ ARTIFACTS = {
     EN: ("tts-models", "986f8279096a8feeba7debbb229c9d878cb52caed46ad53279b2a0557bf121d7"),
     TN: ("tts-models", "64c95ca7fe1f1f2800bc0c03aac0c70e268f53f314ea00bc9bf6e74cf8361737"),
 }
+HUB = "https://huggingface.co"
+# Same commit as scripts/build-tinyasr.sh, so weights and library stay a tested pair.
+TINY = "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models"
+TINY_VI = "vi.tzf.gz"
+TINY_EN = "en-es-it-pt.tzf.gz"
+TINY_VAD = "silero_vad.onnx.gz"
+TINY_LID = "tinylid.bin.gz"
+DONGLAO = "student-f16.gguf"
+FILES = {
+    TINY_VI: (TINY, "3181dd5e2382c447fb09e204b90dd43f5cf93d44dab32ee20bb2b162cee139bb"),
+    TINY_EN: (TINY, "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20"),
+    TINY_VAD: (TINY, "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13"),
+    TINY_LID: (TINY, "3c5a84e8ef21c8245f07a9fe1f3ea2c0bf1366b2a2db7ecc26668d491ecf8e79"),
+    DONGLAO: (
+        f"{HUB}/DongLao/DongLao-TTS-v1-f16-gguf/resolve/1c81f6bbb61989c5628219f395fa309d72d463e0",
+        "c90f1b21cc49ce8622fcc01000d8c4740ab64ab3f16e8751aefe4be00fde8c40",
+    ),
+}
 
 
-def directory() -> Path:
-    return Path(os.getenv("SPEECH_MODELS", "models"))
+def fetch(url: str, target: Path, digest: str) -> None:
+    with urllib.request.urlopen(url, timeout=90) as response, target.open("wb") as out:
+        shutil.copyfileobj(response, out)
+    verify(target, digest)
 
 
-def install(root: Path, name: str) -> None:
+def verify(target: Path, digest: str) -> None:
+    with target.open("rb") as source:
+        if hashlib.file_digest(source, "sha256").hexdigest() != digest:
+            raise ValueError(f"SHA-256 mismatch for {target.name}")
+
+
+def install_file(root: Path, name: str, cache: Path | None = None) -> None:
+    """Install one unpacked file. A partial download never reaches its final name."""
+    source, digest = FILES[name]
+    if (root / name).exists():
+        print(f"Already installed: {name}")
+        return
+    print(f"Installing {name}", flush=True)
+    root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=root) as tmp:
+        target = Path(tmp) / name
+        if cache:
+            shutil.copyfile(cache / name, target)
+            verify(target, digest)
+        else:
+            fetch(f"{source}/{name}", target, digest)
+        target.rename(root / name)
+
+
+def install(root: Path, name: str, cache: Path | None = None) -> None:
     tag, digest = ARTIFACTS[name]
     target = root / name
     if target.exists():
@@ -41,14 +86,11 @@ def install(root: Path, name: str) -> None:
     root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         bundle = Path(tmp) / asset
-        if cache := os.getenv("SPEECH_BUNDLES"):
-            bundle = Path(cache) / asset
+        if cache:
+            bundle = cache / asset
+            verify(bundle, digest)
         else:
-            with urllib.request.urlopen(url, timeout=90) as response, bundle.open("wb") as out:
-                shutil.copyfileobj(response, out)
-        with bundle.open("rb") as source:
-            if hashlib.file_digest(source, "sha256").hexdigest() != digest:
-                raise ValueError(f"SHA-256 mismatch for {asset}")
+            fetch(url, bundle, digest)
         if name != VAD:
             with tarfile.open(bundle, "r|bz2") as archive:
                 for member in archive:
@@ -64,33 +106,21 @@ def install(root: Path, name: str) -> None:
         (Path(tmp) / name).rename(target)
 
 
-def vietnamese_only() -> bool:
-    """Keep the provisioned bundles and the running service in sync."""
-    profile = os.getenv("SPEECH_PROFILE", "bilingual")
-    if profile not in {"bilingual", "vi-cpu"}:
-        raise ValueError("SPEECH_PROFILE must be bilingual or vi-cpu")
-    enabled = os.getenv("SPEECH_ZIPFORMER", "0")
-    if enabled not in {"0", "1"}:
-        raise ValueError("SPEECH_ZIPFORMER must be 0 or 1")
-    if profile == "vi-cpu":
-        if enabled != "1":
-            raise ValueError("vi-cpu requires SPEECH_ZIPFORMER=1")
-        if os.getenv("SPEECH_CT2_DIR") or os.getenv("SPEECH_DEVICE", "cpu") != "cpu":
-            raise ValueError("vi-cpu is incompatible with CT2 or GPU")
-        return True
-    return False
-
-
 def main() -> None:
-    vi_only = vietnamese_only()
+    settings = Settings.load()
+    if settings.profile == "compact":
+        for name in FILES:
+            install_file(settings.models, name, settings.bundles)
+        return
+    vi_only = settings.profile == "vi-cpu"
     for name in ARTIFACTS:
         if vi_only and name in {WHISPER, EN}:
             continue
-        if name == ZIP and os.getenv("SPEECH_ZIPFORMER") != "1":
+        if name == ZIP and settings.zipformer != "1":
             continue
-        if name == WHISPER and os.getenv("SPEECH_CT2_DIR"):
+        if name == WHISPER and settings.ct2_dir:
             continue
-        install(directory(), name)
+        install(settings.models, name, settings.bundles)
 
 
 if __name__ == "__main__":

@@ -35,17 +35,20 @@ def main() -> None:
     with httpx.Client(base_url=root, headers=headers, timeout=300, trust_env=False) as client:
         client.get("/readyz").raise_for_status()
         catalog = client.get("/v1/models").raise_for_status().json()["data"]
-        vi_only = {entry["id"] for entry in catalog} == {"zipformer-vi", "x-tts"}
-        default_vi = "zipformer-vi" if vi_only else "whisper-1"
+        names = {entry["id"] for entry in catalog}
+        vi_only = names == {"zipformer-vi", "x-tts"}
+        compact = "tinyasr" in names
+        default_en = "tinyasr" if compact else "whisper-1"
+        default_vi = "zipformer-vi" if vi_only else default_en
         for lang, voice, sentence in [
             (
                 "vi",
-                os.getenv("SMOKE_VI_VOICE", "vi-vais"),
+                os.getenv("SMOKE_VI_VOICE", "dl-bich-tinh" if compact else "vi-vais"),
                 "Xin chào các bạn. Hôm nay chúng ta cùng học tiếng Việt.",
             ),
             (
                 "en",
-                "af_heart",
+                "dl-nora-grant" if compact else "af_heart",
                 "Welcome to our first English lesson. Let us practice speaking together.",
             ),
         ]:
@@ -95,7 +98,7 @@ def main() -> None:
                 data={
                     "model": os.getenv("SMOKE_VI_MODEL", default_vi)
                     if lang == "vi"
-                    else "whisper-1",
+                    else default_en,
                     "language": lang,
                     "response_format": "verbose_json",
                 },

@@ -4,4 +4,7 @@
 !uv.lock
 !xspeech/
 !xspeech/*.py
+!scripts/
+scripts/*
+!scripts/build-tinyasr.sh
 xspeech/__pycache__/

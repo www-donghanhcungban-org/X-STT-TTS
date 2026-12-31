@@ -40,6 +40,7 @@ class Fake:
 def client(monkeypatch):
     key = secrets.token_hex(16)
     monkeypatch.setenv("SPEECH_API_KEY", key)
+    monkeypatch.setenv("SPEECH_QUEUE", "0")
     app = api.create_app(Fake)
     with TestClient(app, headers={"Authorization": "Bearer " + key}) as c:
         yield c

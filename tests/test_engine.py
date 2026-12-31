@@ -192,7 +192,7 @@ def test_backend_selection(monkeypatch):
 
 def test_installer_profiles(monkeypatch):
     called = []
-    monkeypatch.setattr(models, "install", lambda root, name: called.append(name))
+    monkeypatch.setattr(models, "install", lambda root, name, cache: called.append(name))
     monkeypatch.delenv("SPEECH_ZIPFORMER", raising=False)
     monkeypatch.delenv("SPEECH_CT2_DIR", raising=False)
     models.main()
@@ -245,7 +245,7 @@ def test_vi_only_profile(monkeypatch):
     monkeypatch.delenv("SPEECH_CT2_DIR", raising=False)
     monkeypatch.delenv("VIENEU_URL", raising=False)
     installed = []
-    monkeypatch.setattr(models, "install", lambda root, name: installed.append(name))
+    monkeypatch.setattr(models, "install", lambda root, name, cache: installed.append(name))
     models.main()
     assert set(installed) == {models.ZIP, models.VAD, models.VI, models.TN}
     monkeypatch.setattr(engine, "zipformer", lambda *args: object())
