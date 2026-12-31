@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libgomp1
 RUN useradd --uid 10001 --create-home speech \
     && install -d -o speech -g speech /models
 RUN pip install --no-cache-dir uv==0.13.9
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml uv.lock LICENSE NOTICE ./
 COPY --chown=speech:speech xspeech ./xspeech
 RUN uv sync --locked --no-dev --no-cache --no-editable --extra compact && uv pip check
 COPY --from=tinyasr /out/libtinyasr.so /opt/tinyasr/libtinyasr.so
