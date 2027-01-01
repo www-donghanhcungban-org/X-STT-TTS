@@ -37,3 +37,5 @@ journalctl --user -u xspeech -n 20
 ```
 
 Ngày 01/01/2027, đã chạy compact với RTX A1000 6 GB, CUDA 12.8.1, cuDNN 9.8 và Whisper large-v3 turbo CTranslate2 ở revision `0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf` của dropbox-dash/faster-whisper-large-v3-turbo. Adapter DHCB b4367b47 đọc và nghe lại bốn mẫu WAV. Adapter OpenAITTS của X-Studio 9dae05d tạo MP3 cho narrator_vi, narrator_en và teacher_en. Đây là thử nghiệm bằng câu tự tạo, chưa đo trên dữ liệu học viên.
+
+Ngày 01/01/2027, kiểm tra lại dịch vụ compact đang chạy bằng lệnh smoke ở trên. Tiếng Việt đạt 0 lỗi trên 12 từ và tiếng Anh đạt 0 lỗi trên 11 từ. Tên tệp xspeech-cpu trong lệnh chỉ cho biết chương trình gửi yêu cầu. Dịch vụ systemd chạy tiến trình `xspeech-cuda` khi kiểm tra. Bộ thử test-local.sh mô phỏng cả trường hợp CUDA thoát lỗi và chuyển về CPU.

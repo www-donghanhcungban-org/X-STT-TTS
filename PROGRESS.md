@@ -39,3 +39,9 @@ PR #67 đã vào main tại `395ac20`. PR #61 và #62 đã gộp. Đã thực hi
 - BASE-DEP-004. Đối chiếu sáu mã với OSV ngày 01/01/2027. Chủ dự án duyệt đến hết 31/03/2027 UTC. `python3 scripts/check-audit.py` và `cargo audit` đạt. Kiểm tra hạn trên PR và hằng tuần.
 
 Chủ dự án còn thêm api-contract, commits, image-scan, licenses vào ruleset main và chép lại .github/rulesets/main.json. PR #64 và #66 bổ sung kiểm thử. PR #65 chuyển sang tự xử lý qua `pr next` và `merge-check`, không bật auto-merge GitHub.
+
+### Kiểm tra lại ngày 01/01/2027
+
+- T-003 đạt trên `26cf5aa` của PR #69. Ba lượt liên tiếp `bash scripts/dev-task.sh test` cùng trả 0, gồm Rust và Schemathesis. Lệnh mặc định không dùng trọng số.
+- T-007 đạt với `bash scripts/test-local.sh` và [phép thử bản cài cá nhân](docs/ops/local-server.md). Chưa thay tệp chạy của dịch vụ.
+- T-009 còn mở theo [chính sách hỗ trợ Rust](https://rust-lang.org/policies/security/). Lần kiểm Blueprint nghiêm ngặt còn báo lỗi công cụ. Đã kiểm giấy phép riêng bằng cargo-deny 0.22.3 trên nhánh ZIP 9. Guard nhận nhầm lệnh Gitleaks, xem [FB-008](docs/xtemplates-feedback/FB-008.md). Đã chạy trực tiếp trước khi xác định ý nghĩa mã 126, trái quy tắc dừng của dự án. CI Gitleaks của #69 đạt. Chưa xác nhận lại qua Blueprint.
