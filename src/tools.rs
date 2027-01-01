@@ -101,20 +101,34 @@ pub fn smoke() -> Outcome {
     let catalog = client.get("/v1/audio/voices")?;
     let voices: Vec<_> =
         catalog["voices"].as_array().into_iter().flatten().filter_map(|voice| voice.as_str()).collect();
+    // Query the target, since SPEECH_URL may point to a different profile from this process.
+    let incomplete = "Incomplete voice catalog";
+    let (vi, en) = if voices.contains(&"dl-bich-tinh") {
+        if !voices.contains(&"dl-nora-grant") {
+            return Err(incomplete.into());
+        }
+        ("dl-bich-tinh", Some("dl-nora-grant"))
+    } else if voices.contains(&"vi-vais") {
+        if voices.contains(&"af_heart") {
+            ("vi-vais", Some("af_heart"))
+        } else {
+            let models = client.get("/v1/models")?;
+            let data = models["data"].as_array().ok_or(incomplete)?;
+            let ids: Vec<_> = data.iter().map(|model| model["id"].as_str()).collect();
+            if ids.len() != 2 || !ids.contains(&Some("tinyasr")) || !ids.contains(&Some("x-tts")) {
+                return Err(incomplete.into());
+            }
+            ("vi-vais", None)
+        }
+    } else {
+        return Err(incomplete.into());
+    };
     let sentences = [
-        ("vi", "Xin chào các bạn. Hôm nay chúng ta cùng học tiếng Việt.", "dl-bich-tinh", "vi-vais"),
-        (
-            "en",
-            "Welcome to our first English lesson. Let us practice speaking together.",
-            "dl-nora-grant",
-            "af_heart",
-        ),
+        ("vi", "Xin chào các bạn. Hôm nay chúng ta cùng học tiếng Việt.", Some(vi)),
+        ("en", "Welcome to our first English lesson. Let us practice speaking together.", en),
     ];
-    for (language, sentence, donglao, sherpa) in sentences {
-        // The vi-cpu profile has no English voice.
-        let Some(voice) = [donglao, sherpa].into_iter().find(|name| voices.contains(name)) else {
-            continue;
-        };
+    for (language, sentence, voice) in sentences {
+        let Some(voice) = voice else { continue };
         let started = Instant::now();
         let (kind, speech) = client.speak(&json!({"model": "x-tts", "voice": voice, "input": sentence}))?;
         let tts_s = started.elapsed().as_secs_f64();
