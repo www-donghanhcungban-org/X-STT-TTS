@@ -197,3 +197,11 @@
 - Chọn: Bảo vệ từ hợp lệ, xét phương án cạnh tranh và kiểm tra trên mẫu ngoài danh sách
 - Lý do (tiêu chí chất lượng cuối): Phép thử cũ mất 25 kết quả đúng. Thử ngoại tuyến có bảo vệ giữ cả 8.951 kết quả đúng, cần kiểm tra độc lập trước khi bật.
 - Đường lùi: Giữ nguyên dịch vụ b524ddd, bỏ công cụ thử ngoại tuyến.
+
+### D-029 · 2027-01-01T15:11:35+00:00 · Xử lý nguy cơ nhận nhầm từ ngoài bài ở D-028 thế nào?
+
+- Phương án: (1) Ghi đè bản chép theo từ điển · (2) Xuất ứng viên cục bộ, kiểm chứng bằng lượt nghe biến đổi, giữ nguyên API và điểm học viên
+- Chọn: Xuất ứng viên cục bộ, kiểm chứng bằng lượt nghe biến đổi, giữ nguyên API và điểm học viên
+- Lý do (tiêu chí chất lượng cuối): Nhóm AWB/KAL có 46 thay vì 33 lượt nhầm vào danh sách. Cần tách đường đo và đường chấm.
+- Đường lùi: Bỏ công cụ đo và không thu ứng viên, giữ bộ giải mã mặc định.
+- Đính chính (rà PR #83): `--confirmed` chỉ đối chiếu với đường thắng độ rộng 12 của cùng lần giải mã, không dùng âm thanh biến đổi để đổi bản chép.

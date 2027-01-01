@@ -29,6 +29,7 @@ pub struct Transcription<'m> {
     m: &'m Models,
     audio: Vec<f32>, // sliding window from `base_frame * FR` onward (may end with a partial frame before `finish`)
     short_speech: bool,
+    alternatives: Option<Vec<(f32, String)>>,
     strong_run: usize,
     strong_peak: usize,
     vf: Vec<bool>,   // speech flags per frame from `base_frame` onward (as far as needed; see `heard_to`)
@@ -60,7 +61,7 @@ impl<'m> Transcription<'m> {
     pub fn new(m: &'m Models, lang: &str, beam: usize) -> Result<Transcription<'m>, String> {
         let lang = m.one_lang(lang)?;
         Ok(Transcription {
-            short_speech: false, strong_run: 0, strong_peak: 0,
+            short_speech: false, alternatives: None, strong_run: 0, strong_peak: 0,
             m, audio: Vec::new(), vf: Vec::new(), base_frame: 0, total_samples: 0, audio_eof: false,
             vad: VadState::new(), vad_in: false, vad_done: 0,
             lang, beam: beam.max(1), open0: 0, ctx: 0, eou_tried_to: 0, ended: true, last_end: 0.0,
@@ -72,6 +73,18 @@ impl<'m> Transcription<'m> {
     /// X-Speech: allow a close alternative to blank for a single short voiced recording.
     pub fn prefer_short_speech(&mut self) {
         self.short_speech = true;
+    }
+
+    /// X-Speech offline evaluation only. Capture final paths for a single
+    /// short utterance satisfying the same VAD guard as prefer_short_speech.
+    pub fn capture_short_paths(&mut self) {
+        self.prefer_short_speech();
+        self.alternatives = Some(Vec::new());
+    }
+
+    /// Take the captured (log score, raw text) pairs, including blank.
+    pub fn take_short_paths(&mut self) -> Vec<(f32, String)> {
+        self.alternatives.take().unwrap_or_default()
     }
 
     /// Bias beam search toward rare / OOV words automatically extracted from prioritized raw text sources
@@ -358,7 +371,8 @@ impl Transcription<'_> {
                 }
             };
             let tk = encoded.map_or_else(Vec::new, |(enc, te)| {
-                self.m.asr.search(&enc, te, self.lang, self.beam, false, cg, prefer)
+                self.m.asr.search(&enc, te, self.lang, self.beam, false, cg, prefer,
+                    if prefer { self.alternatives.as_mut() } else { None })
             });
             let tk: Vec<Token> = if map.is_empty() {
                 Vec::new()
