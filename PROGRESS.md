@@ -22,9 +22,9 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 ## Tiếp theo
 
-- Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Còn đo tốc độ trên VPS ARM64 và xác nhận trong ứng dụng với dữ liệu được phép.
+- Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Đã đo [compact trên VPS ARM64](docs/research/models.md) với câu tự tạo. Còn xác nhận trên dữ liệu ứng dụng được phép.
 - BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
-- Còn 2 MUST. BASE-DEP-003 cần xử lý tiêu chí 90 ngày và BASE-REPO-006 cần duyệt phát hành.
+- Còn BASE-DEP-003 về tiêu chí 90 ngày. Đã kiểm tag có chú thích v0.2.0 tại 3524b95 ở bản clone phát hành. Chưa đẩy tag lên GitHub.
 - T-004 và T-005 đạt trên nhánh PR #72 tại 0896ddf. Hook .husky hoạt động ở bản clone này, scripts/test-ci-checks.sh trả 0. Cả commits và [weights](https://github.com/www-donghanhcungban-org/X-Speech/actions/runs/53090465879/job/164400569047) đều SUCCESS.
 
 ## Quyết định
