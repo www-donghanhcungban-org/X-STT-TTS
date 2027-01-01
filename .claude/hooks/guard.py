@@ -21673,6 +21673,10 @@ def _unmodelled_sources(tokens: List[str], start: Optional[str], picks: int) -> 
 
 def _unmodelled_suffixes(c: List[str]) -> List[str]:
     words = _strip_prefixes(c)
+    # FB-008: git is the Gitleaks subcommand here. Keep scanning every other
+    # argument vector, including custom log options, as a possible wrapper.
+    if words == ["gitleaks", "git", "--redact", "--no-banner", "--log-opts=--all"]:
+        return []
     return _trigger_suffixes(words[1:]) if _unmodelled_runner(words) else []
 
 
