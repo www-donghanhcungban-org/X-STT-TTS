@@ -183,3 +183,10 @@
 - Chọn: Riêng Rust phải ghim đúng stable mới nhất, kiểm hằng tuần và chặn phát hành khi không xác minh được hoặc sai phiên bản
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án duyệt ngày 01/01/2027. Theo https://rust-lang.org/policies/security/ chỉ stable mới nhất nhận cập nhật bảo mật trong các bản ổn định. Giữ nguyên cargo audit và kiểm toán CI.
 - Đường lùi: Khôi phục tiêu chí 90 ngày cho Rust và chặn phát hành khi chưa có bằng chứng.
+
+### D-027 · 2027-01-01T11:31:39+00:00 · Xử lý TinyASR trả rỗng trên từ tiếng Anh ngắn thế nào?
+
+- Phương án: (1) Hạ ngưỡng VAD hoặc thêm đệm · (2) Chỉ xét ứng viên kế tiếp khi giả thuyết rỗng thắng sát điểm và có tiếng nói rõ
+- Chọn: Chỉ xét ứng viên kế tiếp khi giả thuyết rỗng thắng sát điểm và có tiếng nói rõ
+- Lý do (tiêu chí chất lượng cuối): Trong 400 mục từ, 202 rỗng dù ba khung mạnh nhất đều trên 0,97. Đệm còn 174 rỗng. Giới hạn chênh log 4 và bốn khung liên tiếp từ 0,95 trên một đoạn tiếng Anh tối đa 2 giây còn 16 rỗng. Không đưa đáp án vào mô hình.
+- Đường lùi: Bỏ lời gọi prefer_short_speech và hoàn nguyên bản vá TinyASR.

@@ -19,3 +19,7 @@ Thay đổi manifest ở `donglaotts/Cargo.toml`: bỏ thành viên `python` và
 Ngày 01/01/2027, giữ nguyên `src/`, `build.rs` và `LICENSE` của gói trên. Dùng `Cargo.toml.orig` làm manifest, chỉ thay phụ thuộc build `zip = "2"` bằng ZIP 9 với tính năng deflate giống ứng dụng. Không dùng Cargo.lock của thư viện. Trên Linux, gói tĩnh là tar.bz2, chỉ nhánh iOS mới đọc ZIP. X-Speech hỗ trợ Linux x64 và ARM64.
 
 Giữ nguyên API và thư viện tĩnh 1.13.8 vì giọng Việt VITS cần phần chuyển văn bản thành âm vị của bản này. Xem [phép thử mô hình](../docs/research/models.md). Khi bản chính thức hỗ trợ giọng này và không cần ZIP 2, bỏ mục `patch.crates-io`, cập nhật hai gói Sherpa cùng phiên bản, kiểm lại mã băm cả hai kiến trúc và chạy lại bộ trọng số thật.
+
+## TinyASR
+
+Bản vá X-Speech ngày 01/01/2027 (D-027) thêm tùy chọn `Transcription::prefer_short_speech` trong `src/file.rs` và xét giả thuyết có token trong `src/model.rs` khi đường rỗng thắng. Mặc định tắt, không áp dụng cho luồng trực tiếp. Khi nâng bản ghim, kiểm lại ca từ ngắn và tín hiệu không lời trong `tests/weights.rs` trước khi bỏ hoặc chuyển bản vá.
