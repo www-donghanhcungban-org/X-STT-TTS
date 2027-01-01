@@ -82,7 +82,7 @@ python3 examples/stt-quality/rerank.py --confirmed "$DATA/results.csv" "$DATA/pa
 python3 examples/stt-quality/compare.py "$DATA/manifest.csv" "$DATA/results.csv" "$DATA/confirmed.csv"
 ```
 
-Công cụ xuất đường thắng mặc định (baseline), đường thắng độ rộng 12 (wide) và điểm các đường cuối khi đủ điều kiện D-027. Trường padded dùng để phân tích riêng, chạy độ rộng mặc định sau khi thêm 0,5 giây im lặng mỗi đầu. Bộ chọn kiểm tra baseline nếu có. Tệp beam12.jsonl cũ vẫn dùng được. Cờ --confirmed giữ bản rỗng, xét DHCB và CMUdict ngang nhau, chỉ nhận đề xuất D-028 trùng với wide. Không dùng padded để đổi bản chép. Thử thêm khoảng lặng hoặc đổi tốc độ riêng lẻ vẫn có trường hợp nhận nhầm vào danh sách.
+Công cụ xuất đường thắng mặc định (baseline), đường thắng độ rộng 12 (wide) và điểm các đường cuối khi đủ điều kiện D-027. Trường padded dùng để phân tích riêng, chạy độ rộng mặc định sau khi thêm 0,5 giây im lặng mỗi đầu, chỉ với đoạn tối đa 1 giây. Đoạn dài hơn ghi null vì phần đệm đẩy qua giới hạn 2 giây của D-027. Cờ --confirmed so với wide của cùng lần giải mã, không phải một phép đo độc lập. Bộ chọn kiểm tra baseline nếu có. Tệp beam12.jsonl cũ vẫn dùng được. Cờ --confirmed giữ bản rỗng, xét DHCB và CMUdict ngang nhau, chỉ nhận đề xuất D-028 trùng với wide. Không dùng padded để đổi bản chép. Thử thêm khoảng lặng hoặc đổi tốc độ riêng lẻ vẫn có trường hợp nhận nhầm vào danh sách.
 
 | Nhóm | Đúng gốc | Đúng có xác nhận | Đúng bị mất | Nhầm vào danh sách trước → sau |
 |---|---:|---:|---:|---:|

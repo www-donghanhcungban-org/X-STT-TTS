@@ -204,3 +204,4 @@
 - Chọn: Xuất ứng viên cục bộ, kiểm chứng bằng lượt nghe biến đổi, giữ nguyên API và điểm học viên
 - Lý do (tiêu chí chất lượng cuối): Nhóm AWB/KAL có 46 thay vì 33 lượt nhầm vào danh sách. Cần tách đường đo và đường chấm.
 - Đường lùi: Bỏ công cụ đo và không thu ứng viên, giữ bộ giải mã mặc định.
+- Đính chính (rà PR #83): `--confirmed` chỉ đối chiếu với đường thắng độ rộng 12 của cùng lần giải mã, không dùng âm thanh biến đổi để đổi bản chép.

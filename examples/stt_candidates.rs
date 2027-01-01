@@ -69,10 +69,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         });
         let (wide, alternatives) =
             if samples.len() <= 32000 { decode(&model, &samples, 12, false)? } else { Default::default() };
-        let padded = if alternatives.is_empty() {
-            String::new()
+        // D-027 counts the padding toward its two-second limit, so longer clips would lose it.
+        let padded = if alternatives.is_empty() || samples.len() > 16000 {
+            None
         } else {
-            decode(&model, &samples, tinyasr::DEFAULT_BEAM, true)?.0
+            Some(decode(&model, &samples, tinyasr::DEFAULT_BEAM, true)?.0)
         };
         let baseline = decode(&model, &samples, tinyasr::DEFAULT_BEAM, false)?.0;
         writeln!(
