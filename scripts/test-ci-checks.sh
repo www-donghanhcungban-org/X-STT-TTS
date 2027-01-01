@@ -31,3 +31,14 @@ for fixture, day in [
         continue
     raise AssertionError("invalid exception accepted")
 PY
+
+# FB-008. Inspect decisions only. Never execute the probe strings.
+python3 .xtemplates/scripts/xt.py guard-check -- gitleaks git --redact --no-banner --log-opts=--all
+for probe in 'git --redact --no-banner --log-opts=--all' \
+             'other git --redact --no-banner --log-opts=--all' \
+             'gitleaks git --redact --no-banner --log-opts=--all git push --force' \
+             'gitleaks git --redact --no-banner --log-opts=--all && git push --force'; do
+  status=0
+  python3 .xtemplates/scripts/xt.py guard-check -- "$probe" >/dev/null 2>&1 || status=$?
+  [[ $status == 126 ]] || { echo "Unexpected guard status $status for $probe" >&2; exit 1; }
+done
