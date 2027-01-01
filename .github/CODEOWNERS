@@ -1,12 +1,23 @@
-# Chủ sở hữu mã nguồn — tự gán reviewer cho mọi PR (ăn khớp với branch protection).
-# Cú pháp: <mẫu đường dẫn>  <@user hoặc @org/team>
-# Đổi @seeker19110 thành chủ repo / team thật của dự án.
-
-# Mặc định: chủ repo review mọi thay đổi.
-*                         @www-donghanhcungban-org
-
-# Khu vực nhạy cảm — nên có review kỹ hơn (giữ đồng bộ khi thêm người).
-/.github/                 @www-donghanhcungban-org
-/archive/xgold/supabase/                @www-donghanhcungban-org
-/docs/framework/          @www-donghanhcungban-org
-/CLAUDE.md                @www-donghanhcungban-org
+# Một chủ mã khác tác giả phải duyệt khi đổi cổng hoặc quy tắc bảo vệ.
+/.github/                        @www-donghanhcungban-org @donghanhcungban
+/.husky/                         @www-donghanhcungban-org @donghanhcungban
+/.claude/hooks/                  @www-donghanhcungban-org @donghanhcungban
+/.claude/settings.json           @www-donghanhcungban-org @donghanhcungban
+/.xtemplates/scripts/            @www-donghanhcungban-org @donghanhcungban
+/scripts/                        @www-donghanhcungban-org @donghanhcungban
+/xt.yaml                         @www-donghanhcungban-org @donghanhcungban
+/BLUEPRINT.md                    @www-donghanhcungban-org @donghanhcungban
+/AGENTS.md                       @www-donghanhcungban-org @donghanhcungban
+/CLAUDE.md                       @www-donghanhcungban-org @donghanhcungban
+/.cargo/                         @www-donghanhcungban-org @donghanhcungban
+/Cargo.toml                      @www-donghanhcungban-org @donghanhcungban
+/rust-toolchain.toml             @www-donghanhcungban-org @donghanhcungban
+/rustfmt.toml                    @www-donghanhcungban-org @donghanhcungban
+/deny.toml                       @www-donghanhcungban-org @donghanhcungban
+/.gitleaksignore                 @www-donghanhcungban-org @donghanhcungban
+/eslint.config.*                 @www-donghanhcungban-org @donghanhcungban
+/tsconfig*.json                  @www-donghanhcungban-org @donghanhcungban
+/pyproject.toml                  @www-donghanhcungban-org @donghanhcungban
+/.pre-commit-config.yaml         @www-donghanhcungban-org @donghanhcungban
+/archive/xgold/supabase/         @www-donghanhcungban-org @donghanhcungban
+/docs/framework/                 @www-donghanhcungban-org @donghanhcungban

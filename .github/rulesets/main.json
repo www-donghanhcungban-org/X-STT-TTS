@@ -12,7 +12,7 @@
       "parameters": {
         "allowed_merge_methods": ["squash", "merge", "rebase"],
         "dismiss_stale_reviews_on_push": false,
-        "require_code_owner_review": false,
+        "require_code_owner_review": true,
         "require_extra_approval_for_unattributed_changes": true,
         "require_last_push_approval": false,
         "required_approving_review_count": 0,
@@ -34,7 +34,12 @@
           { "context": "gitleaks" },
           { "context": "speech", "integration_id": 15368 },
           { "context": "speech-accelerated", "integration_id": 15368 },
-          { "context": "speech-arm64", "integration_id": 15368 }
+          { "context": "speech-arm64", "integration_id": 15368 },
+          { "context": "api-contract", "integration_id": 15368 },
+          { "context": "weights", "integration_id": 15368 },
+          { "context": "commits", "integration_id": 15368 },
+          { "context": "image-scan", "integration_id": 15368 },
+          { "context": "licenses", "integration_id": 15368 }
         ]
       }
     }
