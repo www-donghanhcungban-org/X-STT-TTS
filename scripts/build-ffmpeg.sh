@@ -15,7 +15,7 @@ mkdir -p "$work" "$output"
 cd "$work"
 name="ffmpeg-$version.tar.xz"
 if [ ! -f "$name" ]; then
-  curl --fail --silent --show-error --location --retry 3 --output "$name.part" \
+  curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --output "$name.part" \
     "https://ffmpeg.org/releases/$name"
   mv "$name.part" "$name"
 fi

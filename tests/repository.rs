@@ -120,3 +120,15 @@ fn gate_changes_need_a_current_owner_review() {
         assert_eq!(review["parameters"][field], true, "{field}");
     }
 }
+
+#[test]
+fn ffmpeg_download_retries_connection_resets_and_checks_the_archive() {
+    let script = read("scripts/build-ffmpeg.sh");
+    let download = script.split_once("curl ").unwrap().1.split_once("mv ").unwrap().0;
+    // curl's default retry list excludes handshake resets (exit 35).
+    assert!(download.contains("--retry 3 ") && download.contains("--retry-all-errors"));
+    assert!(download.contains("--connect-timeout ") && download.contains("--max-time "));
+    assert!(download.contains("--output \"$name.part\""));
+    let (before_extract, _) = script.split_once("tar --extract").unwrap();
+    assert!(before_extract.contains("echo \"$digest  $name\" | sha256sum --check"));
+}
