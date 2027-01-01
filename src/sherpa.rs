@@ -278,6 +278,38 @@ mod tests {
     }
 
     #[test]
+    fn partial_installations_are_refused_before_entering_sherpa() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let missing = Some(Error::Failed("A model file is missing. Run xspeech models"));
+        assert_eq!(Vad::open(root).err(), missing);
+        for name in ["turbo-encoder.int8.onnx", "turbo-decoder.int8.onnx", "turbo-tokens.txt"] {
+            assert_eq!(Whisper::open(root, 1).err(), missing);
+            std::fs::write(root.join(name), []).unwrap();
+        }
+        for (folder, files, open) in [
+            (
+                models::VI,
+                &["vi_VN-vais1000_low.onnx", "tokens.txt", "espeak-ng-data"][..],
+                Tts::vietnamese as fn(&Path, usize) -> Result<Tts>,
+            ),
+            (
+                models::EN,
+                &["model.int8.onnx", "voices.bin", "tokens.txt", "espeak-ng-data", "lexicon-us-en.txt"][..],
+                Tts::english,
+            ),
+        ] {
+            let path = root.join(folder);
+            std::fs::create_dir(&path).unwrap();
+            for name in files {
+                assert_eq!(open(root, 1).err(), missing);
+                std::fs::write(path.join(name), []).unwrap();
+            }
+        }
+        assert_eq!(Tts::vietnamese(root, 1).err(), missing, "missing normalization rules");
+    }
+
+    #[test]
     fn padded_regions_do_not_overlap() {
         let mut last = 0;
         assert_eq!(padded(&mut last, 0, 1000, 6001), Some((0, 2600)));

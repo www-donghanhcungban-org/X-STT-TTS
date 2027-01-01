@@ -265,6 +265,35 @@ mod tests {
     }
 
     #[test]
+    fn damaged_bundles_leave_no_partial_installation() {
+        let root = tempfile::tempdir().unwrap();
+        let cache = tempfile::tempdir().unwrap();
+        let packed = bundle(&[("m/x", tar::EntryType::Regular)]);
+        for data in [b"not bzip2".as_slice(), &packed[..packed.len() / 2]] {
+            fs::write(cache.path().join("m.tar.bz2"), data).unwrap();
+            let model = folder("m", "", sha(data));
+            let error = model.install(root.path(), Some(cache.path()), &agent()).unwrap_err();
+            assert!(error.to_string().starts_with("Cannot install m.tar.bz2"));
+            assert_eq!(fs::read_dir(root.path()).unwrap().count(), 0);
+        }
+        let missing = root.path().join("missing");
+        assert!(file("x", "", "").install(&missing, Some(cache.path()), &agent()).is_err());
+        assert!(!missing.exists());
+    }
+
+    #[test]
+    fn copy_propagates_read_and_write_failures() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("bundle");
+        let mut target = File::create(&path).unwrap();
+        let unreadable = File::create(dir.path().join("source")).unwrap();
+        assert!(copy(unreadable, &mut target).is_err());
+        let mut readonly = File::open(&path).unwrap();
+        assert!(copy(&b"weights"[..], &mut readonly).is_err());
+        assert_eq!(fs::metadata(path).unwrap().len(), 0);
+    }
+
+    #[test]
     fn downloads_come_from_the_source() {
         use std::io::{BufRead, BufReader};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();

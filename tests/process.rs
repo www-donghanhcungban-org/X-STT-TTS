@@ -235,3 +235,54 @@ fn the_installer_uses_local_bundles_first() {
     assert!(code == 1 && errors.starts_with("Cannot install sherpa-onnx-whisper-turbo.tar.bz2"), "{errors}");
     assert_eq!(xspeech(&["models"], &[("SPEECH_PORT", "x")]).0, 1);
 }
+
+#[test]
+fn tools_refuse_invalid_settings_before_contacting_a_server() {
+    for args in [
+        &["healthcheck"][..],
+        &["voices"],
+        &["smoke"],
+        &["benchmark", "missing.csv", "vi", "tinyasr"],
+        &["profile", "missing.csv", "vi", "tinyasr"],
+    ] {
+        let (code, output, errors) = xspeech(args, &[("SPEECH_PORT", "invalid")]);
+        assert_eq!(code, 1, "{args:?}");
+        assert!(output.is_empty() && errors.contains("SPEECH_PORT"), "{args:?}: {errors}");
+    }
+}
+
+#[test]
+fn profile_checks_references_before_loading_models() {
+    let dir = tempfile::tempdir().unwrap();
+    let manifest = dir.path().join("labels.csv");
+    let path = manifest.to_str().unwrap();
+    let env = [("SPEECH_MODELS", dir.path().to_str().unwrap())];
+    let profile = || xspeech(&["profile", path, "vi", "tinyasr"], &env);
+    assert_eq!(profile().0, 1);
+    for command in ["benchmark", "profile"] {
+        std::fs::write(&manifest, "file,language,reference\na.wav,vi\n").unwrap();
+        let (code, output, errors) = xspeech(&[command, path, "vi", "tinyasr"], &env);
+        assert_eq!(code, 1);
+        assert!(output.is_empty() && errors.contains("CSV"), "{errors}");
+    }
+    std::fs::write(&manifest, "file,language,reference\na.wav,vi,\n").unwrap();
+    assert!(profile().2.contains("Supply at least one reference"));
+    std::fs::write(&manifest, "file,language,reference\na.wav,vi,Xin chào\n").unwrap();
+    assert!(profile().2.contains("xspeech models"));
+    assert_eq!(xspeech(&["voices"], &env).0, 1);
+}
+
+#[test]
+fn smoke_refuses_unusable_output_paths() {
+    let server = Server::start("5");
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("occupied");
+    std::fs::write(&file, b"keep").unwrap();
+    std::fs::create_dir(dir.path().join("vi.mp3")).unwrap();
+    for path in [file.as_path(), dir.path()] {
+        let (code, output, errors) = server.command(&["smoke"], &[("SMOKE_OUTPUT", path.to_str().unwrap())]);
+        assert_eq!(code, 1);
+        assert!(output.is_empty() && !errors.is_empty());
+    }
+    assert_eq!(std::fs::read(file).unwrap(), b"keep");
+}
