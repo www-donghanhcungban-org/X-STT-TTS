@@ -26,3 +26,5 @@
 |---|---|---|---|---|---|---|
 | AUD-HAR-001 | 🔴 | đã sửa | Thiếu chủ mã ở cấu hình hook và cổng Xgold | đo được: cdbab75 chỉ bảo vệ settings.json và supabase trong các vùng này | `cargo test --test repository gate_changes_need_a_current_owner_review` | PR #71, nợ-review: #71 |
 | AUD-HAR-002 | 🔴 | đã sửa | Duyệt cũ còn hiệu lực khi thay diff | đo được: cdbab75 để dismiss_stale_reviews_on_push là false | `cargo test --test repository gate_changes_need_a_current_owner_review` | PR #71, nợ-review: #71 |
+| AUD-HAR-003 | 🔴 | đã sửa | Biến CT2 ngăn tải đủ mô hình | đo được: compact từ chối SPEECH_CT2_DIR ở 23cd020 | `cargo test --test ci_weights` | PR #72, nợ-review: #72 |
+| AUD-HAR-004 | 🟠 | mở | Kiểm tiêu đề và phụ thuộc mới của bot | đo được: tiêu đề Bump thiếu tiền tố bị từ chối tại 23cd020 | `bash scripts/test-ci-checks.sh` | nợ-review: #72, đã thêm tiền tố và hướng dẫn trong CONTRIBUTING.md, chờ xác nhận |
