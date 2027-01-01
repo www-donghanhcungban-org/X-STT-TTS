@@ -186,6 +186,14 @@ SPEECH_PROFILE=bilingual xspeech models
 cargo test --features weights
 ```
 
+Để đo độ phủ dòng và hàm trong `src/` với cả ba cấu hình, đặt thêm `SPEECH_CT2_DIR` trỏ tới thư mục Whisper đa ngôn ngữ định dạng CTranslate2. Phép đo chạy trên CPU, mỗi lần một ca để hạn chế bộ nhớ.
+
+```bash
+cargo llvm-cov --locked --features weights,accelerated \
+  --ignore-filename-regex 'vendor/|fake_server' --show-missing-lines \
+  -- --test-threads=1
+```
+
 [docs/openapi.json](docs/openapi.json) là hợp đồng HTTP, máy chủ trả đúng tệp này. Khi đổi API, sửa tệp đó cùng mã, `cargo test` đối chiếu hai bên.
 
 CSV có ba cột `file,language,reference`. Đường dẫn tệp tương đối với CSV. Bỏ trống `reference` nếu chỉ đo thời gian. Lệnh benchmark chỉ gọi loopback. Xem [cách đọc số đo](docs/research/models.md).

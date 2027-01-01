@@ -407,11 +407,11 @@ mod tests {
         assert!(open(&[("SPEECH_PROFILE", "bilingual")]).contains("xspeech models"));
         assert!(open(&[("SPEECH_PROFILE", "vi-cpu")]).contains("xspeech models"));
         assert!(open(&[("VIENEU_URL", "https://x?y"), ("VIENEU_API_KEY", "k")]).contains("VIENEU_URL"));
+        let ct2 = open(&[("SPEECH_PROFILE", "bilingual"), ("SPEECH_CT2_DIR", root)]);
         #[cfg(not(feature = "accelerated"))]
-        {
-            let ct2 = open(&[("SPEECH_PROFILE", "bilingual"), ("SPEECH_CT2_DIR", root)]);
-            assert!(ct2.contains("--features accelerated"));
-        }
+        assert!(ct2.contains("--features accelerated"));
+        #[cfg(feature = "accelerated")]
+        assert!(ct2.contains("model.bin"));
     }
 
     /// Answers with fixed texts and remembers what it was given.
@@ -534,6 +534,18 @@ mod tests {
         let times: Vec<_> = result.segments.iter().map(|s| (s.id, s.start, s.end)).collect();
         assert_eq!(times, [(0, 0.0, 0.1), (1, 0.5, 1.0)]);
         assert_eq!(taken(&log), ["peak 0.5", "prepare auto", "hear 1600", "hear 4800", "hear 8000"]);
+    }
+
+    #[test]
+    fn whisper_keeps_text_without_language_codes() {
+        let log = Log::default();
+        let mut engine = local(&log);
+        let heard = [("Xin", ""), ("", "en"), ("chào", "")];
+        engine.whisper = Some(Mutex::new(stub(&log, &heard)));
+        let result = engine.transcribe(&quiet(), Language::Auto, "whisper-1").unwrap();
+        assert_eq!(result.text, "Xin chào");
+        assert_eq!(result.language, "auto");
+        assert_eq!(result.segments.len(), 2);
     }
 
     #[test]
