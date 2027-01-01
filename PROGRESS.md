@@ -2,6 +2,8 @@
 
 ## Đang làm
 
+[Kế hoạch nâng chất lượng STT tiếng Anh](docs/autopilot/STT-QUALITY.md) dùng mốc b524ddd. Bước đầu là khóa bộ đo và phân loại lỗi trên 15.000 mẫu tổng hợp, giữ riêng mốc 10.000 mẫu cũ.
+
 Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi tên từ X-STT-TTS sang X-Speech qua PR 60: một tệp chạy `xspeech`, ba cấu hình `compact` (mặc định), `bilingual`, `vi-cpu`. API, biến môi trường, tên mô hình và giọng giữ nguyên. Đã nghiệm thu bản compact trên VPS ARM64. Xem GO-NO-GO.md và trạng thái triển khai thực tế trước khi chuyển lưu lượng. Xgold nằm trong archive/xgold, không có thao tác CSDL.
 
 Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồng, phụ thuộc và cổng phát hành. OpenAPI có ví dụ theo giọng đang cài, Schemathesis đạt 242/242 ca và không còn cảnh báo với seed 1.

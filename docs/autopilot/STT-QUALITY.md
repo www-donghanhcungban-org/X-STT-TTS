@@ -1,0 +1,48 @@
+# Kế hoạch nâng chất lượng nhận dạng tiếng Anh cho DHCB
+
+Ngày lập 01/01/2027 · Mốc so sánh b524ddd · X-Speech compact, TinyASR EN · VPS ARM64 4 CPU, 24 GB RAM. Giữ giới hạn dịch vụ hiện hành 2 CPU và 3 GB RAM khi đo.
+
+## Bản đánh giá 15.000 mẫu
+
+Giữ nguyên 10.000 cặp đầu theo thứ tự, mã băm và văn bản. Bổ sung 3.849 MP3 mục từ có sẵn và 1.151 câu từ thư viện truyện DHCB, đọc bằng Flite SLT cục bộ. Không trộn 1.151 câu tạo mới vào thống kê MP3 có sẵn. Tổng cộng có 12.291 mục từ và 2.709 câu. Các mẫu đều là tiếng Anh tổng hợp.
+
+Báo cáo riêng bộ cũ, hai nhóm bổ sung và tổng 15.000 mẫu. Không lấy WER của 15.000 mẫu so trực tiếp với WER của 10.000 mẫu để kết luận có tiến bộ. Kiểm tra trùng SHA-256 và văn bản chuẩn hóa, đối chiếu mã nguồn học liệu, lưu nhãn và kết quả ngoài Git. Không dùng 5.000 mẫu bổ sung để chỉnh ngưỡng.
+
+## Ưu tiên theo dữ liệu gốc 10.000 mẫu
+
+Nguồn đối chiếu gồm results-fixed.csv, summary-fixed.csv và empty-reasons.csv trong bộ X-Speech-10000. Giữ nguyên phép tính WER và tỷ lệ khớp hoàn toàn.
+
+| Nhóm | Tổng | Đúng | Có chữ nhưng sai | Rỗng | WER |
+|---|---:|---:|---:|---:|---:|
+| Mục từ, gồm cả cụm từ | 8.442 | 5.012 | 2.970 | 460 | 51,27% |
+| Câu | 1.558 | 1.177 | 380 | 1 | 6,87% |
+| Chung | 10.000 | 6.189 | 3.350 | 461 | 29,17% |
+
+Mục từ chiếm 3.430/3.811 mẫu chưa đúng. Riêng C2 có 936 mục chưa đúng, tỷ lệ khớp chỉ 42,72%. Có 102 mục từ sai nhưng giống nhau nếu chỉ giữ chữ a–z và số sau khi chuyển chữ thường. Nghe kiểm tra nhóm này để phân biệt cách viết và lỗi tách từ. Không tự động cộng điểm. Trong 461 mẫu rỗng có 425 mẫu chênh điểm quá lớn, 35 mẫu thiếu bằng chứng giọng nói và một câu vượt hai giây.
+
+## Lịch dự kiến và sản phẩm bàn giao
+
+Mỗi thay đổi mã có PR riêng. Thời lượng là ngày công ước tính, chưa gồm chờ phê duyệt hoặc thu giọng thật. Các ngưỡng dưới đây là đề xuất để chọn phương án, chưa phải kết quả.
+
+| Thứ tự | Công việc | Bằng chứng cần có |
+|---|---|---|
+| 1 · Ngày 1–2 | Khóa bộ đo và phân loại lỗi. Tách mẫu theo họ từ, cân bằng cấp độ và độ dài. Đưa 400 mẫu từng dùng chỉnh ngưỡng vào nhóm phát triển. Chốt danh sách trước thử nghiệm. | Mã băm từng tệp, bảng phân nhóm đủ 10.000 mẫu, tái lập điểm gốc. Chạy trong môi trường riêng. Giữ bộ 10.000 làm kiểm thử hồi quy vì đã xem kết quả. |
+| 2 · Ngày 3–5 | Thử từng thay đổi ở bộ giải mã, gồm độ rộng tìm kiếm, khoảng cách điểm và cách xử lý âm cuối. Đo riêng C2, từ ngắn, cụm từ, tiếng ồn và im lặng. | So sánh từng thay đổi với bản gốc trên cùng MP3, liệt kê cả mẫu sửa được và mẫu đúng bị hỏng. Giữ phương án tốt nhất đạt ngưỡng an toàn. |
+| 3 · Ngày 6–7 | Thử ưu tiên từ vựng theo bài học từ danh sách có trước khi nhận âm thanh. So sánh chế độ không gợi ý và có gợi ý trên cùng mẫu. | Báo cáo hai chế độ riêng. Thử từ ngoài danh sách, từ gần âm, đọc sai từ đích và im lặng. Loại phương án làm tăng tỷ lệ chấp nhận nhầm từ đích. Không truyền đáp án đơn lẻ hay chọn danh sách theo nhãn thật. |
+| 4 · Ngày 8–9 | Nếu còn thiếu mục tiêu, thử mô hình thứ hai tự host cho ca thiếu tự tin. Kiểm tra giấy phép, khả năng chạy ARM64 và bộ nhớ trước. | So sánh TinyASR, mô hình thứ hai và phối hợp. Ghi tỷ lệ gọi lần hai, p50/p95, RAM đỉnh, lỗi và quá giờ ở tải 1 và 4 yêu cầu đồng thời. Loại nếu vượt ngân sách. |
+| 5 · Ngày 10 | Chốt ứng viên, chạy toàn bộ bộ đo, kiểm thử tiếng Việt, hợp đồng DHCB và X-Studio, TTS, xác thực và phương án quay lui. | Báo cáo trước/sau, kiểm thử trọng số thật, Gate và CI đạt. Chạy thử ở cổng nội bộ riêng. Nếu không đạt thì giữ b524ddd và ghi rõ điểm nghẽn. |
+
+## Điều kiện chọn bản thử
+
+Đo đủ 15.000 mẫu trên cùng phiên bản máy chủ. Các ngưỡng tuyệt đối bên dưới áp dụng cho bộ gốc 10.000 mẫu. Trên từng nhóm bổ sung, yêu cầu WER và tỷ lệ rỗng không tăng, tỷ lệ khớp hoàn toàn không giảm so với b524ddd.
+
+- Mốc đầu đề xuất đạt ít nhất 65% mục từ đúng hoàn toàn, WER chung không quá 26%, rỗng không quá 4%. Với bộ gốc 10.000 mẫu cần thêm ít nhất 476 mục từ đúng ròng. Mục tiêu dài hạn là 90% mục từ và 90% câu đúng, WER dưới 10%, rỗng dưới 1%.
+- Giữ ít nhất 1.177 câu đúng và không vượt 589 lỗi từ trên nhóm câu. Không sinh chữ ở 20 tín hiệu đối chứng hiện có. Mở rộng bộ đối chứng với tiếng nền và ca đọc nhầm. Không loại mẫu khó hoặc lỗi HTTP khỏi báo cáo.
+- Trên cùng VPS, cùng giới hạn và tải, p95 không tăng quá 20% so với phép đo lại b524ddd. Không vượt 3 GB, không có lỗi hết bộ nhớ. Tách thời gian chờ khỏi thời gian nhận dạng. Không chạy tải lớn trên dịch vụ đang phục vụ người dùng.
+- Dừng thử nghiệm nếu suy giảm chất lượng hoặc ảnh hưởng dịch vụ. Giữ ảnh container và cấu hình cũ, kiểm tra phục hồi bằng readyz, xác thực, nhận dạng và tổng hợp. Không thay cờ production trong giai đoạn lập kế hoạch.
+
+## Nhánh riêng cho giọng học viên và chấm phát âm
+
+Bắt đầu chuẩn bị tiêu chí ngay từ ngày 1. Chỉ sử dụng bản ghi có quyền và mục đích được duyệt. Xác định cách lưu, hạn xóa và quyền truy cập trước khi thu. Không đưa giọng người thật vào Git hay gửi dịch vụ ngoài. Tách người nói giữa tập phát triển và tập nghiệm thu. Đề xuất thí điểm 30 người, mỗi người 10 mục từ và 10 câu, báo cáo riêng theo người nói và trình độ. Nếu chưa có dữ liệu phù hợp, giữ cơ chế nhận dạng học viên hiện tại.
+
+Sau khi có dữ liệu, hai người chấm độc lập gán nhãn phát âm, âm cuối và trọng âm rồi đối chiếu bất đồng. Thử căn chỉnh âm vị, đo tỷ lệ chấp nhận sai và từ chối sai so với người chấm. Chốt ngưỡng với phụ trách chuyên môn trước khi mở tập nghiệm thu. Không suy điểm phát âm từ độ khớp văn bản. Chỉ đề xuất chuyển lưu lượng sau khi đo giọng thật, thử quay lui và có phê duyệt triển khai riêng.
