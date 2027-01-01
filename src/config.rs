@@ -174,11 +174,12 @@ impl Settings {
             Profile::Compact,
             &[("bilingual", Profile::Bilingual), ("vi-cpu", Profile::ViCpu), ("compact", Profile::Compact)],
         )?;
-        let english = match env.optional("SPEECH_ENGLISH_STT") {
+        let backend = env.optional("SPEECH_ENGLISH_STT");
+        let english = match backend {
             None => None,
-            Some("whisper") => Some(true),
+            Some("whisper" | "ct2") => Some(true),
             Some("tinyasr") => Some(false),
-            Some(_) => return invalid("SPEECH_ENGLISH_STT must be one of: tinyasr, whisper"),
+            Some(_) => return invalid("SPEECH_ENGLISH_STT must be one of: tinyasr, whisper, ct2"),
         };
         if !matches!(env.optional("SPEECH_ZIPFORMER"), None | Some("0")) {
             return invalid("SPEECH_ZIPFORMER was removed. TinyASR hears Vietnamese. Unset it");
@@ -186,10 +187,15 @@ impl Settings {
         let cuda = env.choice("SPEECH_DEVICE", false, &[("cpu", false), ("cuda", true)])?;
         let ct2_dir = env.optional("SPEECH_CT2_DIR").map(PathBuf::from);
         if profile != Profile::Compact && english == Some(true) {
-            return invalid("SPEECH_ENGLISH_STT=whisper needs SPEECH_PROFILE=compact");
+            return invalid("SPEECH_ENGLISH_STT=whisper or ct2 needs SPEECH_PROFILE=compact");
         }
-        if profile != Profile::Bilingual && (ct2_dir.is_some() || cuda) {
-            return invalid("SPEECH_CT2_DIR and SPEECH_DEVICE need SPEECH_PROFILE=bilingual");
+        if backend == Some("ct2") && ct2_dir.is_none() {
+            return invalid("SPEECH_ENGLISH_STT=ct2 requires SPEECH_CT2_DIR");
+        }
+        if profile != Profile::Bilingual && backend != Some("ct2") && (ct2_dir.is_some() || cuda) {
+            return invalid(
+                "SPEECH_CT2_DIR and SPEECH_DEVICE need SPEECH_PROFILE=bilingual or compact with SPEECH_ENGLISH_STT=ct2",
+            );
         }
         if cuda && ct2_dir.is_none() {
             return invalid("SPEECH_DEVICE=cuda requires SPEECH_CT2_DIR");
@@ -257,6 +263,18 @@ mod tests {
             assert!(load(&[(name, "0")]).unwrap_err().0.contains(name));
         }
         assert!(load(&[("SPEECH_HOST", "")]).is_err());
+    }
+
+    #[test]
+    fn compact_ct2_is_explicit_and_needs_weights() {
+        let backend = ("SPEECH_ENGLISH_STT", "ct2");
+        let weights = ("SPEECH_CT2_DIR", "weights");
+        assert!(load(&[backend]).is_err());
+        for profile in ["vi-cpu", "bilingual"] {
+            assert!(load(&[backend, weights, ("SPEECH_PROFILE", profile)]).is_err());
+        }
+        let settings = load(&[backend, weights, ("SPEECH_DEVICE", "cuda")]).unwrap();
+        assert!(settings.cuda && settings.whisper_for_english);
     }
 
     #[test]

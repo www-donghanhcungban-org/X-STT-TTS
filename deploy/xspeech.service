@@ -1,0 +1,17 @@
+[Unit]
+Description=X-Speech local speech server
+After=network.target
+
+[Service]
+WorkingDirectory=%h/.local/share/xspeech
+EnvironmentFile=%h/.config/xspeech/server.env
+ExecStart=%h/.local/share/xspeech/bin/serve
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=75s
+UMask=0077
+NoNewPrivileges=yes
+LimitCORE=0
+
+[Install]
+WantedBy=default.target

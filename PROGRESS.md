@@ -8,7 +8,7 @@ Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi t�
 
 ## Bằng chứng
 
-- [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-021](docs/autopilot/DECISIONS.md).
+- [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-022](docs/autopilot/DECISIONS.md).
 - `cargo test --features weights,accelerated`: 104 ca, 9 ca cần trọng số, phủ 100% dòng và 100% hàm trong `src/` (đo bằng cargo-llvm-cov, chưa đo theo nhánh). `cargo test` không cần trọng số.
 - Schemathesis: 226 ca, không lỗi. Image chạy chỉ đọc, không mạng, không quyền.
 - `bash scripts/dev-task.sh gate` xanh với bộ lệnh Rust, phủ 87% dòng khi không có trọng số (ngưỡng 85%). `cargo audit` sạch, có 6 mục miễn trừ kèm lý do trong `.cargo/audit.toml`.
@@ -18,17 +18,17 @@ Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi t�
 
 ## Còn mở trước khi phục vụ thật
 
-- Thử trên GPU thật. Đo tốc độ trên VPS ARM64 (CI đã dịch và chạy ca thử trên ARM64). Tích hợp thật trong DHCB, X-Studio với dữ liệu được phép.
-- Người sửa `.env.example`: đổi `SPEECH_PROFILE` sang `compact`, bổ sung biến mới theo bảng trong README (BASE-CFG-003).
+- Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Còn đo tốc độ trên VPS ARM64 và xác nhận trong ứng dụng với dữ liệu được phép.
+- BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
 - Bỏ miễn trừ `zip` 2.6.1 khi `sherpa-onnx-sys` nâng lên `zip` 9.
-- Còn 7 MUST. Ngoài BASE-CFG-003 còn BASE-GATE-009 (duyệt thay đổi cổng), PRF-API-001 (bắt buộc api-contract), BASE-REPO-006 (phát hành) và ba mục cần kiểm tiếp dưới đây. PR #43 thuộc Xgold.
+- Còn 6 MUST gồm BASE-GATE-009 (duyệt thay đổi cổng), PRF-API-001 (bắt buộc api-contract), BASE-REPO-006 (phát hành) và ba mục cần kiểm tiếp dưới đây. PR #43 thuộc Xgold.
 
 ## Bàn giao 01/01/2027
 
-PR #61 đã gộp. Đã thực hiện bốn thay đổi chủ dự án duyệt ngày 31/12/2026.
+PR #61 và #62 đã gộp. Đã thực hiện bốn thay đổi chủ dự án duyệt ngày 31/12/2026.
 
-- BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Cần xác nhận yêu cầu vòng đời hỗ trợ trong blueprint.
-- BASE-GATE-005. Job hằng tuần và chạy tay tải ba cấu hình vào cùng thư mục. Chạy cục bộ `cargo test --locked --features weights --test weights -- --test-threads=1` đạt 8/8. Sherpa cảnh báo bỏ qua U+032A khi thử giọng. Chưa chạy trên mọi PR. Ca accelerated cần SPEECH_CT2_DIR riêng.
+- BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Theo [chính sách Rust](https://rust-lang.org/policies/security/) ngày 01/01/2027, chỉ stable mới nhất nhận bản vá trong các bản ổn định. Không có cam kết 90 ngày cho từng bản. Cần thống nhất cách áp dụng tiêu chí vòng đời.
+- BASE-GATE-005. Job hằng tuần và chạy tay tải ba cấu hình vào cùng thư mục. Chạy cục bộ `cargo test --locked --features weights --test weights -- --test-threads=1` đạt 8/8. Sherpa cảnh báo bỏ qua U+032A khi thử giọng. Chưa chạy trên mọi PR. Đã chạy lại với `cargo test --locked --features weights,accelerated --test weights -- --test-threads=1` và thư mục CT2 riêng, đạt 9/9 trên CPU.
 - BASE-REPO-005. Hook commit-msg dùng chung quy tắc với CI, cách bật trong CONTRIBUTING.md. Từng bản clone cần bật hook.
 - BASE-DEP-004. Đối chiếu sáu mã với OSV ngày 01/01/2027. Chủ dự án duyệt đến hết 31/03/2027 UTC. `python3 scripts/check-audit.py` và `cargo audit` đạt. Kiểm tra hạn trên PR và hằng tuần.
 

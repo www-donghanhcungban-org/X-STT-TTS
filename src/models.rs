@@ -84,7 +84,10 @@ fn wanted(settings: &Settings) -> Vec<&'static str> {
         let mut names = vec![TINY_VI, TINY_EN, TINY_VAD, TINY_LID, DONGLAO, DONGLAO_CATALOG];
         names.extend([DONGLAO_VOICES, DONGLAO_DICTIONARY]);
         if settings.whisper_for_english {
-            names.extend([WHISPER, VAD]);
+            if settings.ct2_dir.is_none() {
+                names.push(WHISPER);
+            }
+            names.push(VAD);
         }
         return names;
     }
@@ -321,6 +324,8 @@ mod tests {
         let light = names(&[("SPEECH_ENGLISH_STT", "tinyasr")]);
         assert!(light.contains(&DONGLAO_VOICES) && !light.contains(&WHISPER) && light.len() == 8);
         assert_eq!(names(&[]).len(), 10);
+        let local = names(&[("SPEECH_ENGLISH_STT", "ct2"), ("SPEECH_CT2_DIR", "x")]);
+        assert!(local.contains(&VAD) && !local.contains(&WHISPER) && local.len() == 9);
         let bilingual = names(&[("SPEECH_PROFILE", "bilingual")]);
         assert!(bilingual.contains(&WHISPER) && bilingual.contains(&EN));
         let ct2 = names(&[("SPEECH_PROFILE", "bilingual"), ("SPEECH_CT2_DIR", "x")]);

@@ -203,7 +203,12 @@ impl Engine {
         let (root, threads) = (settings.models.as_path(), settings.threads);
         let remote = settings.vieneu.as_ref().map(|(url, key)| VieNeu::new(url, key)).transpose()?;
         let remote_voices = remote.iter().flat_map(|_| VieNeu::voices()).map(str::to_owned);
-        let turbo = || -> Result<Shared<dyn Recognizer>> {
+        let whisper_name =
+            if settings.ct2_dir.is_some() { "whisper-local" } else { "whisper-large-v3-turbo" };
+        let open_whisper = || -> Result<Shared<dyn Recognizer>> {
+            if let Some(folder) = &settings.ct2_dir {
+                return accelerated(folder, settings.cuda, threads);
+            }
             Ok(Mutex::new(Box::new(Whisper::open(&root.join(models::WHISPER), threads)?)))
         };
         if settings.profile == Profile::Compact {
@@ -219,24 +224,19 @@ impl Engine {
                 remote,
             };
             if settings.whisper_for_english {
-                engine.whisper = Some(turbo()?);
+                engine.whisper = Some(open_whisper()?);
                 engine.vad = Some(Mutex::new(Box::new(Vad::open(root)?)));
-                engine.stt_models.push("whisper-large-v3-turbo");
+                engine.stt_models.push(whisper_name);
             }
             return Ok(engine);
         }
         let bilingual = settings.profile == Profile::Bilingual;
         let mut stt_models = Vec::new();
-        let whisper = match &settings.ct2_dir {
-            _ if !bilingual => None,
-            Some(folder) => {
-                stt_models.push("whisper-local");
-                Some(accelerated(folder, settings.cuda, threads)?)
-            }
-            None => {
-                stt_models.push("whisper-large-v3-turbo");
-                Some(turbo()?)
-            }
+        let whisper = if bilingual {
+            stt_models.push(whisper_name);
+            Some(open_whisper()?)
+        } else {
+            None
         };
         let mut tiny: Option<Box<dyn Listener>> = None;
         let mut vad: Option<Shared<dyn Detector>> = None;
