@@ -160,7 +160,7 @@ fn parse_npy(data: &[u8]) -> Option<Vec<f32>> {
     let shape = header.split_once("'shape':(")?.1.split_once(')')?.0;
     let rows: usize = shape.strip_suffix(",64")?.parse().ok()?;
     let (values, tail) = body.as_chunks::<4>();
-    if !header.contains("'descr':'<f4'") || !tail.is_empty() || values.len() != rows * LATENT {
+    if !header.contains("'descr':'<f4'") || !tail.is_empty() || values.len() != rows.checked_mul(LATENT)? {
         return None;
     }
     let value = |at: usize| f32::from_le_bytes(values[at]);
@@ -347,6 +347,19 @@ mod tests {
     }
 
     #[test]
+    fn malformed_voice_shapes_are_rejected() {
+        for shape in ["", "'shape':(2,64", "'shape':(2,63)", "'shape':(x,64)"] {
+            assert!(parse_npy(&npy(shape, std::iter::empty())).is_none());
+        }
+        let oversized = usize::MAX / LATENT + 1;
+        let header = format!("{{'descr':'<f4','shape':({oversized},64)}}");
+        assert!(parse_npy(&npy(&header, std::iter::empty())).is_none());
+        let mut invalid = npy("x", std::iter::empty());
+        invalid[10] = 0xff;
+        assert!(parse_npy(&invalid).is_none());
+    }
+
+    #[test]
     fn missing_files_name_the_remedy() {
         let empty = tempfile::tempdir().unwrap();
         let failures = [
@@ -367,6 +380,10 @@ mod tests {
         let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
         archive.start_file("an.npy", zip::write::SimpleFileOptions::default()).unwrap();
         archive.write_all(&array).unwrap();
+        archive.start_file("broken.npy", zip::write::SimpleFileOptions::default()).unwrap();
+        archive.write_all(b"invalid").unwrap();
+        archive.start_file("nan.npy", zip::write::SimpleFileOptions::default()).unwrap();
+        archive.write_all(&npy(&header, std::iter::repeat_n(f32::NAN, 2 * LATENT))).unwrap();
         let packed = archive.finish().unwrap().into_inner();
         let voice = |id: &str| Voice {
             id: id.into(),
@@ -377,7 +394,9 @@ mod tests {
         };
         let (names, voices) = presets(packed.clone(), &[voice("an")]).unwrap();
         assert!(names == ["dl-an"] && voices.contains_key("dl-an"));
-        assert!(presets(packed, &[voice("missing")]).is_none());
+        for id in ["missing", "broken", "nan"] {
+            assert!(presets(packed.clone(), &[voice("an"), voice(id)]).is_none(), "{id}");
+        }
         assert!(presets(b"damaged".to_vec(), &[]).is_none());
     }
 
