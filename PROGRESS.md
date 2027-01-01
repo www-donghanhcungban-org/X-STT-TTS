@@ -1,4 +1,4 @@
-# X-Speech · 31/12/2026
+# X-Speech · 01/01/2027
 
 ## Hiện tại
 
@@ -21,4 +21,15 @@ Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi t�
 - Thử trên GPU thật. Đo tốc độ trên VPS ARM64 (CI đã dịch và chạy ca thử trên ARM64). Tích hợp thật trong DHCB, X-Studio với dữ liệu được phép.
 - Người sửa `.env.example`: đổi `SPEECH_PROFILE` sang `compact`, bổ sung biến mới theo bảng trong README (BASE-CFG-003).
 - Bỏ miễn trừ `zip` 2.6.1 khi `sherpa-onnx-sys` nâng lên `zip` 9.
-- 8 mục MUST còn mở trong BLUEPRINT.md: bản Rust ghim đã cũ (BASE-DEP-003), ca thử với trọng số chưa chạy trong CI (BASE-GATE-005), hook tên commit chưa bật ở máy (BASE-REPO-005), `api-contract` chưa bắt buộc trong ruleset (PRF-API-001), `.env.example` (BASE-CFG-003), người duyệt và hạn của ngoại lệ lỗ hổng (BASE-DEP-004), bắt buộc người duyệt khi đổi cấu hình cổng (BASE-GATE-009), phát hành phiên bản (BASE-REPO-006). PR #43 là bản phát hành Xgold cũ, không dùng để phát hành máy chủ.
+- Còn 7 MUST. Ngoài BASE-CFG-003 còn BASE-GATE-009 (duyệt thay đổi cổng), PRF-API-001 (bắt buộc api-contract), BASE-REPO-006 (phát hành) và ba mục cần kiểm tiếp dưới đây. PR #43 thuộc Xgold.
+
+## Bàn giao 01/01/2027
+
+PR #61 đã gộp. Đã thực hiện bốn thay đổi chủ dự án duyệt ngày 31/12/2026.
+
+- BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Cần xác nhận yêu cầu vòng đời hỗ trợ trong blueprint.
+- BASE-GATE-005. Job hằng tuần và chạy tay tải ba cấu hình vào cùng thư mục. Chạy cục bộ `cargo test --locked --features weights --test weights -- --test-threads=1` đạt 8/8. Sherpa cảnh báo bỏ qua U+032A khi thử giọng. Chưa chạy trên mọi PR. Ca accelerated cần SPEECH_CT2_DIR riêng.
+- BASE-REPO-005. Hook commit-msg dùng chung quy tắc với CI, cách bật trong CONTRIBUTING.md. Từng bản clone cần bật hook.
+- BASE-DEP-004. Đối chiếu sáu mã với OSV ngày 01/01/2027. Chủ dự án duyệt đến hết 31/03/2027 UTC. `python3 scripts/check-audit.py` và `cargo audit` đạt. Kiểm tra hạn trên PR và hằng tuần.
+
+Chủ dự án còn thêm api-contract, commits, image-scan, licenses vào ruleset main và chép lại .github/rulesets/main.json. Độ phủ 100% ở trên đo tại PR 55, chưa đo lại sau PR 56 và 58.

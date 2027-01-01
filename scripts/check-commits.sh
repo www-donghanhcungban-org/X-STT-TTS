@@ -3,7 +3,6 @@
 # A new crate needs its line in the pull request's BODY.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-: "${BASE:?}" "${HEAD:?}" "${TITLE:?}"
 
 pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([^)]+\))?!?: .+|^Revert ".+'
 wrong=0
@@ -13,6 +12,11 @@ check() {
     wrong=1
   fi
 }
+if [[ ${1:-} == --message ]]; then
+  check "$2"
+  exit "$wrong"
+fi
+: "${BASE:?}" "${HEAD:?}" "${TITLE:?}"
 check "$TITLE"
 while IFS= read -r subject; do
   check "$subject"

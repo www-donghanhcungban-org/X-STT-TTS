@@ -55,6 +55,25 @@ jobs:
       - run: bash scripts/install-vps.sh
       - run: docker compose --env-file .env.speech.local exec -T speech xspeech smoke
 
+  weights:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      SPEECH_MODELS: ${{ github.workspace }}/models
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: rustup toolchain install
+      - run: bash scripts/fetch-sherpa.sh
+      - run: cargo build --locked --bin xspeech
+      - run: |
+          for profile in compact bilingual vi-cpu; do
+            SPEECH_PROFILE="$profile" target/debug/xspeech models
+          done
+      - run: cargo test --locked --features weights --test weights -- --test-threads=1
+
   weekly:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -64,15 +83,16 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install
       - run: cargo install --locked cargo-audit@0.23.0
+      - run: python3 scripts/check-audit.py
       - run: cargo audit
-      - name: Rust ghim không cũ hơn bản ổn định quá hai bản
+      - name: Rust ghim khớp bản ổn định
         if: success() || failure()
         run: |
-          pinned=$(sed -n 's/^channel = "1\.\([0-9]*\)\..*/\1/p' rust-toolchain.toml)
+          pinned=$(awk -F'"' '/^channel = / {print $2}' rust-toolchain.toml)
           stable=$(curl -fsS https://static.rust-lang.org/dist/channel-rust-stable.toml \
-            | sed -n '/^\[pkg.rustc\]/,/^version/s/^version = "1\.\([0-9]*\)\..*/\1/p')
-          echo "pinned 1.$pinned, stable 1.$stable"
-          [ -n "$pinned" ] && [ -n "$stable" ] && [ $((stable - pinned)) -le 2 ]
+            | awk '/^\[pkg.rustc\]$/ {found=1; next} found && /^version = / {print substr($3,2); found=0}')
+          echo "pinned $pinned, stable $stable"
+          [ -n "$pinned" ] && [ "$pinned" = "$stable" ]
       # Trivy không thấy FFmpeg tự dịch, nên phải theo bản vá của nhánh đang ghim ở đây.
       - name: FFmpeg ghim là bản vá mới nhất của nhánh
         if: success() || failure()
