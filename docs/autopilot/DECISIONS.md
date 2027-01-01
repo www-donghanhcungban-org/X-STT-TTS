@@ -205,3 +205,10 @@
 - Lý do (tiêu chí chất lượng cuối): Nhóm AWB/KAL có 46 thay vì 33 lượt nhầm vào danh sách. Cần tách đường đo và đường chấm.
 - Đường lùi: Bỏ công cụ đo và không thu ứng viên, giữ bộ giải mã mặc định.
 - Đính chính (rà PR #83): `--confirmed` chỉ đối chiếu với đường thắng độ rộng 12 của cùng lần giải mã, không dùng âm thanh biến đổi để đổi bản chép.
+
+### D-031 · 2027-01-01T16:44:47+00:00 · STT bước 4: thử mô hình thứ hai nào và phối hợp với TinyASR ra sao?
+
+- Phương án: (1) Chỉ đo các mô hình nhỏ chạy được trên sherpa-onnx 1.13.8 (Whisper tiny.en/base.en, Moonshine tiny/base, Parakeet 110M); gọi lần hai khi TinyASR rỗng hoặc ra từ ngoài DHCB+CMUdict, đoạn tối đa 2 giây · (2) Đo cả mô hình 0.6B hoặc nâng sherpa-onnx
+- Chọn: Chỉ đo các mô hình nhỏ chạy được trên sherpa-onnx 1.13.8 (Whisper tiny.en/base.en, Moonshine tiny/base, Parakeet 110M); gọi lần hai khi TinyASR rỗng hoặc ra từ ngoài DHCB+CMUdict, đoạn tối đa 2 giây
+- Lý do (tiêu chí chất lượng cuối): Giới hạn 3 GB dùng chung và sherpa 2.x làm hỏng VITS Việt. Luật phối hợp không dùng nhãn thật, chốt trước khi đo.
+- Đường lùi: Xóa công cụ đo ngoại tuyến, máy chủ không đổi.
