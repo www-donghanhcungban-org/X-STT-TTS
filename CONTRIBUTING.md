@@ -9,3 +9,7 @@
 Không đưa khóa, bản ghi, trọng số hay văn bản người dùng vào Git. Không force-push nhánh `main` hoặc nhánh đã có người khác dùng. Thay đổi giấy phép hoặc yêu cầu thiết bị phải cập nhật trong [báo cáo mô hình](docs/research/models.md).
 
 Bản lưu trữ Xgold có kiểm thử riêng trong `archive/xgold`.
+
+### PR của Dependabot
+
+Tiền tố `build(deps)` áp dụng cho cả bốn hệ sinh thái. Khi Cargo.lock thêm crate, kể cả phụ thuộc gián tiếp, người duyệt kiểm tra nguồn và giấy phép rồi bổ sung dòng `- [x] Phụ thuộc mới: tên-crate` vào mô tả PR. Job `commits` chạy lại khi mô tả đổi. Không miễn kiểm tra cho bot.
