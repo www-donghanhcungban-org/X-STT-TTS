@@ -10,6 +10,8 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 ### Bằng chứng
 
+- D-025 giữ Sherpa 1.13.8 với ZIP 9 khi dịch. Đã bỏ sáu miễn trừ ZIP 2, `cargo audit` đạt với 264 gói và 9/9 ca trọng số thật đạt.
+
 - [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-024](docs/autopilot/DECISIONS.md).
 - `cargo test --features weights,accelerated`: 119 ca sau D-023, 9 ca cần trọng số, phủ 97,91% vùng mã, 100% dòng và 100% hàm trong `src/` (đo bằng cargo-llvm-cov, chưa đo theo nhánh). `cargo test` không cần trọng số.
 - Schemathesis tại PR #66: 225 ca, không lỗi. Image chạy chỉ đọc, không mạng, không quyền.
@@ -22,7 +24,6 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 - Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Còn đo tốc độ trên VPS ARM64 và xác nhận trong ứng dụng với dữ liệu được phép.
 - BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
-- Bỏ miễn trừ `zip` 2.6.1 khi `sherpa-onnx-sys` nâng lên `zip` 9.
 - Còn 6 MUST gồm BASE-GATE-009 (duyệt thay đổi cổng), PRF-API-001 (bắt buộc api-contract), BASE-REPO-006 (phát hành) và ba mục cần kiểm tiếp dưới đây. PR #43 thuộc Xgold.
 
 ## Quyết định
@@ -36,7 +37,7 @@ PR #67 đã vào main tại `395ac20`. PR #61 và #62 đã gộp. Đã thực hi
 - BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Theo [chính sách Rust](https://rust-lang.org/policies/security/) ngày 01/01/2027, chỉ stable mới nhất nhận bản vá trong các bản ổn định. Không có cam kết 90 ngày cho từng bản. Cần thống nhất cách áp dụng tiêu chí vòng đời.
 - BASE-GATE-005. Job hằng tuần và chạy tay tải ba cấu hình vào cùng thư mục. Chạy cục bộ `cargo test --locked --features weights --test weights -- --test-threads=1` đạt 8/8. Sherpa cảnh báo bỏ qua U+032A khi thử giọng. Chưa chạy trên mọi PR. Đã chạy lại với `cargo test --locked --features weights,accelerated --test weights -- --test-threads=1` và thư mục CT2 riêng, đạt 9/9 trên CPU.
 - BASE-REPO-005. Hook commit-msg dùng chung quy tắc với CI, cách bật trong CONTRIBUTING.md. Từng bản clone cần bật hook.
-- BASE-DEP-004. Đối chiếu sáu mã với OSV ngày 01/01/2027. Chủ dự án duyệt đến hết 31/03/2027 UTC. `python3 scripts/check-audit.py` và `cargo audit` đạt. Kiểm tra hạn trên PR và hằng tuần.
+- BASE-DEP-004. Đã loại ZIP 2 khỏi Cargo.lock. Danh sách miễn trừ trống. CI tiếp tục kiểm tra hạn và kiểm toán trên PR và hằng tuần.
 
 Chủ dự án còn thêm api-contract, commits, image-scan, licenses vào ruleset main và chép lại .github/rulesets/main.json. PR #64 và #66 bổ sung kiểm thử. PR #65 chuyển sang tự xử lý qua `pr next` và `merge-check`, không bật auto-merge GitHub.
 

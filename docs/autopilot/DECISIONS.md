@@ -169,3 +169,10 @@
 - Chọn: Tách hợp đồng, phụ thuộc, kiểm thử và các cổng cần duyệt
 - Lý do (tiêu chí chất lượng cuối): Sáu MUST chưa đạt và VPS chưa đo. Cần kiểm chứng từng phần độc lập.
 - Đường lùi: Dừng vòng lặp, giữ máy chủ hiện tại và hoàn tác từng PR.
+
+### D-025 · 2027-01-01T02:45:50+00:00 · Làm sao bỏ ZIP 2 mà giữ VITS Việt?
+
+- Phương án: (1) Ghim mã sherpa-onnx-sys 1.13.8 và đổi ZIP khi dịch · (2) Nâng Sherpa 2.0.4
+- Chọn: Ghim mã sherpa-onnx-sys 1.13.8 và đổi ZIP khi dịch
+- Lý do (tiêu chí chất lượng cuối): 9/9 ca trọng số đạt, audit 264 gói không miễn trừ. Bản 2.0.4 từng không phát âm VITS Việt.
+- Đường lùi: Bỏ patch khi upstream qua bộ trọng số và audit.

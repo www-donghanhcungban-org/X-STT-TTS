@@ -8,7 +8,7 @@ Không phát hành công khai, dùng dữ liệu thật hay thay quyền khi ch�
 ### Lát 1 — Hợp đồng và kiểm thử
 
 - [x] `T-001` Kiểm thử yêu cầu nói theo danh mục động của máy chủ (files: docs/openapi.json, tests/contract.rs) — Gate: `bash scripts/contract-fuzz.sh`
-- [ ] `T-002` Loại ZIP 2 khỏi bản dịch Sherpa, xác minh mô hình và kiểm toán (files: Cargo.toml, Cargo.lock, vendor/, .cargo/audit.toml) — Gate: `cargo audit`
+- [x] `T-002` Loại ZIP 2 khỏi bản dịch Sherpa, xác minh mô hình và kiểm toán (files: Cargo.toml, Cargo.lock, vendor/, .cargo/audit.toml) — Gate: `cargo audit`
 - [x] `T-003` Xác nhận lệnh kiểm thử ổn định ba lần cùng commit (files: PROGRESS.md) — Gate: `bash scripts/dev-task.sh test && bash scripts/dev-task.sh test && bash scripts/dev-task.sh test`
 
 ### Lát 2 — Cổng và máy đích

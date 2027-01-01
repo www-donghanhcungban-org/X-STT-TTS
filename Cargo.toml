@@ -93,3 +93,7 @@ all = { level = "deny", priority = -1 }
 undocumented_unsafe_blocks = "deny"
 dbg_macro = "deny"
 todo = "deny"
+
+# Preserve the VITS frontend in 1.13.8 with a current archive reader at build time.
+[patch.crates-io]
+sherpa-onnx-sys = { path = "vendor/sherpa-onnx-sys" }
