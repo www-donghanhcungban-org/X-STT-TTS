@@ -150,6 +150,22 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_CT2_DIR`, `SPEECH_DEVICE` | trống, `cpu` | Backend tùy chọn |
 | `VIENEU_URL`, `VIENEU_API_KEY` | trống | Máy chủ VieNeu nội bộ. Dùng `http` được với loopback, mạng riêng hoặc tên không có dấu chấm, còn lại phải là `https` |
 
+## Từ điển phát âm cho DongLao
+
+Chỉ dùng với cấu hình `compact`. Đặt `SPEECH_PRONUNCIATIONS` trỏ tới tệp JSON UTF-8 do quản trị viên quản lý, tối đa 1 MiB. Nếu dùng Compose, gắn tệp chỉ đọc và đặt biến trong dịch vụ `speech` qua tệp ghi đè riêng. Khởi động lại sau khi thay đổi. Bỏ biến để quay về cách đọc cũ.
+
+```json
+[
+  {"voice":"dl-nora-grant","term":"OTP","say":"oh tee pee"},
+  {"voice":"dl-an-duyen","term":"HaNoi","say":"Hà Nội"}
+]
+```
+
+- Dùng mã `dl-...` từ `xspeech voices`. Ví dụ `anna` dùng quy tắc của `dl-nora-grant`, `my-duyen` dùng `dl-an-duyen`. Không gửi từ điển qua HTTP.
+- `term` gồm 1–64 chữ hoặc số, phân biệt hoa thường. `say` thay một lần trước khi chia câu, chỉ chứa chữ, số, dấu cách. Chỉ khớp từ đứng riêng giữa khoảng trắng hoặc các dấu câu thông dụng, kể cả dấu chấm cuối từ. Không thay trong từ ghép có gạch nối. Sau thay thế, giới hạn 4.000 ký tự, quá giới hạn trả HTTP 413.
+- Với từ vựng đọc riêng, có thể dùng `phonemes` thay `say`. Giá trị là chuỗi âm vị DongLao, bao gồm dấu kết câu nếu cần. Quy tắc này chỉ áp dụng khi toàn bộ đầu vào sau cắt khoảng trắng bằng đúng `term`. Có thể lấy chuỗi tham khảo từ `DongLao::pieces` trong Rust. Kiểm tra ký tự theo bộ từ vựng của trọng số, cần nghe duyệt cách đọc thực tế.
+- Mỗi cách đọc dài 1–96 ký tự. Máy chủ từ chối khởi động nếu tệp rỗng, mục trùng trong cùng giọng, giọng không có, hoặc quy tắc sai. Lưu tệp bên ngoài Git và làm mới bộ nhớ đệm âm thanh ở ứng dụng khi thay đổi cách đọc.
+
 ## Cấu hình tăng chất lượng
 
 - **Whisper trên GPU NVIDIA.** Chuẩn bị CUDA/cuDNN tương thích CTranslate2 và một thư mục model đa ngôn ngữ đã chuyển đổi, ví dụ large-v3. Cần `model.bin`, `config.json` cùng tệp từ vựng của checkpoint. Dịch riêng bản có CUDA theo khối dưới, cần thêm CMake. Image Docker không có phần này. Đặt `SPEECH_DEVICE=cpu` và dịch với `--features accelerated` để dùng cùng backend với INT8 trên CPU. API công bố `whisper-local` khi dùng CT2.

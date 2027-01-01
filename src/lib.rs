@@ -9,6 +9,7 @@ pub mod ct2;
 pub mod engine;
 pub mod error;
 pub mod models;
+mod pronunciation;
 pub mod serve;
 pub mod sherpa;
 pub mod telemetry;

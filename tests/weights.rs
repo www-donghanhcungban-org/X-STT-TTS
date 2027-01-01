@@ -293,3 +293,25 @@ fn short_paths_are_opt_in_and_do_not_change_decoding() {
     assert!(run(&pcm, true).1.is_empty());
     assert!(run(&[0.; 16000], true).1.is_empty());
 }
+
+#[test]
+fn donglao_applies_local_pronunciations_per_voice() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("rules.json");
+    let mut tts = DongLao::open(folder().as_ref(), 2).unwrap();
+    let voice = "dl-nora-grant";
+    let other = "dl-ethan-vance";
+    let original = tts.generate("Please check the OTP.", other).unwrap();
+    let reference = tts.generate("Please check the code.", voice).unwrap();
+    let isolated = tts.generate("paper", voice).unwrap();
+    let phones = tts.pieces("paper")[0].0.clone();
+    let rules = serde_json::json!([
+        {"voice":voice,"term":"OTP","say":"code"},
+        {"voice":voice,"term":"testword","phonemes":phones}
+    ]);
+    std::fs::write(&file, rules.to_string()).unwrap();
+    tts.load_pronunciations(&file).unwrap();
+    assert!(tts.generate("Please check the OTP.", voice).unwrap() == reference);
+    assert!(tts.generate("Please check the OTP.", other).unwrap() == original);
+    assert!(tts.generate("testword", voice).unwrap() == isolated);
+}
