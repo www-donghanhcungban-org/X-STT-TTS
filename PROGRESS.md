@@ -24,7 +24,7 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 - Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Còn đo tốc độ trên VPS ARM64 và xác nhận trong ứng dụng với dữ liệu được phép.
 - BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
-- Còn 4 MUST. BASE-GATE-009 và PRF-API-001 cần áp dụng ruleset trên GitHub, BASE-DEP-003 cần xử lý tiêu chí 90 ngày và BASE-REPO-006 cần duyệt phát hành.
+- Còn 2 MUST. BASE-DEP-003 cần xử lý tiêu chí 90 ngày và BASE-REPO-006 cần duyệt phát hành.
 - T-004 và T-005 đạt trên nhánh PR #72 tại 0896ddf. Hook .husky hoạt động ở bản clone này, scripts/test-ci-checks.sh trả 0. Cả commits và [weights](https://github.com/www-donghanhcungban-org/X-Speech/actions/runs/53090465879/job/164400569047) đều SUCCESS.
 
 ## Quyết định
@@ -40,7 +40,7 @@ PR #67 đã vào main tại `395ac20`. PR #61 và #62 đã gộp. Đã thực hi
 - BASE-REPO-005. Hook commit-msg dùng chung quy tắc với CI, cách bật trong CONTRIBUTING.md. Từng bản clone cần bật hook.
 - BASE-DEP-004. Đã loại ZIP 2 khỏi Cargo.lock. Danh sách miễn trừ trống. CI tiếp tục kiểm tra hạn và kiểm toán trên PR và hằng tuần.
 
-PR #71 đã cập nhật tệp ruleset. GitHub vẫn thiếu api-contract, weights, commits, image-scan, licenses và duyệt của chủ mã. PR #64 và #66 bổ sung kiểm thử. PR #65 chuyển sang tự xử lý qua `pr next` và `merge-check`, không bật auto-merge GitHub.
+T-006 đạt ngày 01/01/2027. Sau khi PR #72 vào main tại ad8fb6d, đã áp dụng ruleset 22365306 của PR #71. GitHub xác nhận bắt buộc duyệt của chủ mã, hủy duyệt cũ khi diff đổi và đủ 14 kiểm tra, gồm api-contract, weights, commits, image-scan và licenses. CODEOWNERS có 0 lỗi. Job [api-contract](https://github.com/www-donghanhcungban-org/X-Speech/actions/runs/53100255922/job/164431450011) đã qua Redocly và oasdiff cho OpenAPI 3.1.0. PR #64 và #66 bổ sung kiểm thử. PR #65 chuyển sang tự xử lý qua `pr next` và `merge-check`, không bật auto-merge GitHub.
 
 ### Kiểm tra lại ngày 01/01/2027
 
