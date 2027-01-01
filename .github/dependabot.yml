@@ -1,16 +1,22 @@
 version: 2
 updates:
   - package-ecosystem: npm
+    commit-message:
+      prefix: "build(deps)"
     directory: /archive/xgold
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
   - package-ecosystem: docker
+    commit-message:
+      prefix: "build(deps)"
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
+    commit-message:
+      prefix: "build(deps)"
     directory: /
     schedule:
       interval: weekly
@@ -19,6 +25,8 @@ updates:
       actions:
         patterns: ['*']
   - package-ecosystem: cargo
+    commit-message:
+      prefix: "build(deps)"
     directory: /
     schedule:
       interval: weekly
