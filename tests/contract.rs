@@ -285,6 +285,30 @@ async fn the_contract_file_describes_the_server() {
 }
 
 #[tokio::test]
+async fn documented_speech_examples_match_the_installed_catalog() {
+    let contract: Value = serde_json::from_str(OPENAPI).unwrap();
+    let media = &contract["paths"][TTS]["post"]["requestBody"]["content"]["application/json"];
+    let examples = media["examples"].as_object().unwrap();
+    for voices in [&["dl-bich-tinh", "dl-nora-grant"][..], &["vi-vais", "af_heart"], &["vi-vais"]] {
+        let app = serve(&Fake::new(&["tinyasr"], voices), &[]);
+        let catalog = get(&app, "/v1/audio/voices").await.json();
+        let available = catalog["voices"].as_array().unwrap();
+        let mut accepted = HashSet::new();
+        for example in examples.values() {
+            let request = &example["value"];
+            let response = speak(&app, request).await;
+            if available.contains(&request["voice"]) {
+                assert_eq!(response.status, 200);
+                accepted.insert(request["voice"].as_str().unwrap());
+            } else {
+                assert_eq!((response.status, response.code().as_str()), (422, "unknown_voice"));
+            }
+        }
+        assert_eq!(accepted, voices.iter().copied().collect());
+    }
+}
+
+#[tokio::test]
 async fn every_error_has_problem_details() {
     let app = serve(&single(), &[]);
     let missing = get(&app, "/missing").await;

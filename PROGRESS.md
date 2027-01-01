@@ -1,14 +1,16 @@
 # X-Speech · 01/01/2027
 
-## Hiện tại
+## Đang làm
 
 Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi tên từ X-STT-TTS sang X-Speech qua PR 60: một tệp chạy `xspeech`, ba cấu hình `compact` (mặc định), `bilingual`, `vi-cpu`. API, biến môi trường, tên mô hình và giọng giữ nguyên. Chưa triển khai production. Xgold nằm trong archive/xgold, không có thao tác CSDL.
 
-Đã xóa mã Python. `xt.yaml`, CI, CodeQL và Dependabot đã chuyển sang Rust, chủ dự án duyệt ngày 31/12/2026.
+Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồng, phụ thuộc và cổng phát hành. OpenAPI có ví dụ theo giọng đang cài, Schemathesis đạt 242/242 ca và không còn cảnh báo với seed 1.
 
-## Bằng chứng
+Đã xóa mã Python của máy chủ. `xt.yaml`, CI, CodeQL và Dependabot đã chuyển sang Rust, chủ dự án duyệt ngày 31/12/2026.
 
-- [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-023](docs/autopilot/DECISIONS.md).
+### Bằng chứng
+
+- [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-024](docs/autopilot/DECISIONS.md).
 - `cargo test --features weights,accelerated`: 119 ca sau D-023, 9 ca cần trọng số, phủ 97,91% vùng mã, 100% dòng và 100% hàm trong `src/` (đo bằng cargo-llvm-cov, chưa đo theo nhánh). `cargo test` không cần trọng số.
 - Schemathesis tại PR #66: 225 ca, không lỗi. Image chạy chỉ đọc, không mạng, không quyền.
 - `bash scripts/dev-task.sh gate` xanh với bộ lệnh Rust, phủ 90,28% dòng tại PR #66 khi không có trọng số (ngưỡng 85%). `cargo audit` sạch, có 6 mục miễn trừ kèm lý do trong `.cargo/audit.toml`.
@@ -16,18 +18,20 @@ Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi t�
 - `.github/rulesets/main.json` chép từ ruleset đang bật của `main`, GitHub không tự đọc tệp này.
 - `xt.py blueprint-status BLUEPRINT.md --run` chạy lại lệnh bằng chứng của từng mục đã tick.
 
-## Còn mở trước khi phục vụ thật
+## Tiếp theo
 
 - Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Còn đo tốc độ trên VPS ARM64 và xác nhận trong ứng dụng với dữ liệu được phép.
 - BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
 - Bỏ miễn trừ `zip` 2.6.1 khi `sherpa-onnx-sys` nâng lên `zip` 9.
 - Còn 6 MUST gồm BASE-GATE-009 (duyệt thay đổi cổng), PRF-API-001 (bắt buộc api-contract), BASE-REPO-006 (phát hành) và ba mục cần kiểm tiếp dưới đây. PR #43 thuộc Xgold.
 
-## Bàn giao 01/01/2027
+## Quyết định
 
 D-023. `xspeech smoke` từ chối danh mục thiếu giọng và báo lỗi khi bị giới hạn yêu cầu. Bản CLI mới chạy với máy chủ compact cục bộ, cả hai câu mẫu đều có 0 lỗi từ. Chưa thay tệp chạy trong thư mục cài đặt.
 
-PR #61 và #62 đã gộp. Đã thực hiện bốn thay đổi chủ dự án duyệt ngày 31/12/2026.
+## Bàn giao phiên
+
+PR #67 đã vào main tại `395ac20`. PR #61 và #62 đã gộp. Đã thực hiện bốn thay đổi chủ dự án duyệt ngày 31/12/2026.
 
 - BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Theo [chính sách Rust](https://rust-lang.org/policies/security/) ngày 01/01/2027, chỉ stable mới nhất nhận bản vá trong các bản ổn định. Không có cam kết 90 ngày cho từng bản. Cần thống nhất cách áp dụng tiêu chí vòng đời.
 - BASE-GATE-005. Job hằng tuần và chạy tay tải ba cấu hình vào cùng thư mục. Chạy cục bộ `cargo test --locked --features weights --test weights -- --test-threads=1` đạt 8/8. Sherpa cảnh báo bỏ qua U+032A khi thử giọng. Chưa chạy trên mọi PR. Đã chạy lại với `cargo test --locked --features weights,accelerated --test weights -- --test-threads=1` và thư mục CT2 riêng, đạt 9/9 trên CPU.

@@ -209,6 +209,12 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Speech"
+              },
+              "examples": {
+                "compact-vi": {"value": {"input": "Xin chào", "voice": "dl-bich-tinh"}},
+                "compact-en": {"value": {"input": "Good morning", "voice": "dl-nora-grant", "response_format": "wav"}},
+                "vais": {"value": {"input": "Xin chào", "voice": "vi-vais"}},
+                "kokoro": {"value": {"input": "Good morning", "voice": "af_heart"}}
               }
             }
           },
@@ -487,13 +493,17 @@
             "type": "string",
             "maxLength": 4000,
             "minLength": 1,
-            "title": "Input"
+            "title": "Input",
+            "description": "After trimming, include at least one letter or number. Control characters other than tab, CR and LF are rejected.",
+            "examples": ["Xin chào", "Good morning"]
           },
           "voice": {
             "type": "string",
             "maxLength": 80,
             "minLength": 1,
-            "title": "Voice"
+            "title": "Voice",
+            "description": "Choose a voice returned by GET /v1/audio/voices on this server. The installed profile determines the list. An unavailable voice returns 422 unknown_voice.",
+            "examples": ["dl-bich-tinh", "dl-nora-grant", "vi-vais", "af_heart"]
           },
           "speed": {
             "type": "number",
