@@ -105,6 +105,9 @@ impl Listener for TinyAsr {
         };
         let job = tinyasr::Transcription::new(model, code, tinyasr::DEFAULT_BEAM);
         let mut job = job.or(Err(Error::Failed("TinyASR rejected the request")))?;
+        if language == Language::En && samples.len() <= 32_000 {
+            job.prefer_short_speech();
+        }
         job.push(samples);
         job.finish();
         // Times are good to 40 ms. Two decimals keep the JSON readable.

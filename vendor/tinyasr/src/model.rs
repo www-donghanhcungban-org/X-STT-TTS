@@ -2211,6 +2211,7 @@ impl Model {
 
     fn beam_tdt(
         &self,
+        prefer_speech: bool,
         dur: &Linear,
         enc: &[f32],
         t: usize,
@@ -2350,15 +2351,27 @@ impl Model {
                 h.logp += cg.finalize(h.ctx);
             }
         }
-        Model::best(&done)
+        Model::best(&done, prefer_speech)
     }
 
     fn start_beam(&self, lang: usize) -> Vec<Hyp> {
         vec![Hyp { dec: Decoding::new(self, lang), logp: 0.0, toks: Vec::new(), pending: false, ctx: 0 }]
     }
 
-    fn best(hyps: &[Hyp]) -> Vec<Token> {
-        hyps.iter().max_by(|a, b| a.logp.total_cmp(&b.logp)).map(|h| h.toks.clone()).unwrap_or_default()
+    // X-Speech: only allow a competing transcript within four natural log units of blank.
+    fn best(hyps: &[Hyp], prefer_speech: bool) -> Vec<Token> {
+        let Some(top) = hyps.iter().max_by(|a, b| a.logp.total_cmp(&b.logp)) else {
+            return Vec::new();
+        };
+        if prefer_speech && top.toks.is_empty() {
+            if let Some(next) = hyps.iter().filter(|h| !h.toks.is_empty())
+                .max_by(|a, b| a.logp.total_cmp(&b.logp)) {
+                if top.logp - next.logp <= 4.0 {
+                    return next.toks.clone();
+                }
+            }
+        }
+        top.toks.clone()
     }
 
     /// TDT greedy (tdt_decode.py): after a token or blank the frame pointer moves on by the predicted duration (a blank
@@ -2409,7 +2422,7 @@ impl Model {
     /// results either way.
     pub fn full(&self, audio: &[f32], lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>) -> Vec<Token> {
         match self.encode_audio(audio, lang) {
-            Some((enc, te)) => self.search(&enc, te, lang, beam, serial_dec, ctx),
+            Some((enc, te)) => self.search(&enc, te, lang, beam, serial_dec, ctx, false),
             None => Vec::new(),
         }
     }
@@ -2425,11 +2438,11 @@ impl Model {
     }
 
     /// The decoding of an encoder output (`te` frames): beam search, or greedy for `beam` 1.
-    pub fn search(&self, enc: &[f32], te: usize, lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>) -> Vec<Token> {
+    pub fn search(&self, enc: &[f32], te: usize, lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>, prefer_speech: bool) -> Vec<Token> {
         let search = || {
             if beam > 1 {
                 if let Some(dur) = &self.dur {
-                    return self.beam_tdt(dur, enc, te, lang, beam, ctx);
+                    return self.beam_tdt(prefer_speech, dur, enc, te, lang, beam, ctx);
                 }
                 let mut hyps = self.start_beam(lang);
                 self.beam_rnnt(enc, te, lang, &mut hyps, 0, beam, ctx);
@@ -2438,7 +2451,7 @@ impl Model {
                         h.logp += cg.finalize(h.ctx);
                     }
                 }
-                return Model::best(&hyps);
+                return Model::best(&hyps, prefer_speech);
             }
             let mut dec = Decoding::new(self, lang);
             self.greedy(enc, te, lang, &mut dec, 0)

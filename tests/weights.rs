@@ -232,3 +232,21 @@ fn ctranslate2_replaces_whisper() {
     assert!(error("/nowhere", false).contains("model.bin"));
     assert!(error(&folder, true).contains("cannot load"), "this build has no CUDA");
 }
+
+#[test]
+fn compact_recovers_isolated_english_without_transcribing_silence_or_tones() {
+    let engine = compact();
+    for word in ["apple", "paper", "school"] {
+        let speech = engine.speak(word, "dl-nora-grant", Format::Mp3, 1.0).unwrap();
+        assert_eq!(heard(engine, &speech, Language::En, "tinyasr", word), "en");
+    }
+    let tone = (0..16_000)
+        .map(|i| (12_000.0 * (std::f32::consts::TAU * 440.0 * i as f32 / 16_000.0).sin()) as i16)
+        .flat_map(i16::to_le_bytes)
+        .collect();
+    for samples in [vec![0; 8_000], vec![0; 64_000], tone] {
+        let wav = audio::encode(samples, 16_000, Format::Wav, 1.0).unwrap();
+        let result = engine.transcribe(&wav, Language::En, "tinyasr").unwrap();
+        assert!(result.text.is_empty() && result.words.is_empty());
+    }
+}
