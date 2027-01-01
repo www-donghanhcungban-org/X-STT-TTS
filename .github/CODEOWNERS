@@ -2,7 +2,9 @@
 /.github/                        @www-donghanhcungban-org @donghanhcungban
 /.husky/                         @www-donghanhcungban-org @donghanhcungban
 /.claude/hooks/                  @www-donghanhcungban-org @donghanhcungban
-/.claude/settings.json           @www-donghanhcungban-org @donghanhcungban
+/.claude/settings*.json          @www-donghanhcungban-org @donghanhcungban
+/copy-framework.sh               @www-donghanhcungban-org @donghanhcungban
+/.xtemplates/harness.sha256.json @www-donghanhcungban-org @donghanhcungban
 /.xtemplates/scripts/            @www-donghanhcungban-org @donghanhcungban
 /scripts/                        @www-donghanhcungban-org @donghanhcungban
 /xt.yaml                         @www-donghanhcungban-org @donghanhcungban
@@ -19,5 +21,5 @@
 /tsconfig*.json                  @www-donghanhcungban-org @donghanhcungban
 /pyproject.toml                  @www-donghanhcungban-org @donghanhcungban
 /.pre-commit-config.yaml         @www-donghanhcungban-org @donghanhcungban
-/archive/xgold/supabase/         @www-donghanhcungban-org @donghanhcungban
+/archive/xgold/                  @www-donghanhcungban-org @donghanhcungban
 /docs/framework/                 @www-donghanhcungban-org @donghanhcungban
