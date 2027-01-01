@@ -2,7 +2,7 @@
 
 ## Đang làm
 
-Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi tên từ X-STT-TTS sang X-Speech qua PR 60: một tệp chạy `xspeech`, ba cấu hình `compact` (mặc định), `bilingual`, `vi-cpu`. API, biến môi trường, tên mô hình và giọng giữ nguyên. Chưa triển khai production. Xgold nằm trong archive/xgold, không có thao tác CSDL.
+Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi tên từ X-STT-TTS sang X-Speech qua PR 60: một tệp chạy `xspeech`, ba cấu hình `compact` (mặc định), `bilingual`, `vi-cpu`. API, biến môi trường, tên mô hình và giọng giữ nguyên. Đã nghiệm thu bản compact trên VPS ARM64. Xem GO-NO-GO.md và trạng thái triển khai thực tế trước khi chuyển lưu lượng. Xgold nằm trong archive/xgold, không có thao tác CSDL.
 
 Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồng, phụ thuộc và cổng phát hành. OpenAPI có ví dụ theo giọng đang cài, Schemathesis đạt 242/242 ca và không còn cảnh báo với seed 1.
 
@@ -24,7 +24,7 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 - Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Đã đo [compact trên VPS ARM64](docs/research/models.md) với câu tự tạo. Còn xác nhận trên dữ liệu ứng dụng được phép.
 - BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
-- Còn BASE-DEP-003 về tiêu chí 90 ngày. Đã kiểm tag có chú thích v0.2.0 tại 3524b95 ở bản clone phát hành. Chưa đẩy tag lên GitHub.
+- D-026 áp dụng riêng Rust. Bản ghim và tag v0.2.0 khớp stable 1.101.0 ngày 01/01/2027. Đã kiểm tag có chú thích v0.2.0 tại 3524b95 ở bản clone phát hành. Khi công bố, xác nhận lại SHA của tag trên GitHub.
 - T-004 và T-005 đạt trên nhánh PR #72 tại 0896ddf. Hook .husky hoạt động ở bản clone này, scripts/test-ci-checks.sh trả 0. Cả commits và [weights](https://github.com/www-donghanhcungban-org/X-Speech/actions/runs/53090465879/job/164400569047) đều SUCCESS.
 
 ## Quyết định
@@ -35,7 +35,7 @@ D-023. `xspeech smoke` từ chối danh mục thiếu giọng và báo lỗi khi
 
 PR #67 đã vào main tại `395ac20`. PR #61 và #62 đã gộp. Đã thực hiện bốn thay đổi chủ dự án duyệt ngày 31/12/2026.
 
-- BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Theo [chính sách Rust](https://rust-lang.org/policies/security/) ngày 01/01/2027, chỉ stable mới nhất nhận bản vá trong các bản ổn định. Không có cam kết 90 ngày cho từng bản. Cần thống nhất cách áp dụng tiêu chí vòng đời.
+- BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Theo [chính sách Rust](https://rust-lang.org/policies/security/) ngày 01/01/2027, chỉ stable mới nhất nhận bản vá trong các bản ổn định. Không có cam kết 90 ngày cho từng bản. Chủ dự án đã duyệt D-026. Đối chiếu lại tag ngay trước phát hành.
 - BASE-GATE-005. Job hằng tuần và chạy tay tải ba cấu hình vào cùng thư mục. Chạy cục bộ `cargo test --locked --features weights --test weights -- --test-threads=1` đạt 8/8. Sherpa cảnh báo bỏ qua U+032A khi thử giọng. PR #72 đã bỏ điều kiện loại trừ pull_request. Đã chạy lại với `cargo test --locked --features weights,accelerated --test weights -- --test-threads=1` và thư mục CT2 riêng, đạt 9/9 trên CPU.
 - BASE-REPO-005. Hook commit-msg dùng chung quy tắc với CI, cách bật trong CONTRIBUTING.md. Từng bản clone cần bật hook.
 - BASE-DEP-004. Đã loại ZIP 2 khỏi Cargo.lock. Danh sách miễn trừ trống. CI tiếp tục kiểm tra hạn và kiểm toán trên PR và hằng tuần.

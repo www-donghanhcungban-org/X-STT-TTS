@@ -18,5 +18,5 @@ Không phát hành công khai, dùng dữ liệu thật hay thay quyền khi ch�
 - [x] `T-006` PRF-API-001 và BASE-GATE-009 bảo vệ hợp đồng và đường dẫn cổng (files: .github/rulesets/, .github/CODEOWNERS) — Gate: `gh api repos/{owner}/{repo}/rules/branches/main --jq 'any(.[]; .parameters.require_code_owner_review == true) and any(.[]; any(.parameters.required_status_checks[]?; .context == "api-contract"))' | grep -Fx true`
 - [x] `T-007` Kiểm thử bản cài CPU và GPU tùy chọn trên máy cá nhân (files: docs/ops/local-server.md) — Gate: `bash scripts/test-local.sh`
 - [x] `T-008` Đo trên VPS ARM64 được phép và xác nhận ứng dụng (files: docs/research/models.md) — Gate: `test "$(uname -m)" = aarch64 && xspeech smoke`
-- [ ] `T-009` BASE-DEP-003 đối chiếu chính sách Rust và tiêu chí 90 ngày (files: BLUEPRINT.md) — Gate: `python3 .xtemplates/scripts/xt.py blueprint-status BLUEPRINT.md --run --strict`
-- [ ] `T-010` BASE-REPO-006 chỉ gắn tag sau duyệt phát hành, kiểm lại GO/NO-GO (files: GO-NO-GO.md) — Gate: `python3 .xtemplates/scripts/xt.py blueprint-status BLUEPRINT.md --strict`
+- [x] `T-009` BASE-DEP-003 đối chiếu chính sách Rust và tiêu chí 90 ngày (files: BLUEPRINT.md) — Gate: `python3 .xtemplates/scripts/xt.py blueprint-status BLUEPRINT.md --run --strict`
+- [x] `T-010` BASE-REPO-006 chỉ gắn tag sau duyệt phát hành, kiểm lại GO/NO-GO (files: GO-NO-GO.md) — Gate: `python3 .xtemplates/scripts/xt.py blueprint-status BLUEPRINT.md --strict`

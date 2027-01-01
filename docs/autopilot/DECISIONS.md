@@ -177,6 +177,13 @@
 - Lý do (tiêu chí chất lượng cuối): 9/9 ca trọng số đạt, audit 264 gói không miễn trừ. Bản 2.0.4 từng không phát âm VITS Việt.
 - Đường lùi: Bỏ patch khi upstream qua bộ trọng số và audit.
 
+### D-026 · 2027-01-01T11:16:26+00:00 · Áp dụng BASE-DEP-003 cho Rust khi không có cam kết hỗ trợ 90 ngày thế nào?
+
+- Phương án: (1) Duy trì điều kiện 90 ngày cho mọi ngôn ngữ · (2) Riêng Rust phải ghim đúng stable mới nhất, kiểm hằng tuần và chặn phát hành khi không xác minh được hoặc sai phiên bản
+- Chọn: Riêng Rust phải ghim đúng stable mới nhất, kiểm hằng tuần và chặn phát hành khi không xác minh được hoặc sai phiên bản
+- Lý do (tiêu chí chất lượng cuối): Chủ dự án duyệt ngày 01/01/2027. Theo https://rust-lang.org/policies/security/ chỉ stable mới nhất nhận cập nhật bảo mật trong các bản ổn định. Giữ nguyên cargo audit và kiểm toán CI.
+- Đường lùi: Khôi phục tiêu chí 90 ngày cho Rust và chặn phát hành khi chưa có bằng chứng.
+
 ### D-027 · 2027-01-01T11:31:39+00:00 · Xử lý TinyASR trả rỗng trên từ tiếng Anh ngắn thế nào?
 
 - Phương án: (1) Hạ ngưỡng VAD hoặc thêm đệm · (2) Chỉ xét ứng viên kế tiếp khi giả thuyết rỗng thắng sát điểm và có tiếng nói rõ

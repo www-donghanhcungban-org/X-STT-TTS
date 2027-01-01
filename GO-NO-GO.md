@@ -14,18 +14,20 @@
 | Dự phòng | PASS · real-path | CTranslate2 không tải được trong một lượt khởi động, dịch vụ tự chạy CPU, cả hai adapter hoạt động. Lượt sau dùng được GPU |
 | Kiểm thử PR | PASS · PR #72 tại 0896ddf | [weights](https://github.com/www-donghanhcungban-org/X-Speech/actions/runs/53090465879/job/164400569047) và commits đều đạt. Bản clone đã bật .husky và qua scripts/test-ci-checks.sh |
 | Bảo vệ main | PASS | Ruleset 22365306 bắt buộc duyệt của chủ mã và 14 kiểm tra, gồm api-contract. T-006 đạt sau PR #72. |
-| Blueprint | FAIL · BLOCKER | `python3 .xtemplates/scripts/xt.py blueprint-status BLUEPRINT.md --strict` còn 1 MUST |
+| Blueprint | PASS | `python3 .xtemplates/scripts/xt.py blueprint-status BLUEPRINT.md --strict` đạt 68 MUST, miễn 6, còn 0 mục mở |
 | Môi trường đích | PASS · mẫu tự tạo | [VPS ARM64 và adapter DHCB](docs/research/models.md), 0/23 lỗi từ qua smoke. Chưa đo trên dữ liệu học viên. |
-| Phiên bản | PASS · cục bộ | Tag có chú thích v0.2.0 trỏ tới 3524b95, khớp Cargo.toml. Chưa công bố tag. |
+| Phiên bản | PASS · cục bộ | Tag có chú thích v0.2.0 trỏ tới 3524b95, khớp Cargo.toml. Đối chiếu lại tag trước khi công bố. |
 
-## 3. Việc chặn phát hành
+## 3. Điều kiện phát hành
 
-- BASE-DEP-003 cần xác nhận chính sách hỗ trợ của Rust và tiêu chí 90 ngày.
+- Chủ dự án duyệt ngoại lệ riêng cho Rust tại [D-026](docs/autopilot/DECISIONS.md). Ngày 01/01/2027, bản ghim của tag và stable cùng là 1.101.0. Kiểm toán 264 gói và kiểm giấy phép đều đạt.
+- Chạy [kiểm tra trước phát hành](docs/ops/RUNBOOK.md) mỗi lần công bố. Dừng nếu không xác minh được stable, sai bản vá hoặc kiểm toán thất bại.
+- Đã thử start, restart, rollback và xác thực trên loopback. Khi kiểm tra sau triển khai thất bại, dừng dịch vụ mới và thu hồi cấu hình khởi động, giữ nguyên ứng dụng cũ.
 
 ## 4. Kết luận
 
-NO-GO cho phát hành công khai. Chạy lại kiểm tra phát hành trên commit ứng viên sau khi xử lý các mục trên.
+GO cho mã nguồn v0.2.0 và dịch vụ compact nội bộ qua loopback trên VPS ARM64. Trọng số tải riêng. Kết quả mẫu tổng hợp không xác nhận độ chính xác trên giọng học viên. Việc chuyển lưu lượng của từng ứng dụng theo điều kiện nghiệm thu của ứng dụng đó.
 
-## 5. Ký
+## 5. Phê duyệt
 
-Chưa có chữ ký phát hành.
+Chủ dự án yêu cầu phát hành, triển khai production và duyệt điều kiện Rust riêng ngày 01/01/2027.
