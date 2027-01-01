@@ -57,15 +57,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if id.is_empty() || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-') {
             return Err("Invalid fixture ID".into());
         }
-        let data = std::fs::read(Path::new(dir).join(format!("{id}.{ext}")))?;
+        let data = std::fs::read(Path::new(dir).join(format!("{id}.{ext}")))
+            .map_err(|e| format!("Cannot read fixture {id}: {e}"))?;
         let samples = louder(if ext == "pcm" {
             let (pairs, rest) = data.as_chunks::<2>();
             if pairs.is_empty() || !rest.is_empty() {
-                return Err("Invalid PCM".into());
+                return Err(format!("Invalid PCM in fixture {id}").into());
             }
             pairs.iter().map(|b| f32::from(i16::from_le_bytes(*b)) / 32768.).collect()
         } else {
-            audio::decode(&data).map_err(|_| "Cannot decode fixture")?
+            audio::decode(&data).map_err(|_| format!("Cannot decode fixture {id}"))?
         });
         let (wide, alternatives) =
             if samples.len() <= 32000 { decode(&model, &samples, 12, false)? } else { Default::default() };
