@@ -24,7 +24,8 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 - Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Còn đo tốc độ trên VPS ARM64 và xác nhận trong ứng dụng với dữ liệu được phép.
 - BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
-- Còn 6 MUST gồm BASE-GATE-009 (duyệt thay đổi cổng), PRF-API-001 (bắt buộc api-contract), BASE-REPO-006 (phát hành) và ba mục cần kiểm tiếp dưới đây. PR #43 thuộc Xgold.
+- Còn 4 MUST. BASE-GATE-009 và PRF-API-001 cần áp dụng ruleset trên GitHub, BASE-DEP-003 cần xử lý tiêu chí 90 ngày và BASE-REPO-006 cần duyệt phát hành.
+- T-004 và T-005 đạt trên nhánh PR #72 tại 0896ddf. Hook .husky hoạt động ở bản clone này, scripts/test-ci-checks.sh trả 0. Cả commits và [weights](https://github.com/www-donghanhcungban-org/X-Speech/actions/runs/53090465879/job/164400569047) đều SUCCESS.
 
 ## Quyết định
 
@@ -35,11 +36,11 @@ D-023. `xspeech smoke` từ chối danh mục thiếu giọng và báo lỗi khi
 PR #67 đã vào main tại `395ac20`. PR #61 và #62 đã gộp. Đã thực hiện bốn thay đổi chủ dự án duyệt ngày 31/12/2026.
 
 - BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Theo [chính sách Rust](https://rust-lang.org/policies/security/) ngày 01/01/2027, chỉ stable mới nhất nhận bản vá trong các bản ổn định. Không có cam kết 90 ngày cho từng bản. Cần thống nhất cách áp dụng tiêu chí vòng đời.
-- BASE-GATE-005. Job hằng tuần và chạy tay tải ba cấu hình vào cùng thư mục. Chạy cục bộ `cargo test --locked --features weights --test weights -- --test-threads=1` đạt 8/8. Sherpa cảnh báo bỏ qua U+032A khi thử giọng. Chưa chạy trên mọi PR. Đã chạy lại với `cargo test --locked --features weights,accelerated --test weights -- --test-threads=1` và thư mục CT2 riêng, đạt 9/9 trên CPU.
+- BASE-GATE-005. Job hằng tuần và chạy tay tải ba cấu hình vào cùng thư mục. Chạy cục bộ `cargo test --locked --features weights --test weights -- --test-threads=1` đạt 8/8. Sherpa cảnh báo bỏ qua U+032A khi thử giọng. PR #72 đã bỏ điều kiện loại trừ pull_request. Đã chạy lại với `cargo test --locked --features weights,accelerated --test weights -- --test-threads=1` và thư mục CT2 riêng, đạt 9/9 trên CPU.
 - BASE-REPO-005. Hook commit-msg dùng chung quy tắc với CI, cách bật trong CONTRIBUTING.md. Từng bản clone cần bật hook.
 - BASE-DEP-004. Đã loại ZIP 2 khỏi Cargo.lock. Danh sách miễn trừ trống. CI tiếp tục kiểm tra hạn và kiểm toán trên PR và hằng tuần.
 
-Chủ dự án còn thêm api-contract, commits, image-scan, licenses vào ruleset main và chép lại .github/rulesets/main.json. PR #64 và #66 bổ sung kiểm thử. PR #65 chuyển sang tự xử lý qua `pr next` và `merge-check`, không bật auto-merge GitHub.
+PR #71 đã cập nhật tệp ruleset. GitHub vẫn thiếu api-contract, weights, commits, image-scan, licenses và duyệt của chủ mã. PR #64 và #66 bổ sung kiểm thử. PR #65 chuyển sang tự xử lý qua `pr next` và `merge-check`, không bật auto-merge GitHub.
 
 ### Kiểm tra lại ngày 01/01/2027
 

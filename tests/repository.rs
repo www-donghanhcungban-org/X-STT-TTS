@@ -106,3 +106,17 @@ fn certificates_are_always_checked() {
         }
     }
 }
+
+#[test]
+fn gate_changes_need_a_current_owner_review() {
+    let owners = read(".github/CODEOWNERS");
+    for path in ["/.github/", "/archive/xgold/", "/.claude/settings*.json", "/.husky/", "/scripts/"] {
+        let line = owners.lines().find(|line| line.split_whitespace().next() == Some(path));
+        assert!(line.is_some_and(|line| line.split_whitespace().skip(1).count() >= 2), "{path}");
+    }
+    let policy: serde_json::Value = serde_json::from_str(&read(".github/rulesets/main.json")).unwrap();
+    let review = policy["rules"].as_array().unwrap().iter().find(|r| r["type"] == "pull_request").unwrap();
+    for field in ["require_code_owner_review", "dismiss_stale_reviews_on_push"] {
+        assert_eq!(review["parameters"][field], true, "{field}");
+    }
+}
