@@ -43,7 +43,7 @@ Caddy tự xin chứng chỉ HTTPS. Mỗi VPS có khóa riêng trong `.env.speec
 
 ## Chạy trực tiếp, không dùng Docker
 
-Máy chủ là một tệp chạy viết bằng Rust. Cần Rust 1.89 trở lên, trình biên dịch C++, curl và FFmpeg có libmp3lame, libopus. CI dịch và chạy ca thử trên Linux x86-64 và ARM64. Tốc độ mới đo trên x86-64.
+Máy chủ là một tệp chạy viết bằng Rust. Cần Rust 1.89 trở lên, trình biên dịch C++, curl và FFmpeg có libmp3lame, libopus. CI dịch và chạy ca thử trên Linux x86-64 và ARM64. Xem [phép đo trên x86-64 và ARM64](docs/research/models.md).
 
 ```bash
 bash scripts/fetch-sherpa.sh

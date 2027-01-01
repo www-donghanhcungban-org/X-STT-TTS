@@ -238,3 +238,14 @@ Cột phần cứng là hướng thử nghiệm. Các dòng không ghi đã ch�
 2. Giữ nguyên tệp qua các model. Ghi CPU, GPU, số luồng, kiểu số, phiên bản model, thời gian nạp lần đầu, RAM/VRAM đỉnh. Đo nhiều lượt sau khởi động ở tải 1, 2 và 4, báo cả lỗi 429 và timeout. So WER, CER, chèn lời trên im lặng và trễ mốc phụ đề. Script hiện tính khoảng cách chỉnh sửa theo đơn vị cách nhau bằng khoảng trắng, giữ dấu Việt và chữ số. Chưa tính CER hay chuẩn hóa số thành chữ.
 3. Thử TTS bằng cùng nội dung và mức âm lượng. Xáo thứ tự, giấu tên model, nghe chấm 1–5 cho độ rõ, tự nhiên và nhất quán. Ghi riêng lỗi mất từ, đồng âm, sai dấu, tiếng nổ và nhịp nghỉ. Lặp nhiều lần vì audio sinh lại có thể khác nhau. Không chọn bằng tần số lấy mẫu hoặc WER vòng kín.
 4. Chỉ đổi provider khi vượt kiểm tra quyền và hơn bản hiện hành trên tiêu chí của từng ứng dụng. Khi chưa đạt, giữ bản cũ và không tự gửi bản ghi ra ngoài.
+
+## Đo compact trên VPS ARM64
+
+Ngày 01/01/2027, image ARM64 từ `3524b95` trên Oracle Linux 9, Podman rootless, giới hạn tiến trình trên hai lõi, 3 GiB RAM, một yêu cầu cùng lúc, một luồng suy luận. Đã đối chiếu SHA-256 của tám tệp compact. Dịch vụ chỉ nghe qua loopback. Chạy `xspeech smoke` một lượt với hai câu tự tạo, không tính thời gian khởi động.
+
+| Ngôn ngữ | Giọng | Âm thanh (s) | Tổng hợp (s) | Nhận dạng (s) | Lỗi từ |
+|---|---|---:|---:|---:|---:|
+| Việt | dl-bich-tinh | 3,024 | 1,720 | 0,393 | 0/12 |
+| Anh | dl-nora-grant | 4,944 | 2,403 | 0,344 | 0/11 |
+
+Qua [adapter DHCB](../../examples/dhcb.mjs), gọi `generateAudio` rồi gửi MP3 vào `transcribeAudio`. Tiếng Việt mất 2.049 ms và 434 ms, tiếng Anh 2.398 ms và 341 ms. Hai câu đều được nhận dạng đúng khi bỏ qua dấu câu và chữ hoa. Truy vấn danh sách mô hình thiếu khóa trả HTTP 401. Lượt thử không dùng dữ liệu học viên. Mẫu quá nhỏ để ước lượng p95 hay độ chính xác trên giọng người thật.

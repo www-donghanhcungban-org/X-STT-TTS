@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi
 
-Bản cài cá nhân trên Linux, chỉ nghe loopback. Chưa cho phép phát hành công khai hoặc đưa dữ liệu học viên vào dịch vụ. Phiên bản lấy từ Cargo.toml. Các tag trước thuộc Xgold.
+Ứng viên 3524b95 dùng compact trên Linux, chỉ nghe loopback. Chưa đưa dữ liệu học viên vào dịch vụ. Phiên bản lấy từ Cargo.toml. Các tag trước thuộc Xgold.
 
 ## 2. Bằng chứng
 
@@ -14,13 +14,13 @@ Bản cài cá nhân trên Linux, chỉ nghe loopback. Chưa cho phép phát hà
 | Dự phòng | PASS · real-path | CTranslate2 không tải được trong một lượt khởi động, dịch vụ tự chạy CPU, cả hai adapter hoạt động. Lượt sau dùng được GPU |
 | Kiểm thử PR | PASS · PR #72 tại 0896ddf | [weights](https://github.com/www-donghanhcungban-org/X-Speech/actions/runs/53090465879/job/164400569047) và commits đều đạt. Bản clone đã bật .husky và qua scripts/test-ci-checks.sh |
 | Bảo vệ main | PASS | Ruleset 22365306 bắt buộc duyệt của chủ mã và 14 kiểm tra, gồm api-contract. T-006 đạt sau PR #72. |
-| Blueprint | FAIL · BLOCKER | `python3 .xtemplates/scripts/xt.py blueprint-status BLUEPRINT.md --strict` còn 2 MUST |
-| Môi trường đích | Chưa đo | Cần đo VPS ARM64, xác nhận chất lượng theo dữ liệu được phép và kiểm quyền từng bộ giọng trước khi đưa vào sử dụng |
+| Blueprint | FAIL · BLOCKER | `python3 .xtemplates/scripts/xt.py blueprint-status BLUEPRINT.md --strict` còn 1 MUST |
+| Môi trường đích | PASS · mẫu tự tạo | [VPS ARM64 và adapter DHCB](docs/research/models.md), 0/23 lỗi từ qua smoke. Chưa đo trên dữ liệu học viên. |
+| Phiên bản | PASS · cục bộ | Tag có chú thích v0.2.0 trỏ tới 3524b95, khớp Cargo.toml. Chưa công bố tag. |
 
 ## 3. Việc chặn phát hành
 
 - BASE-DEP-003 cần xác nhận chính sách hỗ trợ của Rust và tiêu chí 90 ngày.
-- BASE-REPO-006 cần tag có chú thích khớp phiên bản và duyệt phát hành.
 
 ## 4. Kết luận
 
