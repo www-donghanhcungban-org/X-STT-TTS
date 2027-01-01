@@ -26,3 +26,46 @@ Thử ngoại tuyến trên 12.859 đoạn tối đa 2 giây với độ rộng 
 | 1.151 câu truyện | 467 | 468 | 0 | 0 | 10,58% | 10,56% |
 
 **Chưa triển khai ứng viên.** Có thêm 1.234 mẫu đúng và mất 25 mẫu đúng. Trong 148 mục từ ngoài danh sách, số lần trả nhầm một từ trong danh sách tăng từ 5 lên 12. Phép đo này cảnh báo rủi ro thiên lệch từ điển. Cần đánh giá riêng ca đọc sai từ đích và đo p95 trên ARM64 trước khi cân nhắc áp dụng.
+
+## D-028 · Xếp hạng lại có điều kiện, 01/01/2027
+
+Tham khảo [Lin và cộng sự, Interspeech 2025](https://arxiv.org/abs/2505.23077) về điều kiện kích hoạt ưu tiên ngữ cảnh và [Goel và Byrne](https://www.sciencedirect.com/science/article/pii/S0885230800901384) về chọn giả thuyết theo rủi ro. Thử nghiệm này dùng quy tắc đơn giản trên các phương án có sẵn của TinyASR. Các ngưỡng là lựa chọn thực nghiệm của X-Speech. Chưa huấn luyện mô hình mới.
+
+```sh
+python3 test_rerank.py
+python3 rerank.py results.csv beam12.jsonl dictionary.txt cmu.dict replay.csv
+python3 compare.py manifest.csv results.csv replay.csv
+```
+
+Chép compare.py, rerank.py và test_rerank.py từ examples/stt-quality vào bản sao thư mục dữ liệu riêng rồi chạy tại đó. Mỗi dòng JSONL có `id`, `wide` (kết quả tìm kiếm độ rộng 12) và `alternatives` (tối đa 12 cặp gồm điểm log tự nhiên và văn bản, kể cả đường rỗng). Tệp này lấy từ phép đo có ghi lại giả thuyết cuối ngay trước khi chọn đường thắng của bộ giải mã. Máy chủ production không xuất các điểm này. Danh sách rỗng giữ nguyên bản chép, dùng cho đoạn trên 2 giây, nhiều lượt nói hoặc thiếu bằng chứng giọng nói theo D-027. Chỉ nạp tệp thử nội bộ tin cậy.
+
+`dictionary.txt` có một mục từ DHCB mỗi dòng. Dùng [CMUdict tại 7479086](https://github.com/cmusphinx/cmudict/tree/74790861f652b15e4ac49015a90074ad62a27690) làm danh sách từ tiếng Anh bổ sung. Chỉ dùng chính tả của mục từ. Từ điển này không đánh giá chất lượng phát âm. Không lấy đáp án để chọn danh sách theo mẫu. Hàm chọn chỉ nhận đầu ra, giả thuyết và hai từ điển. Kết quả là văn bản chuẩn hóa để chấm, không gồm dấu câu hay mốc thời gian.
+
+- Giữ bản gốc nếu khớp từ điển DHCB hoặc CMUdict, có chữ số hoặc ngắn hơn ba ký tự. Với đầu ra rỗng, chỉ giữ phương án có chữ của lượt tìm rộng khi nằm trong từ điển và chênh tối đa 4 điểm log so với đường thắng.
+- Với bản gốc có chữ, so với đường có chữ tốt nhất. Chỉ cân nhắc mục từ dài ít nhất 75% bản gốc, chênh tối đa 4 điểm log. Nếu thay chữ đầu thì khoảng cách chỉnh sửa ký tự không được vượt một.
+- Gộp các cách viết giống nhau sau chuẩn hóa bằng điểm cao nhất. Nếu hai ứng viên hợp lệ nhất cách nhau dưới 1 điểm log thì giữ bản gốc. Chênh lệch điểm log không phải xác suất đã hiệu chuẩn.
+
+| Phương án trên 15.000 mẫu | Đúng | Rỗng | WER | Mất mẫu đúng | Nhầm vào danh sách trên 148 mẫu ngoài |
+|---|---:|---:|---:|---:|---:|
+| b524ddd | 8.951 | 676 | 24,24% | 0 | 5 |
+| Giữ độ rộng 4 và xếp hạng lại có bảo vệ | 9.228 | 676 | 23,20% | 0 | 5 |
+| Chỉ tăng độ rộng lên 12 cho đoạn ngắn | 9.064 | 266 | 24,20% | 66 | 4 |
+| Ưu tiên từ điển như lượt thử đầu | 10.160 | 266 | 19,66% | 25 | 12 |
+| Thử giới hạn chênh điểm ở 2 với từ CMUdict và cấm rút ngắn | 9.808 | 435 | 21,00% | 0 | 5 |
+| Giữ nguyên mọi từ đã có trong CMUdict (bản cuối) | 9.720 | 435 | 21,28% | 0 | 5 |
+
+Đã xem lỗi trên bộ 15.000 khi thiết kế điều kiện. Kết quả trên bộ này là kiểm thử hồi quy. So với b524ddd, 709 mẫu sai có chữ và 60 mẫu rỗng chuyển thành đúng. Trong 241 mẫu từ rỗng thành có chữ, 181 mẫu còn sai. Không dùng kết quả này để chấm phát âm tự động.
+
+### Kiểm tra ngoài bộ chính
+
+Đo thêm bằng bộ giải mã cục bộ trên cùng PCM cho mỗi phương án. Nhóm đầu có 508 MP3 công khai trong thư mục pronunciations của DHCB, bốn bản cho mỗi từ, không trùng mã băm với bộ chính. Hai nhóm sau lấy từ tiếng Anh xuất hiện ít nhất hai lần trong thư viện truyện, dài 4–14 chữ cái, loại mục từ đã có trong bộ chính hoặc từ điển DHCB. Sắp theo SHA-256 của từ rồi lấy hai nhóm liên tiếp, mỗi nhóm 250 từ đọc bằng hai giọng Flite. Đã xem hai nhóm đầu trước khi quyết định giữ mọi từ CMUdict. Nhóm cuối dùng để kiểm tra sau quyết định đó.
+
+| Mẫu | Đúng gốc | Đúng ưu tiên cũ | Đúng bản cuối | Đúng gốc bị mất ở bản cuối | Nhầm vào danh sách, gốc → cuối |
+|---|---:|---:|---:|---:|---:|
+| 508 MP3 phát âm DHCB | 444 | 459 | 455 | 0 | Không áp dụng |
+| 500 ngoài danh sách, SLT và RMS | 287 | 256 | 288 | 0 | 43 → 55 |
+| 500 ngoài danh sách, AWB và KAL | 226 | 191 | 230 | 1 | 33 → 46 |
+
+Trong nhóm cuối, cách ưu tiên cũ làm mất 38 kết quả đúng và có 104 lần nhầm vào danh sách. Bản cuối giảm hai loại lỗi này nhưng vẫn làm tăng số lần nhầm vào danh sách so với máy chủ. Các lượt đọc cùng từ có liên quan với nhau. Không coi 500 lượt là 500 từ độc lập. Không đánh đồng nhầm vào danh sách với xác suất chấm nhầm một đáp án cụ thể.
+
+**Giữ b524ddd trên máy chủ.** Chưa đạt điều kiện an toàn ngoài danh sách, chưa có phép đo p95 ARM64 cho ứng viên hoặc giọng học viên được phép sử dụng. Đề xuất tiếp theo là thử hiển thị phương án thay thế riêng cho người kiểm tra và đo nhầm lẫn giữa các cặp từ gần âm, giữ nguyên bản chép dùng chấm điểm.

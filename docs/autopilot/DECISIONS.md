@@ -190,3 +190,10 @@
 - Chọn: Chỉ xét ứng viên kế tiếp khi giả thuyết rỗng thắng sát điểm và có tiếng nói rõ
 - Lý do (tiêu chí chất lượng cuối): Trong 400 mục từ, 202 rỗng dù ba khung mạnh nhất đều trên 0,97. Đệm còn 174 rỗng. Giới hạn chênh log 4 và bốn khung liên tiếp từ 0,95 trên một đoạn tiếng Anh tối đa 2 giây còn 16 rỗng. Không đưa đáp án vào mô hình.
 - Đường lùi: Bỏ lời gọi prefer_short_speech và hoàn nguyên bản vá TinyASR.
+
+### D-028 · 2027-01-01T13:44:59+00:00 · Áp dụng ưu tiên từ điển thế nào khi có nguy cơ sửa sai từ đúng?
+
+- Phương án: (1) Luôn chọn từ trong danh sách nếu sát điểm · (2) Bảo vệ từ hợp lệ, xét phương án cạnh tranh và kiểm tra trên mẫu ngoài danh sách
+- Chọn: Bảo vệ từ hợp lệ, xét phương án cạnh tranh và kiểm tra trên mẫu ngoài danh sách
+- Lý do (tiêu chí chất lượng cuối): Phép thử cũ mất 25 kết quả đúng. Thử ngoại tuyến có bảo vệ giữ cả 8.951 kết quả đúng, cần kiểm tra độc lập trước khi bật.
+- Đường lùi: Giữ nguyên dịch vụ b524ddd, bỏ công cụ thử ngoại tuyến.
