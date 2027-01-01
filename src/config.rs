@@ -253,6 +253,9 @@ mod tests {
             ("SPEECH_PROFILE", "other-value"),
             ("SPEECH_ENGLISH_STT", "other-value"),
             ("SPEECH_QUEUE_SECONDS", "-1"),
+            ("SPEECH_DEVICE", "unknown-device"),
+            ("SPEECH_DRAIN_SECONDS", "601"),
+            ("SPEECH_QUEUE", "65"),
             ("VIENEU_URL", "http://hidden-value"),
         ] {
             let message = load(&[(name, value)]).unwrap_err().to_string();

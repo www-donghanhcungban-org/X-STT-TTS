@@ -455,6 +455,42 @@ async fn malformed_uploads_are_refused() {
 }
 
 #[tokio::test]
+async fn truncated_fields_never_reach_the_engine() {
+    let fake = single();
+    let app = serve(&fake, &[]);
+    for name in ["file", "model", "language", "response_format"] {
+        let mut body = form(None, &[(name, "partial")]);
+        body.truncate(body.len() - format!("\r\n--{BOUNDARY}--\r\n").len());
+        assert_eq!(post_form(&app, body).await.status, 400, "{name}");
+    }
+    assert!(fake.calls().is_empty());
+}
+
+#[tokio::test]
+async fn no_recognizer_means_no_default_model() {
+    let fake = Fake::new(&[], &["voice"]);
+    let answer = hear(&serve(&fake, &[]), &[]).await;
+    assert_eq!((answer.status, answer.code().as_str()), (503, "transcription_failed"));
+    assert!(fake.calls().is_empty());
+}
+
+#[tokio::test]
+async fn a_full_transcription_slot_refuses_new_uploads() {
+    let fake = single();
+    let app = serve(&fake, &[("SPEECH_QUEUE", "0")]);
+    fake.hold(true);
+    let slow = tokio::spawn({
+        let app = app.clone();
+        async move { hear(&app, &[]).await }
+    });
+    fake.started.acquire().await.unwrap().forget();
+    let refused = post_form(&app, Vec::new()).await;
+    fake.hold(false);
+    assert_eq!(slow.await.unwrap().status, 200);
+    assert_eq!((refused.status, refused.code().as_str()), (429, "engine_busy"));
+}
+
+#[tokio::test]
 async fn model_errors_stay_private() {
     let fake = single();
     let app = serve(&fake, &[]);
