@@ -8,10 +8,10 @@ Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi t�
 
 ## Bằng chứng
 
-- [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-022](docs/autopilot/DECISIONS.md).
-- `cargo test --features weights,accelerated`: 104 ca, 9 ca cần trọng số, phủ 100% dòng và 100% hàm trong `src/` (đo bằng cargo-llvm-cov, chưa đo theo nhánh). `cargo test` không cần trọng số.
-- Schemathesis: 226 ca, không lỗi. Image chạy chỉ đọc, không mạng, không quyền.
-- `bash scripts/dev-task.sh gate` xanh với bộ lệnh Rust, phủ 87% dòng khi không có trọng số (ngưỡng 85%). `cargo audit` sạch, có 6 mục miễn trừ kèm lý do trong `.cargo/audit.toml`.
+- [ADR 0018](docs/adr/0018-rust-server.md) có bảng đối chiếu với bản Python. [Phép đo mô hình](docs/research/models.md), [quyết định D-001 đến D-023](docs/autopilot/DECISIONS.md).
+- `cargo test --features weights,accelerated`: 119 ca sau D-023, 9 ca cần trọng số, phủ 97,91% vùng mã, 100% dòng và 100% hàm trong `src/` (đo bằng cargo-llvm-cov, chưa đo theo nhánh). `cargo test` không cần trọng số.
+- Schemathesis tại PR #66: 225 ca, không lỗi. Image chạy chỉ đọc, không mạng, không quyền.
+- `bash scripts/dev-task.sh gate` xanh với bộ lệnh Rust, phủ 90,28% dòng tại PR #66 khi không có trọng số (ngưỡng 85%). `cargo audit` sạch, có 6 mục miễn trừ kèm lý do trong `.cargo/audit.toml`.
 - Quét image: 0 mục CRITICAL. Phần kiểm hằng tuần chạy tay ngày 31/12/2026 tại 51d5d0a xanh, gồm cài bằng `scripts/install-vps.sh` rồi nói, nghe thật với trọng số.
 - `.github/rulesets/main.json` chép từ ruleset đang bật của `main`, GitHub không tự đọc tệp này.
 - `xt.py blueprint-status BLUEPRINT.md --run` chạy lại lệnh bằng chứng của từng mục đã tick.
@@ -25,6 +25,8 @@ Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi t�
 
 ## Bàn giao 01/01/2027
 
+D-023. `xspeech smoke` từ chối danh mục thiếu giọng và báo lỗi khi bị giới hạn yêu cầu. Bản CLI mới chạy với máy chủ compact cục bộ, cả hai câu mẫu đều có 0 lỗi từ. Chưa thay tệp chạy trong thư mục cài đặt.
+
 PR #61 và #62 đã gộp. Đã thực hiện bốn thay đổi chủ dự án duyệt ngày 31/12/2026.
 
 - BASE-DEP-003. Rust 1.101.0 khớp manifest stable và rustc trong image build. CI hằng tuần so cả bản vá. Theo [chính sách Rust](https://rust-lang.org/policies/security/) ngày 01/01/2027, chỉ stable mới nhất nhận bản vá trong các bản ổn định. Không có cam kết 90 ngày cho từng bản. Cần thống nhất cách áp dụng tiêu chí vòng đời.
@@ -32,4 +34,4 @@ PR #61 và #62 đã gộp. Đã thực hiện bốn thay đổi chủ dự án d
 - BASE-REPO-005. Hook commit-msg dùng chung quy tắc với CI, cách bật trong CONTRIBUTING.md. Từng bản clone cần bật hook.
 - BASE-DEP-004. Đối chiếu sáu mã với OSV ngày 01/01/2027. Chủ dự án duyệt đến hết 31/03/2027 UTC. `python3 scripts/check-audit.py` và `cargo audit` đạt. Kiểm tra hạn trên PR và hằng tuần.
 
-Chủ dự án còn thêm api-contract, commits, image-scan, licenses vào ruleset main và chép lại .github/rulesets/main.json. Độ phủ 100% ở trên đo tại PR 55, chưa đo lại sau PR 56 và 58.
+Chủ dự án còn thêm api-contract, commits, image-scan, licenses vào ruleset main và chép lại .github/rulesets/main.json. PR #64 và #66 bổ sung kiểm thử. PR #65 chuyển sang tự xử lý qua `pr next` và `merge-check`, không bật auto-merge GitHub.

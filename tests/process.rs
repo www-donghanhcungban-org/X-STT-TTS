@@ -199,6 +199,32 @@ fn smoke_checks_a_running_server() {
 }
 
 #[test]
+fn smoke_refuses_incomplete_voice_catalogs() {
+    for (profile, omitted) in [
+        ("vi-cpu", "vi-vais"),
+        ("bilingual", "af_heart"),
+        ("compact", "dl-bich-tinh"),
+        ("compact", "dl-nora-grant"),
+    ] {
+        let server = Server::with(&[("SPEECH_PROFILE", profile), ("FAKE_OMIT_VOICE", omitted)]);
+        let (code, output, errors) = server.command(&["smoke"], &[]);
+        assert_eq!(code, 1, "{profile} missing {omitted}");
+        assert!(output.is_empty() && errors.contains("Incomplete voice catalog"), "{errors}");
+    }
+}
+
+#[test]
+fn smoke_propagates_rate_limits_instead_of_skipping_probes() {
+    // Refuse the model list for vi-cpu, speech for compact, then transcription for compact.
+    for (profile, limit) in [("vi-cpu", "1"), ("compact", "1"), ("compact", "2")] {
+        let server = Server::with(&[("SPEECH_PROFILE", profile), ("SPEECH_RATE_PER_MINUTE", limit)]);
+        let (code, output, errors) = server.command(&["smoke"], &[]);
+        assert_eq!(code, 1);
+        assert!(output.is_empty() && errors.contains("429"), "{profile}/{limit}: {errors}");
+    }
+}
+
+#[test]
 fn benchmark_scores_labeled_recordings() {
     let server = Server::with(&[("FAKE_TRANSCRIPT", "Xin chào")]);
     let folder = tempfile::tempdir().unwrap();

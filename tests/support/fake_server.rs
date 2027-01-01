@@ -56,7 +56,8 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         Profile::Bilingual => (&["whisper-large-v3-turbo"], &["vi-vais", "af_heart"]),
         Profile::ViCpu => (&["tinyasr"], &["vi-vais"]),
     };
-    let voices = voices.iter().map(|&name| name.to_owned()).collect();
+    let omitted = std::env::var("FAKE_OMIT_VOICE").unwrap_or_default();
+    let voices = voices.iter().copied().filter(|&name| name != omitted).map(String::from).collect();
     let fake = Fake { stt, voices, spoken: Mutex::default() };
     let router = api::router(Arc::new(fake), &settings, settings.serving_key()?);
     serve::run(router, &settings)?;

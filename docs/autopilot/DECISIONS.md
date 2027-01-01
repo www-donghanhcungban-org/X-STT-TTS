@@ -155,3 +155,10 @@
 - Chọn: Giữ bản CPU và CUDA riêng, chuyển về CPU khi CUDA lỗi
 - Lý do (tiêu chí chất lượng cuối): Đã thử trên WSL với RTX A1000. Tệp CPU chạy được khi thiếu cuDNN hoặc driver.
 - Đường lùi: Dừng dịch vụ người dùng, dùng lại Docker Compose hoặc tệp CPU.
+
+### D-023 · 2027-01-01T01:46:58+00:00 · Khi nào smoke được bỏ qua câu tiếng Anh?
+
+- Phương án: (1) Chỉ khi có vi-vais và máy chủ chỉ công bố TinyASR cho nhận dạng · (2) Dựa vào SPEECH_PROFILE của tiến trình gọi smoke
+- Chọn: Chỉ khi có vi-vais và máy chủ chỉ công bố TinyASR cho nhận dạng
+- Lý do (tiêu chí chất lượng cuối): Máy chủ có thể chạy với cấu hình khác máy gọi. Đã tái hiện smoke trả 0 khi danh mục giọng trống. Cấu hình compact dùng TinyASR vẫn cần đọc được tiếng Anh.
+- Đường lùi: Hoàn tác thay đổi smoke, giữ nguyên API máy chủ.
