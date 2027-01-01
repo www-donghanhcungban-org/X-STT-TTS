@@ -56,10 +56,10 @@ jobs:
       - run: docker compose --env-file .env.speech.local exec -T speech xspeech smoke
 
   weights:
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
       SPEECH_MODELS: ${{ github.workspace }}/models
+      SPEECH_CT2_DIR: ${{ github.workspace }}/ct2-test
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,7 +72,8 @@ jobs:
           for profile in compact bilingual vi-cpu; do
             SPEECH_PROFILE="$profile" target/debug/xspeech models
           done
-      - run: cargo test --locked --features weights --test weights -- --test-threads=1
+      - run: bash scripts/fetch-test-ct2.sh
+      - run: cargo test --locked --features weights,accelerated --test weights -- --test-threads=1
 
   weekly:
     if: github.event_name != 'pull_request'
