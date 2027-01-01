@@ -2,7 +2,7 @@
 
 ## Đang làm
 
-[Kế hoạch nâng chất lượng STT tiếng Anh](docs/autopilot/STT-QUALITY.md) dùng mốc b524ddd. Bước đầu là khóa bộ đo và phân loại lỗi trên 15.000 mẫu tổng hợp, giữ riêng mốc 10.000 mẫu cũ.
+[Kế hoạch nâng chất lượng STT tiếng Anh](docs/autopilot/STT-QUALITY.md) dùng mốc b524ddd. PR #79–#83 đã vào `main` (#83 tại 63eebd1): sửa từ ngắn bị bỏ trống, bộ đo 15.000 mẫu, xếp hạng lại có bảo vệ và công cụ xuất giả thuyết. [Kết quả](examples/stt-quality/README.md) chưa đạt ngưỡng triển khai: bộ 10.000 mẫu chỉ thêm 35 mục từ đúng (cần 476), 461 mẫu rỗng. Các công cụ đo không bật trên máy chủ. Còn lại: bước 4 (mô hình thứ hai tự host) và bước 5.
 
 Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi tên từ X-STT-TTS sang X-Speech qua PR 60: một tệp chạy `xspeech`, ba cấu hình `compact` (mặc định), `bilingual`, `vi-cpu`. API, biến môi trường, tên mô hình và giọng giữ nguyên. Đã nghiệm thu bản compact trên VPS ARM64. Xem GO-NO-GO.md và trạng thái triển khai thực tế trước khi chuyển lưu lượng. Xgold nằm trong archive/xgold, không có thao tác CSDL.
 
@@ -24,6 +24,8 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 ## Tiếp theo
 
+- STT bước 4: kiểm giấy phép, ARM64 và bộ nhớ của mô hình thứ hai trước khi thử.
+- Gợi ý rà PR #83 còn mở: `.gitignore` chưa chặn `*.pcm`, `*.jsonl`. `stt_candidates` không nêu mã mẫu khi lỗi. Kiểm thử Python của `examples/stt-quality` chưa chạy trong Gate hay CI.
 - Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Đã đo [compact trên VPS ARM64](docs/research/models.md) với câu tự tạo. Còn xác nhận trên dữ liệu ứng dụng được phép.
 - BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
 - D-026 áp dụng riêng Rust. Bản ghim và tag v0.2.0 khớp stable 1.101.0 ngày 01/01/2027. Đã kiểm tag có chú thích v0.2.0 tại 3524b95 ở bản clone phát hành. Khi công bố, xác nhận lại SHA của tag trên GitHub.
@@ -48,4 +50,4 @@ T-006 đạt ngày 01/01/2027. Sau khi PR #72 vào main tại ad8fb6d, đã áp 
 
 - T-003 đạt trên `26cf5aa` của PR #69. Ba lượt liên tiếp `bash scripts/dev-task.sh test` cùng trả 0, gồm Rust và Schemathesis. Lệnh mặc định không dùng trọng số.
 - T-007 đạt với `bash scripts/test-local.sh` và [phép thử bản cài cá nhân](docs/ops/local-server.md). Chưa thay tệp chạy của dịch vụ.
-- T-009 còn mở theo [chính sách hỗ trợ Rust](https://rust-lang.org/policies/security/). Lần kiểm Blueprint nghiêm ngặt còn báo lỗi công cụ. Đã kiểm giấy phép riêng bằng cargo-deny 0.22.3 trên nhánh ZIP 9. Guard nhận nhầm lệnh Gitleaks, xem [FB-008](docs/xtemplates-feedback/FB-008.md). Đã chạy trực tiếp trước khi xác định ý nghĩa mã 126, trái quy tắc dừng của dự án. CI Gitleaks của #69 đạt. Chưa xác nhận lại qua Blueprint.
+- T-009 đạt ngày 01/01/2027: `xt.py blueprint-status BLUEPRINT.md --run --strict` trả 0 khi PATH có cargo-deny 0.22.3. Thiếu công cụ này thì BASE-DEP-005 đỏ. T-004 đã ghi lại bằng chứng trong `.autopilot/evidence`. Lỗi guard với Gitleaks xem [FB-008](docs/xtemplates-feedback/FB-008.md).
