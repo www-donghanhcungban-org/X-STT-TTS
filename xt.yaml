@@ -10,7 +10,7 @@
 setup: bash scripts/fetch-sherpa.sh && cargo fetch --locked
 lint: cargo fmt --check && cargo clippy --locked --all-targets --features weights -- -D warnings
 typecheck: cargo check --locked --all-targets
-test: cargo llvm-cov --locked --ignore-filename-regex 'vendor/|fake_server' --fail-under-lines 85 --fail-under-regions 85 && bash scripts/contract-fuzz.sh
+test: cargo llvm-cov --locked --ignore-filename-regex 'vendor/|fake_server' --fail-under-lines 85 --fail-under-regions 85 && bash scripts/contract-fuzz.sh && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s examples/stt-quality
 build: cargo build --release --locked --bin xspeech
 format: cargo fmt
 format_file: case "{}" in *.rs) rustfmt --edition 2024 "{}" ;; esac
