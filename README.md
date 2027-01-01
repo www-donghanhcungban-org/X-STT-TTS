@@ -196,7 +196,7 @@ cargo llvm-cov --locked --features weights,accelerated \
 
 [docs/openapi.json](docs/openapi.json) là hợp đồng HTTP, máy chủ trả đúng tệp này. Khi đổi API, sửa tệp đó cùng mã, `cargo test` đối chiếu hai bên.
 
-CSV có ba cột `file,language,reference`. Đường dẫn tệp tương đối với CSV. Bỏ trống `reference` nếu chỉ đo thời gian. Lệnh benchmark chỉ gọi loopback. Xem [cách đọc số đo](docs/research/models.md).
+CSV có ba cột `file,language,reference`. Đường dẫn tệp tương đối với CSV. Bỏ trống `reference` nếu chỉ đo thời gian. Lệnh benchmark chỉ gọi loopback. Nếu phản hồi thiếu văn bản hoặc thời lượng nằm ngoài khoảng từ một mẫu âm thanh đến 300 giây, lệnh trả mã lỗi và không in kết quả cho mô hình đang đo. Chuỗi rỗng vẫn hợp lệ khi máy không nhận ra lời nói. Xem [cách đọc số đo](docs/research/models.md).
 
 Đo RAM đỉnh, thời gian nạp và trung vị STT/TTS trên Linux bằng `xspeech profile recordings/labels.csv vi tinyasr`. Lệnh nạp mô hình trong tiến trình riêng, đo ba lượt và đọc câu có nhãn đầu tiên, không cần máy chủ đang chạy.
 

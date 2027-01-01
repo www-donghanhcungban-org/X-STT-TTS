@@ -198,6 +198,16 @@ fn median(times: &[f64]) -> f64 {
     if sorted.len().is_multiple_of(2) { (sorted[middle - 1] + sorted[middle]) / 2.0 } else { sorted[middle] }
 }
 
+// A silent recording can have an empty transcript, but missing fields are not measurements.
+fn benchmark_sample(result: &Value) -> Outcome<(f64, &str)> {
+    let duration = result["duration"]
+        .as_f64()
+        .filter(|seconds| (1.0 / audio::RATE as f64..=audio::MAX_SECONDS as f64).contains(seconds))
+        .ok_or("Invalid benchmark audio duration")?;
+    let text = result["text"].as_str().ok_or("Invalid benchmark transcript")?;
+    Ok((duration, text))
+}
+
 /// Compare installed recognizers on the same files, through a running local server.
 pub fn benchmark(manifest: &Path, language: &str, models: &[String]) -> Outcome {
     let client = Client::new(local()?, Duration::from_secs(300));
@@ -212,9 +222,10 @@ pub fn benchmark(manifest: &Path, language: &str, models: &[String]) -> Outcome 
             let started = Instant::now();
             let result = client.hear(&content, &fields)?;
             times.push(started.elapsed().as_secs_f64());
-            duration += result["duration"].as_f64().unwrap_or(0.0);
+            let (seconds, text) = benchmark_sample(&result)?;
+            duration += seconds;
             if !row.reference.is_empty() {
-                errors += edits(&row.reference, &tokens(result["text"].as_str().unwrap_or("")));
+                errors += edits(&row.reference, &tokens(text));
                 total += row.reference.len();
                 labeled += 1;
             }
@@ -323,6 +334,28 @@ mod tests {
         );
         assert!(found[1].reference.is_empty());
         assert!(rows(&path, "fr").is_err());
+    }
+
+    #[test]
+    fn benchmark_distinguishes_silence_from_invalid_measurements() {
+        for duration in [1.0 / audio::RATE as f64, audio::MAX_SECONDS as f64] {
+            let sample = json!({"duration": duration, "text": ""});
+            assert_eq!(benchmark_sample(&sample).unwrap(), (duration, ""));
+        }
+        for sample in [
+            json!({"text": "hello"}),
+            json!({"duration": null, "text": ""}),
+            json!({"duration": "1", "text": ""}),
+            json!({"duration": -1, "text": ""}),
+            json!({"duration": 0, "text": ""}),
+            json!({"duration": 1e-300, "text": ""}),
+            json!({"duration": audio::MAX_SECONDS + 1, "text": ""}),
+            json!({"duration": 1}),
+            json!({"duration": 1, "text": null}),
+            json!({"duration": 1, "text": 0}),
+        ] {
+            assert!(benchmark_sample(&sample).is_err(), "{sample}");
+        }
     }
 
     #[test]
