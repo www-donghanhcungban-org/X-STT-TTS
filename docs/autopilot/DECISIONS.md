@@ -162,3 +162,10 @@
 - Chọn: Chỉ khi có vi-vais và máy chủ chỉ công bố TinyASR cho nhận dạng
 - Lý do (tiêu chí chất lượng cuối): Máy chủ có thể chạy với cấu hình khác máy gọi. Đã tái hiện smoke trả 0 khi danh mục giọng trống. Cấu hình compact dùng TinyASR vẫn cần đọc được tiếng Anh.
 - Đường lùi: Hoàn tác thay đổi smoke, giữ nguyên API máy chủ.
+
+### D-024 · 2027-01-01T02:28:30+00:00 · Duyệt PLAN hoàn thiện X-Speech từ các mục đang mở?
+
+- Phương án: (1) Tách hợp đồng, phụ thuộc, kiểm thử và các cổng cần duyệt · (2) Phát hành ngay dựa trên smoke cục bộ
+- Chọn: Tách hợp đồng, phụ thuộc, kiểm thử và các cổng cần duyệt
+- Lý do (tiêu chí chất lượng cuối): Sáu MUST chưa đạt và VPS chưa đo. Cần kiểm chứng từng phần độc lập.
+- Đường lùi: Dừng vòng lặp, giữ máy chủ hiện tại và hoàn tác từng PR.
