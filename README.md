@@ -8,7 +8,7 @@ Máy chủ nhận dạng và tổng hợp giọng nói tiếng Việt, tiếng A
 | Máy ít RAM hoặc cần tiếng Anh thật nhanh | Đặt `SPEECH_ENGLISH_STT=tinyasr`: bỏ Whisper, khoảng 350 MiB RAM, tiếng Anh kém chính xác hơn |
 | Dùng Whisper và Kokoro | Cấu hình `bilingual`: Whisper large-v3-turbo INT8, Kokoro 82M INT8 (bốn giọng Anh), VAIS-1000 (giọng Việt nháp, hai bộ STT nghe sai 27–29% âm tiết) |
 | Lời đọc Việt 48 kHz | Nối VieNeu v3 Turbo cục bộ, dùng được với mọi cấu hình |
-| GPU NVIDIA | Cấu hình `bilingual`, Whisper chạy bằng CTranslate2 với thư mục mô hình trên máy. **Chưa thử trên GPU thật.** Có thể chạy VieNeu trên GPU riêng |
+| GPU NVIDIA | `compact` hoặc `bilingual`, Whisper chạy bằng CTranslate2. Đã thử trên RTX A1000 6 GB. [Cài dịch vụ tự chuyển về CPU](docs/ops/local-server.md) |
 
 Xem [so sánh các mô hình và kết quả đo](docs/research/models.md), [hướng dẫn tích hợp](docs/integration.md), [giấy phép](NOTICE) và [vận hành](SECURITY.md). Bản Xgold cũ ở [archive/xgold](archive/xgold), không nằm trong image giọng nói.
 
@@ -146,7 +146,7 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_RATE_PER_MINUTE` | `120` | Hạn mức mỗi địa chỉ IP mỗi phút |
 | `SPEECH_DRAIN_SECONDS` | `60` | Thời gian chờ yêu cầu đang chạy khi nhận SIGTERM |
 | `SPEECH_MODELS`, `SPEECH_BUNDLES` | `models`, trống | Thư mục trọng số và thư mục gói tải sẵn |
-| `SPEECH_ENGLISH_STT` | `whisper` | `tinyasr` để bỏ Whisper, chỉ với `compact` |
+| `SPEECH_ENGLISH_STT` | `whisper` | Với `compact`, chọn `tinyasr` để bỏ Whisper hoặc `ct2` để dùng CTranslate2 với `SPEECH_CT2_DIR` |
 | `SPEECH_CT2_DIR`, `SPEECH_DEVICE` | trống, `cpu` | Backend tùy chọn |
 | `VIENEU_URL`, `VIENEU_API_KEY` | trống | Máy chủ VieNeu nội bộ. Dùng `http` được với loopback, mạng riêng hoặc tên không có dấu chấm, còn lại phải là `https` |
 

@@ -211,6 +211,12 @@ fn ctranslate2_replaces_whisper() {
     assert_eq!(heard(&engine, &speech, Language::Auto, "whisper-local", EN), "en");
     assert_eq!(heard(&engine, &speech, Language::En, "whisper-1", EN), "en");
 
+    drop(engine);
+    let local = open(&[("SPEECH_ENGLISH_STT", "ct2"), ("SPEECH_CT2_DIR", &folder)]);
+    assert_eq!(local.stt_models(), ["tinyasr", "whisper-local"]);
+    assert_eq!(heard(&local, &speech, Language::En, "whisper-local", EN), "en");
+    drop(local);
+
     // Below the voice detector: a word said many times makes the model repeat itself, so it tries
     // again with variety. It always gives up in time.
     use xspeech::engine::Recognizer;

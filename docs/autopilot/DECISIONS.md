@@ -148,3 +148,10 @@
 - Chọn: X-Speech (chủ dự án chọn ngày 31/12/2026)
 - Lý do (tiêu chí chất lượng cuối): Dễ đọc, khớp tệp chạy xspeech và các biến X_SPEECH_* của DHCB. Chưa máy nào chạy thật nên đổi lúc này rẻ nhất.
 - Đường lùi: Hoàn tác PR đổi tên và đổi lại tên repo trên GitHub.
+
+### D-022 · 2027-01-01T00:33:18+00:00 · Cài máy chủ GPU tùy chọn trên Linux có systemd bằng cách nào?
+
+- Phương án: (1) Giữ bản CPU và CUDA riêng, chuyển về CPU khi CUDA lỗi · (2) Dùng chung một tệp phụ thuộc thư viện CUDA
+- Chọn: Giữ bản CPU và CUDA riêng, chuyển về CPU khi CUDA lỗi
+- Lý do (tiêu chí chất lượng cuối): Đã thử trên WSL với RTX A1000. Tệp CPU chạy được khi thiếu cuDNN hoặc driver.
+- Đường lùi: Dừng dịch vụ người dùng, dùng lại Docker Compose hoặc tệp CPU.

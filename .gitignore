@@ -1,6 +1,8 @@
 # Biến môi trường
 .env
 .env*.local
+*.pem
+*.key
 
 # Phụ thuộc & build
 node_modules
