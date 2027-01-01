@@ -257,3 +257,39 @@ fn compact_recovers_isolated_english_without_transcribing_silence_or_tones() {
         assert!(result.text.is_empty() && result.words.is_empty());
     }
 }
+
+#[test]
+fn short_paths_are_opt_in_and_do_not_change_decoding() {
+    use flate2::read::GzDecoder;
+    use xspeech::models;
+    let load = |name| {
+        let mut data = Vec::new();
+        let file = std::fs::File::open(std::path::Path::new(&folder()).join(name)).unwrap();
+        GzDecoder::new(file).read_to_end(&mut data).unwrap();
+        data
+    };
+    let model =
+        tinyasr::Models::load(tinyasr::Files { asr: &load(models::TINY_EN), vad: &load(models::TINY_VAD) })
+            .unwrap();
+    let run = |pcm: &[f32], capture| {
+        let mut job = tinyasr::Transcription::new(&model, "en", 12).unwrap();
+        job.prefer_short_speech();
+        if capture {
+            job.capture_short_paths();
+        }
+        job.push(pcm);
+        job.finish();
+        let words = job.by_ref().flatten().map(|w| w.text).collect::<Vec<_>>();
+        (words, job.take_short_paths())
+    };
+    let speech = compact().speak("paper", "dl-nora-grant", Format::Mp3, 1.0).unwrap();
+    let mut pcm = audio::decode(&speech).unwrap();
+    let (normal, hidden) = run(&pcm, false);
+    let (measured, paths) = run(&pcm, true);
+    assert_eq!(normal, measured);
+    assert!(hidden.is_empty() && (1..=12).contains(&paths.len()));
+    assert!(paths.iter().all(|(score, _)| score.is_finite()));
+    pcm.resize(32_001, 0.0);
+    assert!(run(&pcm, true).1.is_empty());
+    assert!(run(&[0.; 16000], true).1.is_empty());
+}

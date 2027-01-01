@@ -69,3 +69,29 @@ Chép compare.py, rerank.py và test_rerank.py từ examples/stt-quality vào b�
 Trong nhóm cuối, cách ưu tiên cũ làm mất 38 kết quả đúng và có 104 lần nhầm vào danh sách. Bản cuối giảm hai loại lỗi này nhưng vẫn làm tăng số lần nhầm vào danh sách so với máy chủ. Các lượt đọc cùng từ có liên quan với nhau. Không coi 500 lượt là 500 từ độc lập. Không đánh đồng nhầm vào danh sách với xác suất chấm nhầm một đáp án cụ thể.
 
 **Giữ b524ddd trên máy chủ.** Chưa đạt điều kiện an toàn ngoài danh sách, chưa có phép đo p95 ARM64 cho ứng viên hoặc giọng học viên được phép sử dụng. Đề xuất tiếp theo là thử hiển thị phương án thay thế riêng cho người kiểm tra và đo nhầm lẫn giữa các cặp từ gần âm, giữ nguyên bản chép dùng chấm điểm.
+
+### D-029 · Giải mã trực tiếp và yêu cầu xác nhận (01/01/2027)
+
+Dùng công cụ cục bộ từ gốc kho, trong thư mục riêng chỉ chủ máy đọc được. Mỗi dòng đầu vào là mã mẫu duy nhất, không kèm phần mở rộng. Tên tệp là mã mẫu và đuôi mp3, wav hoặc pcm (mono 16 kHz, s16le). Cần FFmpeg cho MP3 và WAV. Không đưa dữ liệu hay kết quả vào Git.
+
+```sh
+umask 077
+cut -d, -f1 "$DATA/manifest.csv" | tail -n +2 > "$DATA/ids.txt"
+cargo run --release --locked --example stt_candidates -- "$SPEECH_MODELS" "$DATA/audio" mp3 "$DATA/paths.jsonl" < "$DATA/ids.txt"
+python3 examples/stt-quality/rerank.py --confirmed "$DATA/results.csv" "$DATA/paths.jsonl" "$DATA/dictionary.txt" "$DATA/cmu.dict" "$DATA/confirmed.csv"
+python3 examples/stt-quality/compare.py "$DATA/manifest.csv" "$DATA/results.csv" "$DATA/confirmed.csv"
+```
+
+Công cụ xuất đường thắng mặc định (baseline), đường thắng độ rộng 12 (wide) và điểm các đường cuối khi đủ điều kiện D-027. Trường padded dùng để phân tích riêng, chạy độ rộng mặc định sau khi thêm 0,5 giây im lặng mỗi đầu. Bộ chọn kiểm tra baseline nếu có. Tệp beam12.jsonl cũ vẫn dùng được. Cờ --confirmed giữ bản rỗng, xét DHCB và CMUdict ngang nhau, chỉ nhận đề xuất D-028 trùng với wide. Không dùng padded để đổi bản chép. Thử thêm khoảng lặng hoặc đổi tốc độ riêng lẻ vẫn có trường hợp nhận nhầm vào danh sách.
+
+| Nhóm | Đúng gốc | Đúng có xác nhận | Đúng bị mất | Nhầm vào danh sách trước → sau |
+|---|---:|---:|---:|---:|
+| 15.000 mẫu đã khóa | 8.951 | 9.008 | 0 | 5 → 5 |
+| 508 MP3 bổ sung | 444 | 444 | 0 | Không áp dụng |
+| SLT và RMS | 287 | 288 | 0 | 43 → 43 |
+| AWB và KAL | 226 | 226 | 0 | 33 → 33 |
+| 500 lượt mới, SLT và AWB | 258 | 261 | 0 | 41 → 41 |
+
+Bốn dòng đầu dùng lại các đường đã lưu. Dòng cuối đo trực tiếp trên 250 từ tiếp theo (vị trí 501–750 theo cách sắp xếp ở trên), mỗi từ hai giọng Flite, PCM không nén. D-028 trên nhóm này đạt 268 nhưng tăng nhầm vào danh sách lên 50. Dữ liệu tổng hợp chưa đại diện cho người học.
+
+**Chưa đạt ngưỡng triển khai.** WER chung còn 8.461/35.244. Riêng 10.000 mẫu cũ chỉ thêm 35 mục từ đúng so với yêu cầu 476, số rỗng vẫn là 461. compare.py trả mã 1 đúng dự kiến. Không đổi API, mốc thời gian hay bản chép của máy chủ.

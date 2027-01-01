@@ -1,6 +1,6 @@
 import unittest
 
-from rerank import load_beams, select
+from rerank import confirmed, load_beams, select
 
 
 class SelectionTests(unittest.TestCase):
@@ -31,6 +31,21 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(self.pick("pa per", (0, "pa per"), (-4.1, "paper")), "pa per")
         with self.assertRaises(ValueError):
             self.pick("pa per", (float("nan"), "paper"))
+
+    def test_confirmation_needs_acoustic_winner_and_nonblank(self):
+        paths = [(0, "paper"), (-2, "piper")]
+        words = {"paper", "piper"}
+        for before, wide, expected in [
+            ("", "paper", ""), ("pa per", "", "pa per"), ("pa per", "paper", "paper"),
+            ("pa per", "piper", "pa per"), ("piper", "paper", "piper"),
+        ]:
+            self.assertEqual(confirmed(before, wide, paths, words, words), expected)
+
+    def test_decoder_baseline_mismatch(self):
+        row = '{"id":"a","baseline":"Hi.","wide":"","alternatives":[]}'
+        self.assertIn("a", load_beams([row], {"a": {"heard": "hi"}}))
+        with self.assertRaises(ValueError):
+            load_beams([row], {"a": {"heard": ""}})
 
     def test_duplicate_ids(self):
         with self.assertRaises(ValueError):

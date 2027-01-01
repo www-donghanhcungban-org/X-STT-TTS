@@ -2212,6 +2212,7 @@ impl Model {
     fn beam_tdt(
         &self,
         prefer_speech: bool,
+        paths: Option<&mut Vec<(f32, String)>>,
         dur: &Linear,
         enc: &[f32],
         t: usize,
@@ -2351,7 +2352,7 @@ impl Model {
                 h.logp += cg.finalize(h.ctx);
             }
         }
-        Model::best(&done, prefer_speech)
+        self.best(&done, prefer_speech, paths)
     }
 
     fn start_beam(&self, lang: usize) -> Vec<Hyp> {
@@ -2359,7 +2360,14 @@ impl Model {
     }
 
     // X-Speech: only allow a competing transcript within four natural log units of blank.
-    fn best(hyps: &[Hyp], prefer_speech: bool) -> Vec<Token> {
+    fn best(&self, hyps: &[Hyp], prefer_speech: bool, paths: Option<&mut Vec<(f32, String)>>) -> Vec<Token> {
+        // X-Speech: no text allocation or logging on the server path.
+        if let Some(paths) = paths {
+            paths.extend(hyps.iter().map(|h| {
+                let words = crate::text::words(&self.pieces, &h.toks, 0.0);
+                (h.logp, words.into_iter().map(|w| w.w).collect::<Vec<_>>().join(" "))
+            }));
+        }
         let Some(top) = hyps.iter().max_by(|a, b| a.logp.total_cmp(&b.logp)) else {
             return Vec::new();
         };
@@ -2422,7 +2430,7 @@ impl Model {
     /// results either way.
     pub fn full(&self, audio: &[f32], lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>) -> Vec<Token> {
         match self.encode_audio(audio, lang) {
-            Some((enc, te)) => self.search(&enc, te, lang, beam, serial_dec, ctx, false),
+            Some((enc, te)) => self.search(&enc, te, lang, beam, serial_dec, ctx, false, None),
             None => Vec::new(),
         }
     }
@@ -2438,11 +2446,11 @@ impl Model {
     }
 
     /// The decoding of an encoder output (`te` frames): beam search, or greedy for `beam` 1.
-    pub fn search(&self, enc: &[f32], te: usize, lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>, prefer_speech: bool) -> Vec<Token> {
+    pub fn search(&self, enc: &[f32], te: usize, lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>, prefer_speech: bool, paths: Option<&mut Vec<(f32, String)>>) -> Vec<Token> {
         let search = || {
             if beam > 1 {
                 if let Some(dur) = &self.dur {
-                    return self.beam_tdt(prefer_speech, dur, enc, te, lang, beam, ctx);
+                    return self.beam_tdt(prefer_speech, paths, dur, enc, te, lang, beam, ctx);
                 }
                 let mut hyps = self.start_beam(lang);
                 self.beam_rnnt(enc, te, lang, &mut hyps, 0, beam, ctx);
@@ -2451,7 +2459,7 @@ impl Model {
                         h.logp += cg.finalize(h.ctx);
                     }
                 }
-                return Model::best(&hyps, prefer_speech);
+                return self.best(&hyps, prefer_speech, paths);
             }
             let mut dec = Decoding::new(self, lang);
             self.greedy(enc, te, lang, &mut dec, 0)
