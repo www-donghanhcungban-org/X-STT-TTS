@@ -95,3 +95,44 @@ Công cụ xuất đường thắng mặc định (baseline), đường thắng 
 Bốn dòng đầu dùng lại các đường đã lưu. Dòng cuối đo trực tiếp trên 250 từ tiếp theo (vị trí 501–750 theo cách sắp xếp ở trên), mỗi từ hai giọng Flite, PCM không nén. D-028 trên nhóm này đạt 268 nhưng tăng nhầm vào danh sách lên 50. Dữ liệu tổng hợp chưa đại diện cho người học.
 
 **Chưa đạt ngưỡng triển khai.** WER chung còn 8.461/35.244. Riêng 10.000 mẫu cũ chỉ thêm 35 mục từ đúng so với yêu cầu 476, số rỗng vẫn là 461. compare.py trả mã 1 đúng dự kiến. Không đổi API, mốc thời gian hay bản chép của máy chủ.
+
+### D-031 · Lượt nghe bằng mô hình thứ hai (02/01/2027)
+
+`second_listen.py` chỉ nghe lại đoạn tối đa 2 giây khi TinyASR trả rỗng hoặc ra từ ngoài danh sách DHCB và CMUdict. Kết quả của mô hình thứ hai thay bản gốc khi có chữ. Luật được ghi ở D-031 trước khi đo. Cần sherpa-onnx 1.13.8, numpy, FFmpeg và các gói mô hình int8 giải nén từ bản phát hành `asr-models` của sherpa-onnx.
+
+```sh
+python3 test_second_listen.py
+python3 second_listen.py moonshine-base "$MODELS" results.csv audio mp3 dictionary.txt cmu.dict second.csv
+python3 compare.py manifest.csv results.csv second.csv
+```
+
+Đo trên x86, mỗi mô hình một tiến trình, 2 luồng, 2.228 lượt nghe lại. RAM là đỉnh của tiến trình đo, thời gian chỉ tính bước giải mã thứ hai. Đúng và rỗng tính trên 15.000 mẫu. Mốc b524ddd đúng 8.951, rỗng 676, 8.542 lỗi từ. "Không lời" là số trong 20 tín hiệu tổng hợp (im lặng, âm đơn, tiếng ồn) bị sinh chữ.
+
+| Mô hình | Đúng | Rỗng | Lỗi từ | Mất mẫu đúng | p50 | RAM | Không lời |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Whisper tiny.en | 9.443 | 32 | 9.034 | 3 | 99 ms | 307 MB | 19/20 |
+| Whisper base.en | 9.598 | 13 | 8.510 | 3 | 172 ms | 424 MB | 14/20 |
+| Moonshine tiny.en | 9.385 | 40 | 8.719 | 3 | 25 ms | 234 MB | 0/20 |
+| Moonshine base.en | 9.588 | 3 | 8.352 | 3 | 33 ms | 421 MB | 0/20 |
+| Parakeet CTC 110M | 9.358 | 7 | 8.629 | 1 | 33 ms | 299 MB | 0/20 |
+| Parakeet transducer 110M | 9.456 | 34 | 8.526 | 2 | 38 ms | 307 MB | 0/20 |
+
+Số lần nhầm một từ ngoài danh sách thành từ trong danh sách, trước → sau:
+
+| Mô hình | SLT và RMS (500) | AWB và KAL (500) |
+|---|---:|---:|
+| Moonshine base.en | 43 → 51 | 33 → 56 |
+| Moonshine tiny.en | 43 → 51 | 33 → 61 |
+| Parakeet CTC 110M | 43 → 49 | 33 → 48 |
+| Parakeet transducer 110M | 43 → 53 | 33 → 65 |
+
+**Chưa triển khai.** Tốt nhất trên bộ chính là Moonshine base.en. Trên 10.000 mẫu gốc: mục từ đúng 5.012 → 5.443 (thêm ròng 431, cần 476), rỗng 461 → 2, WER 29,17% → 28,43% (cần không quá 26%). Mọi mô hình đo đối chứng đều làm tăng nhầm vào danh sách. Đoạn dài hơn 2 giây giữ nguyên. Chưa đo trên ARM64, chưa đo cùng máy chủ trong giới hạn 3 GB, chưa có giọng người học. Giấy phép trọng số: Whisper Apache-2.0 theo thẻ Hugging Face, Moonshine tiếng Anh MIT, Parakeet CC-BY-4.0 (phải ghi công).
+
+SHA-256 các gói đã đo:
+
+- whisper-tiny.en `2bd6cf965c8bb3e068ef9fa2191387ee63a9dfa2a4e37582a8109641c20005dd`
+- whisper-base.en `475bc7052ce299c007f6d5d5407ba8601f819a2867f6eecee510ed17df581542`
+- moonshine-tiny-en-int8 `d5fe6ec4334fef36255b2a4010412cad4c007e33103fec62fb5d17cad88086f2`
+- moonshine-base-en-int8 `21870cecaa2e44e4e2bf63e02d1072bed183ccd10284871353bd9d24dad14e5e`
+- parakeet CTC 110M int8 `17f945007b52ccd8b7200ffc7c5652e9e8e961dfdf479cefcabd06cf5703630b`
+- parakeet transducer 110M int8 `f628312e9fdf8686374cb01a69425c41732529d540860311f16f37cbc32cfe9b`

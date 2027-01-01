@@ -2,7 +2,7 @@
 
 ## Đang làm
 
-[Kế hoạch nâng chất lượng STT tiếng Anh](docs/autopilot/STT-QUALITY.md) dùng mốc b524ddd. PR #79–#83 đã vào `main` (#83 tại 63eebd1): sửa từ ngắn bị bỏ trống, bộ đo 15.000 mẫu, xếp hạng lại có bảo vệ và công cụ xuất giả thuyết. [Kết quả](examples/stt-quality/README.md) chưa đạt ngưỡng triển khai: bộ 10.000 mẫu chỉ thêm 35 mục từ đúng (cần 476), 461 mẫu rỗng. Các công cụ đo không bật trên máy chủ. Còn lại: bước 4 (mô hình thứ hai tự host) và bước 5.
+[Kế hoạch nâng chất lượng STT tiếng Anh](docs/autopilot/STT-QUALITY.md) dùng mốc b524ddd. PR #79–#83 đã vào `main` (#83 tại 63eebd1): sửa từ ngắn bị bỏ trống, bộ đo 15.000 mẫu, xếp hạng lại có bảo vệ và công cụ xuất giả thuyết. [Kết quả](examples/stt-quality/README.md) chưa đạt ngưỡng triển khai: bộ 10.000 mẫu chỉ thêm 35 mục từ đúng (cần 476), 461 mẫu rỗng. Các công cụ đo không bật trên máy chủ. Bước 4 đã đo sáu mô hình nhỏ (D-031): Moonshine base.en thêm ròng 431 mục từ đúng (cần 476), WER 28,43% (cần 26%), và mọi mô hình đo đối chứng đều tăng nhầm từ ngoài bài vào danh sách. Không ứng viên nào đạt, giữ b524ddd. Bước 5 chưa chạy vì không có ứng viên.
 
 Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi tên từ X-STT-TTS sang X-Speech qua PR 60: một tệp chạy `xspeech`, ba cấu hình `compact` (mặc định), `bilingual`, `vi-cpu`. API, biến môi trường, tên mô hình và giọng giữ nguyên. Đã nghiệm thu bản compact trên VPS ARM64. Xem GO-NO-GO.md và trạng thái triển khai thực tế trước khi chuyển lưu lượng. Xgold nằm trong archive/xgold, không có thao tác CSDL.
 
@@ -24,7 +24,7 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 ## Tiếp theo
 
-- STT bước 4: kiểm giấy phép, ARM64 và bộ nhớ của mô hình thứ hai trước khi thử.
+- STT cần chủ dự án: giọng người học được phép dùng và quyết định có chấp nhận tăng nhầm vào danh sách ở chế độ chỉ hiển thị hay không. Chưa đo ARM64.
 - Gợi ý rà PR #83 còn mở: `.gitignore` chưa chặn `*.pcm`, `*.jsonl`. `stt_candidates` không nêu mã mẫu khi lỗi. Kiểm thử Python của `examples/stt-quality` chưa chạy trong Gate hay CI.
 - Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Đã đo [compact trên VPS ARM64](docs/research/models.md) với câu tự tạo. Còn xác nhận trên dữ liệu ứng dụng được phép.
 - BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
