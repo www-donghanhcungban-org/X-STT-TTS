@@ -346,8 +346,10 @@ impl Transcription<'_> {
             let a = self.open0.saturating_sub(self.ctx).max(self.base_frame);
             let cg = self.ctx_graph.as_ref();
             // Four consecutive 32 ms chunks. Never carry evidence across pieces.
-            let prefer = self.short_speech && self.audio_eof && self.open0 == 0 && b >= n
-                && self.total_samples <= 2 * SR as usize && self.strong_peak >= 4;
+            // The end-of-turn head can close the only utterance before trailing silence.
+            let prefer = self.short_speech && self.audio_eof && self.open0 == 0
+                && self.total_samples <= 2 * SR as usize && self.strong_peak >= 4
+                && !self.vf_slice(b, n).contains(&true);
             let (map, encoded) = match pre {
                 Some((map, encoded)) => (map, Some(encoded)),
                 None => {
