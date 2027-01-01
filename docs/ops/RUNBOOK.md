@@ -4,6 +4,22 @@ Cập nhật 31/12/2026. Chưa có môi trường production. Người trực l�
 
 Khóa `SPEECH_API_KEY` và `VIENEU_API_KEY` nằm trong kho bí mật của máy chạy hoặc tệp `.env` chỉ chủ dịch vụ đọc được. Không ghi giá trị vào tài liệu hay log.
 
+## Kiểm tra trước phát hành
+
+Theo [D-026](../autopilot/DECISIONS.md), riêng Rust phải khớp bản stable mới nhất đến số bản vá. CI đối chiếu hằng tuần. Từ nhánh chính, thay tên tag dưới đây bằng phiên bản sắp công bố và chạy lại ngay trước khi đẩy tag. Bất kỳ lệnh nào thất bại, kể cả lỗi mạng, đều chặn phát hành. Kiểm toán phải dùng Cargo.lock của ứng viên.
+
+```bash
+set -e
+tag=v0.2.0
+test "$(git cat-file -t "$tag")" = tag
+git diff --exit-code "$tag" HEAD -- Cargo.toml Cargo.lock rust-toolchain.toml .cargo/audit.toml
+python3 tests/test_rust_release.py
+python3 scripts/check-rust-release.py "$tag"
+python3 scripts/check-audit.py
+cargo audit
+python3 .xtemplates/scripts/xt.py blueprint-status BLUEPRINT.md --strict
+```
+
 ## Triển khai
 
 Trên VPS dùng một lệnh cho cả cài mới và cập nhật, thêm `--domain` khi ứng dụng ở máy khác:
