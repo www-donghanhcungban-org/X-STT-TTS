@@ -126,12 +126,13 @@ def learn(words, records, lesson, known, excluded, policy="agreement"):
     return model
 
 
-def check_controls(model, lesson, known, rows):
+def check_controls(model, lesson, known, rows, selector=None):
+    selector = selector or choose_pair
     if [row["id"] for row in rows] != [f"control{i}" for i in range(20)]:
         raise ValueError("Expected 20 ordered non-speech controls")
     for row in rows:
         paths = [(score, normalize(text)) for score, text in row["alternatives"]]
-        if choose_pair(model, normalize(row["baseline"]), normalize(row["wide"]),
+        if selector(model, normalize(row["baseline"]), normalize(row["wide"]),
                        paths, lesson, known):
             raise ValueError("Non-speech produced text")
     print("Non-speech controls passed: 20")

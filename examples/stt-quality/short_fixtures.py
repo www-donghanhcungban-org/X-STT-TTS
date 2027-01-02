@@ -21,12 +21,12 @@ def labels(dictionary, excluded):
     return short[:600] + [" ".join(short[i:i+2]) for i in range(600, 1400, 2)]
 
 
-def render(item):
+def render(item, *, directory="short", voice=None):
     index, text = item
-    voice = ("rms", "awb")[index % 2]
+    voice = voice or ("rms", "awb")[index % 2]
     subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-n", "-f", "lavfi",
                     "-i", f"flite=text={text}:voice={voice}", "-ar", "16000",
-                    "-ac", "1", "-f", "s16le", f"short/{index}.pcm"], check=True)
+                    "-ac", "1", "-f", "s16le", f"{directory}/{index}.pcm"], check=True)
 
 
 def controls():
