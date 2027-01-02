@@ -25,3 +25,8 @@ Giữ nguyên API và thư viện tĩnh 1.13.8 vì giọng Việt VITS cần ph�
 Bản vá X-Speech ngày 01/01/2027 (D-027) thêm tùy chọn `Transcription::prefer_short_speech` trong `src/file.rs` và xét giả thuyết có token trong `src/model.rs` khi đường rỗng thắng. Mặc định tắt, không áp dụng cho luồng trực tiếp. Khi nâng bản ghim, kiểm lại ca từ ngắn và tín hiệu không lời trong `tests/weights.rs` trước khi bỏ hoặc chuyển bản vá.
 
 D-029 bổ sung `capture_short_paths` và `take_short_paths` cho công cụ ngoại tuyến. Chỉ thu ứng viên cuối của đoạn đủ điều kiện D-027 khi công cụ yêu cầu. Máy chủ không bật thu, không ghi văn bản ra nhật ký. Khi nâng phiên bản, so sánh đầu ra có và không thu trên cùng âm thanh.
+
+D-037 ngày 02/01/2027 thêm `Models::offline_frames` trong `src/lib.rs` để ví dụ
+`stt_candidates --acoustic` đọc đầu ra bộ mã hóa cố định bằng `encode_audio`.
+Không thay phép tính hay trọng số. Khi nâng bản ghim kiểm lại số khung,
+thứ tự kênh và chạy lại thử nghiệm trước khi dùng đặc trưng đã lưu.

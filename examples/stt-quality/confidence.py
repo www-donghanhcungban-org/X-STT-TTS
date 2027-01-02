@@ -103,7 +103,7 @@ def outside_errors(rows, trial, lesson):
     return len(outside), before, after
 
 
-def main(trainer=train, selector=choose, *, extra_gate=False):
+def inputs():
     verify(Path("manifest.csv"), MANIFEST_SHA256)
     verify(Path("results.csv"), BASELINE_SHA256)
     for line in Path(__file__).with_name("fixtures.sha256").read_text().splitlines():
@@ -119,7 +119,13 @@ def main(trainer=train, selector=choose, *, extra_gate=False):
     if len(words) != 2000 or any(not re.fullmatch("[a-z]{4,10}", w) for w in words):
         raise ValueError("Expected 2000 synthetic words")
     records = [json.loads(line) for line in Path("train/beams.jsonl").read_text().splitlines()]
-    weights = trainer(words, records, lesson, known, excluded)
+    return runs, (words, records, lesson, known, excluded)
+
+
+def main(trainer=train, selector=choose, *, extra_gate=False):
+    runs, arguments = inputs()
+    _, _, lesson, known, _ = arguments
+    weights = trainer(*arguments)
     passed = True
     if extra_gate:
         weights, passed = weights

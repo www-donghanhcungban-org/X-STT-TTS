@@ -231,6 +231,12 @@ impl Models {
         self.asr.langs.iter().map(|l| l.code.as_str()).collect()
     }
 
+    /// X-Speech offline experiments only. Returns frame-major activations and frame count.
+    pub fn offline_frames(&self, samples: &[f32], language: &str) -> Result<Option<(Vec<f32>, usize)>, String> {
+        let lang = self.one_lang(language)?;
+        Ok(self.asr.encode_audio(samples, lang))
+    }
+
     /// See [`one_lang`].
     fn one_lang(&self, lang: &str) -> Result<usize, String> {
         one_lang(&self.langs(), lang)

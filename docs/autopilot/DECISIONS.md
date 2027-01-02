@@ -254,3 +254,17 @@
 - Chọn: Đòi đồng thuận với D-032 cho lần chuyển vào bài, giữ D-032 khi hai bộ chọn bất đồng ngoài bài
 - Lý do (tiêu chí chất lượng cuối): Chỉ 55 chuyển đổi huấn luyện và 18 phát triển, ngưỡng 1 loại mọi chuyển đổi. Đối chiếu hai bộ chọn đã huấn luyện, không thay ngưỡng nghiệm thu.
 - Đường lùi: Bỏ chế độ đồng thuận và giữ b524ddd.
+
+### D-037 · 2027-01-02T10:09:29+00:00 · Khai thác mẫu khó và học từ tín hiệu âm thanh sau D-035 như thế nào?
+
+- Phương án: (1) Chỉnh trực tiếp trọng số TinyASR lượng tử hóa · (2) Đóng băng bộ mã hóa và huấn luyện lớp dự đoán âm vị từ các khung âm thanh
+- Chọn: Đóng băng bộ mã hóa và huấn luyện lớp dự đoán âm vị từ các khung âm thanh
+- Lý do (tiêu chí chất lượng cuối): Repo có đường suy luận TZF, không có checkpoint huấn luyện. Học lớp riêng trên mẫu tổng hợp cho phép so với D-034, không sửa trọng số hoặc API dịch vụ.
+- Đường lùi: Bỏ lớp ngoại tuyến và trình xuất đặc trưng.
+
+### D-038 · 2027-01-02T10:12:44+00:00 · D-037 tăng ròng 25 mẫu, có thể bổ sung cho D-032 không?
+
+- Phương án: (1) Giữ riêng hai kết quả · (2) Ưu tiên D-032, chỉ bổ sung khi có xác nhận âm học cho đề xuất vào bài
+- Chọn: Ưu tiên D-032, chỉ bổ sung khi có xác nhận âm học cho đề xuất vào bài
+- Lý do (tiêu chí chất lượng cuối): D-032 giữ nguyên bản rỗng và D-037 có 2 ca điền đúng trên bộ gốc. Thử một quy tắc cố định, giữ ngưỡng đã chọn và báo cáo lại cả đối chứng.
+- Đường lùi: Chạy acoustic.py không có --combine.
