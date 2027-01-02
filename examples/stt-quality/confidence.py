@@ -103,7 +103,7 @@ def outside_errors(rows, trial, lesson):
     return len(outside), before, after
 
 
-def main(trainer=train, selector=choose):
+def main(trainer=train, selector=choose, *, extra_gate=False):
     verify(Path("manifest.csv"), MANIFEST_SHA256)
     verify(Path("results.csv"), BASELINE_SHA256)
     for line in Path(__file__).with_name("fixtures.sha256").read_text().splitlines():
@@ -121,6 +121,8 @@ def main(trainer=train, selector=choose):
     records = [json.loads(line) for line in Path("train/beams.jsonl").read_text().splitlines()]
     weights = trainer(words, records, lesson, known, excluded)
     passed = True
+    if extra_gate:
+        weights, passed = weights
     for name, rows in runs.items():
         filename = "beam12" if name == "results" else name
         with Path(filename + ".jsonl").open() as stream:
@@ -130,7 +132,7 @@ def main(trainer=train, selector=choose):
             stats = compare(read(Path("manifest.csv")), rows, trial)
             for group, counts in stats.items():
                 print(group, dict(counts))
-            passed = eligible(stats)
+            passed &= eligible(stats)
             old = {key: rows[key] for key in list(read(Path("manifest.csv")))[:10000]}
             blanks = [k for k, row in old.items() if not normalize(row["heard"])]
             recovered = [k for k in blanks if normalize(trial[k]["heard"])]

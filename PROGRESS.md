@@ -2,7 +2,9 @@
 
 ## Đang làm
 
-D-033 và D-034 · [Xếp hạng theo cặp](examples/stt-quality/README.md) đã đo ba chế độ. Conditional tăng ròng 595 mẫu đúng trên 15.000, WER gốc 25,90% và rỗng 3,92% nhưng thiếu 70 mục từ đúng, tăng nhầm vào bài. Giữ b524ddd. Bước tiếp theo cần tập phát triển có thêm từ ngoài bài gần âm, đo riêng số điền sai trên bản rỗng.
+D-035 và D-036 · [Đã đo 800 cặp gần âm](examples/stt-quality/README.md). Chỉ 55 đề xuất cần lọc trên 1.000 đoạn học. D-035 chặn mọi chuyển đổi vào bài, D-036 tăng ròng 198 mẫu đúng trên 15.000, thấp hơn D-032. Cả hai trượt cổng. Giữ b524ddd. Bước tiếp theo là tăng số đề xuất khó trong tập phát triển riêng.
+
+D-033 và D-034 · [Xếp hạng theo cặp](examples/stt-quality/README.md) đã đo ba chế độ. Conditional tăng ròng 595 mẫu đúng trên 15.000, WER gốc 25,90% và rỗng 3,92% nhưng thiếu 70 mục từ đúng, tăng nhầm vào bài. Giữ b524ddd.
 
 D-032 · [Thử huấn luyện bộ chọn](examples/stt-quality/README.md) trên 2.000 từ tổng hợp riêng. Bộ 15.000 thêm ròng 239 mẫu đúng, ba nhóm đối chứng không tăng số nhầm vào bài. Bộ gốc chưa đạt ngưỡng, giữ b524ddd.
 

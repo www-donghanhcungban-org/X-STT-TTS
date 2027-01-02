@@ -257,3 +257,67 @@ tăng nhầm vào bài trên cả ba nhóm. 1.177 câu gốc đúng và 589 lỗ
 giữ nguyên. Nhóm mục từ bổ sung tăng từ 2.295 lên 2.484 đúng, nhóm truyện
 giữ 467 đúng. Blocked điền 61 bản rỗng gốc nhưng cả 61 đều sai. Kết quả
 cho thấy rủi ro khi chỉ theo dõi tỷ lệ rỗng. Chưa đo ARM64 hoặc người học.
+
+## D-035 · Mục từ gần âm
+
+Dùng lại DATA của D-033. Đặt SPEECH_MODELS là đường dẫn tuyệt đối nếu
+trọng số ở ngoài thư mục models. Chạy từ gốc kho trên bản sao riêng.
+
+```sh
+set -eu
+umask 077
+ROOT=$PWD
+cargo build --release --locked --example stt_candidates
+cd "$DATA"
+python3 "$ROOT/examples/stt-quality/near_fixtures.py"
+seq 0 1599 | "$ROOT/target/release/examples/stt_candidates" "${SPEECH_MODELS:-$ROOT/models}" near pcm near/beams.jsonl
+python3 "$ROOT/examples/stt-quality/near_filter.py"
+```
+
+Mỗi từ chỉ xuất hiện trong một cặp. Sắp từ theo SHA-256, ghép tham lam
+hai chuỗi âm vị cùng độ dài, khác đúng một vị trí theo phát âm đầu tiên
+của CMUdict sau khi bỏ chỉ số trọng âm. Giới hạn 3–9 chữ và 3–7 âm vị.
+Dùng hai từ cùng giọng cho mỗi cặp, luân phiên SLT, RMS, AWB và KAL16.
+Cách đọc thực tế của Flite có thể khác CMUdict. Đây là kiểm tra nhận dạng
+trên âm thanh tổng hợp, không phải đánh giá phát âm của học viên.
+
+Tạo tập học, phát triển và kiểm tra riêng theo [D-035](../../docs/autopilot/STT-QUALITY.md).
+Mỗi phần thêm từ thứ nhất của mọi cặp vào danh sách DHCB cố định chung cho phần đó.
+Từ thứ hai luôn ở ngoài. Khi đo các nhóm cũ, dùng nguyên danh sách DHCB.
+Bộ lọc chỉ được quyền hủy đề xuất chuyển từ ngoài vào bài của conditional.
+Đặc trưng gồm khoảng cách âm vị nếu có, điểm và số đường giải mã trùng,
+độ dài, bản gốc rỗng và sự đồng thuận với kết quả tìm rộng.
+Điểm logistic phải lớn hơn ngưỡng đã chọn. Giữ nguyên ngay khi bằng ngưỡng.
+Mã thoát 1 khi chưa đạt cổng ngoại tuyến. Không xuất trọng số vào máy chủ.
+
+### D-036 · Đồng thuận và kết quả ngày 02/01/2027
+
+Chạy thêm từ DATA sau khi tạo xong bộ gần âm.
+
+```sh
+python3 "$ROOT/examples/stt-quality/near_filter.py" --consensus
+```
+
+D-036 giữ đề xuất D-032, trừ khi đề xuất đưa từ ngoài vào bài và
+conditional D-034 không đồng ý, khi đó giữ nguyên bản chép gốc.
+Đây là hai bộ chọn cùng dùng giả thuyết TinyASR, có phần dữ liệu học trùng
+nhau. Đã xem số đo D-035 trước khi thử D-036.
+
+| Bộ chọn | Đúng / 300 gần âm | Nhầm vào bài / 150 ngoài | Đúng / 15.000 | WER gốc | Rỗng / 10.000 | Nhầm / 148, 500, 500 cũ |
+|---|---:|---:|---:|---:|---:|---|
+| b524ddd | 33 | 20 | 8.951 | 29,17% | 461 | 5, 43, 33 |
+| D-032 | 33 | 20 | 9.190 | 28,30% | 461 | 5, 43, 33 |
+| D-034 conditional | 42 | 26 | 9.546 | 25,90% | 392 | 7, 52, 46 |
+| D-035 | 37 | 20 | 8.950 | 29,15% | 442 | 5, 43, 33 |
+| D-036 | 33 | 20 | 9.149 | 28,44% | 461 | 5, 43, 33 |
+
+D-035 chỉ gặp 55 đề xuất đưa từ vào bài trong 1.000 đoạn học (18 đúng),
+18 trong 300 đoạn phát triển và 17 trong 300 đoạn kiểm tra. Ngưỡng 1
+chặn toàn bộ đề xuất loại này. Trên bộ gốc, cả 19 bản rỗng được điền
+đều sai. D-036 sửa đúng 201 nhưng mất 3 trên 15.000. Hai phương án
+đều qua 20 tín hiệu không lời, đều trượt ngưỡng nghiệm thu. Giữ b524ddd.
+
+Cần tập phát triển có nhiều đề xuất chuyển vào bài hơn. Có thể khai thác
+các lỗi từ một tập tổng hợp riêng, giữ cả các ca đúng làm đối chứng và
+đo lại trên tập chưa dùng chọn mẫu. Không ước lượng tỷ lệ lỗi thực tế
+từ tập được chọn theo lỗi.

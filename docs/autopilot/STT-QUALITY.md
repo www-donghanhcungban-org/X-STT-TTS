@@ -82,3 +82,26 @@ không coi đường rỗng là đối thủ của từ có chữ. Dùng từ đ
 Thử hai chính sách cố định. Một chính sách cho phép chọn mục từ trong bài,
 một chính sách chặn mọi chuyển đổi từ ngoài vào trong bài. Báo cáo cả hai
 kể cả khi trượt. Dùng cùng tập phát triển đã xem, không tuyên bố độc lập.
+
+## D-035 · Lọc đề xuất đưa từ ngoài vào bài, 02/01/2027
+
+Dùng phát âm chính CMUdict, bỏ dấu trọng âm và tạo 800 cặp khác đúng một
+âm vị cùng vị trí. Loại từ thuộc nhãn đo, tập học cũ và danh sách bài.
+Mỗi cặp có một từ trong bài giả lập và một từ ngoài bài, cùng giọng Flite.
+Chia theo cặp trước khi giải mã, 500 học, 150 chọn ngưỡng, 150 kiểm tra.
+Giữ nguyên bộ chọn conditional D-034. Chỉ học quyết định chấp nhận khi
+bản gốc ở ngoài danh sách và đề xuất ở trong danh sách.
+
+Học hồi quy logistic trên đặc trưng điểm giải mã, đồng thuận và khoảng cách
+âm vị. Chọn ngưỡng từ 0 đến 1, bước 0,05, tối đa số sửa đúng trừ hai lần
+số mất đúng, không cho tăng nhầm vào bài trên phần chọn ngưỡng. Hòa lấy
+ngưỡng chặt hơn. Kiểm riêng phần cuối, không dùng để chọn ngưỡng.
+Đo đủ các nhóm cũ, giữ nguyên cổng, loại thêm nếu tăng nhầm trên phần cuối.
+
+## D-036 · Đối chiếu hai bộ chọn
+
+Kiểm tra thêm phương án đồng thuận sau khi D-035 chặn toàn bộ đề xuất.
+Giữ D-032 trừ khi nó chuyển vào bài mà conditional không đồng ý, khi đó
+giữ bản gốc. Không đổi ngưỡng. Đo cả D-032 trên các cặp gần âm để biết
+phần thay đổi do yêu cầu đồng thuận. Đã xem kết quả D-035 nên tập này
+là hồi quy khi so D-036. Hai bộ chọn dùng chung một phần dữ liệu học.

@@ -240,3 +240,17 @@
 - Chọn: Học xếp hạng khi có đáp án trong danh sách, tách riêng quyết định từ chối
 - Lý do (tiêu chí chất lượng cuối): Chỉ 5/52 ca rỗng tập phát triển có đáp án, cả 5 không phải đường thắng. Giữ D-033 để đối chiếu, thử riêng trên cùng dữ liệu với ngưỡng nghiệm thu không đổi.
 - Đường lùi: Bỏ chế độ conditional và giữ máy chủ hiện tại.
+
+### D-035 · 2027-01-02T09:45:53+00:00 · Giảm nhầm từ ngoài bài của D-034 bằng cách nào?
+
+- Phương án: (1) Chặn mọi lần đưa từ vào bài · (2) Học bộ lọc từ các cặp cách một âm vị, kiểm trên cặp riêng và bộ cũ
+- Chọn: Học bộ lọc từ các cặp cách một âm vị, kiểm trên cặp riêng và bộ cũ
+- Lý do (tiêu chí chất lượng cuối): D-034 blocked mất ròng 54 mẫu đúng. Thử từ chối có chọn lọc, không thay ngưỡng và không đưa đáp án vào bộ chọn.
+- Đường lùi: Bỏ bộ lọc, chạy lại D-034 ngoại tuyến.
+
+### D-036 · 2027-01-02T09:50:01+00:00 · Sau khi bộ lọc D-035 chặn hết đề xuất, làm sao giữ lợi ích đã có?
+
+- Phương án: (1) Chấp nhận tăng nhầm · (2) Đòi đồng thuận với D-032 cho lần chuyển vào bài, giữ D-032 khi hai bộ chọn bất đồng ngoài bài
+- Chọn: Đòi đồng thuận với D-032 cho lần chuyển vào bài, giữ D-032 khi hai bộ chọn bất đồng ngoài bài
+- Lý do (tiêu chí chất lượng cuối): Chỉ 55 chuyển đổi huấn luyện và 18 phát triển, ngưỡng 1 loại mọi chuyển đổi. Đối chiếu hai bộ chọn đã huấn luyện, không thay ngưỡng nghiệm thu.
+- Đường lùi: Bỏ chế độ đồng thuận và giữ b524ddd.
