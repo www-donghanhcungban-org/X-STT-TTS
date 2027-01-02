@@ -1,4 +1,4 @@
-# X-Speech · 01/01/2027
+# X-Speech · 02/01/2027
 
 ## Đang làm
 
@@ -24,6 +24,11 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 ## Tiếp theo
 
+- PR #90 đã vào `main` tại 9bc466d ngày 02/01/2027: CHANGELOG có mục 0.2.0, đã gỡ phần còn lại của mô hình tiếng Việt có trọng số cấm thương mại. DHCB miễn phí nhưng nhận donate, chỉ chọn mô hình và giọng có giấy phép cho dùng thương mại.
+- Cảnh báo CodeQL số 26 đã đóng là báo nhầm (giới tính của giọng tổng hợp trong danh mục).
+- Nhánh `release-please--branches--main--components--xgold` (753a63a) còn trên origin. Khung không cho phiên xóa, chủ dự án xóa nếu muốn.
+- Máy phát triển chưa cài cố định `cargo-deny` 0.22.3, thiếu nó thì BASE-DEP-005 đỏ khi chạy lại bằng chứng.
+- STT giữ b524ddd, từ điển phát âm giữ tắt.
 - PR #83–#88 đã vào `main` ngày 02/01/2027. Từ điển phát âm DongLao (D-030, #88) mặc định tắt. Cần nghe duyệt từng cách đọc trước khi bật trên máy đang chạy. Kiểm thử Python của `examples/stt-quality` đã chạy trong Gate và CI (#87).
 - STT cần chủ dự án: giọng người học được phép dùng và quyết định có chấp nhận tăng nhầm vào danh sách ở chế độ chỉ hiển thị hay không. Chưa đo ARM64.
 - Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Đã đo [compact trên VPS ARM64](docs/research/models.md) với câu tự tạo. Còn xác nhận trên dữ liệu ứng dụng được phép.
