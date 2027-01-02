@@ -188,3 +188,72 @@ nhỏ nhất giữa bản gốc, wide và mọi đường lưu được. Trần 
 là 6.313 mục từ đúng, sàn 2.688 lỗi từ. Không thể dùng cách chọn này khi phục vụ.
 Lượt tới nên thử học xếp hạng theo cặp trên cụm từ và các trường hợp rỗng,
 với tập phát triển riêng trước khi thu thêm dữ liệu nghiệm thu độc lập.
+
+## D-033 · Xếp hạng theo cặp cho từ ngắn và bản rỗng
+
+Dùng lại thư mục riêng của D-032 có sẵn train/words.json và train/beams.jsonl.
+Chạy từ gốc kho, DATA là đường dẫn tuyệt đối. Thư mục short phải chưa tồn tại.
+Không dùng bản ghi người thật. Mọi tệp âm thanh, nhãn, điểm và trọng số ở ngoài Git.
+
+```sh
+set -eu
+umask 077
+ROOT=$PWD
+cargo build --release --locked --example stt_candidates
+cd "$DATA"
+python3 "$ROOT/examples/stt-quality/short_fixtures.py"
+seq 0 999 | "$ROOT/target/release/examples/stt_candidates" "${SPEECH_MODELS:-$ROOT/models}" short pcm short/beams.jsonl
+seq -f 'control%g' 0 19 | "$ROOT/target/release/examples/stt_candidates" "${SPEECH_MODELS:-$ROOT/models}" short pcm short/controls.jsonl
+python3 "$ROOT/examples/stt-quality/pairwise.py"
+```
+
+Lấy 1.400 từ CMUdict dài 3–4 chữ theo SHA-256 sau khi loại từ của D-032
+và nhãn đánh giá. Đọc riêng 600 từ đầu và ghép từng cặp còn lại thành
+400 cụm nhân tạo, không giả định chúng có nghĩa. Dành mỗi mẫu thứ năm làm
+tập phát triển. Giọng RMS và AWB xuất hiện ở cả hai phần nên phép thử không
+đo khả năng tổng quát hóa sang người nói mới. Mỗi phần có từ điển mô phỏng
+riêng, bổ sung hai nhãn đầu mỗi nhóm bốn chỉ số trước khi chia theo mẫu thứ năm.
+
+Với từng mẫu, thêm lựa chọn giữ nguyên, kể cả bản rỗng. Học hồi quy logistic
+trên hiệu đặc trưng giữa lựa chọn ưu tiên và mỗi lựa chọn còn lại theo cả hai
+chiều. Nếu không có đáp án đúng thì ưu tiên giữ nguyên. Chọn biên thắng từ
+0, 0,25, 0,5, 1, 2, 4 theo [kế hoạch](../../docs/autopilot/STT-QUALITY.md).
+Chỉ thay bằng mục trong từ điển. Khi đưa từ ngoài danh sách vào bài, yêu cầu
+trùng kết quả giải mã rộng. Kiểm thêm 20 tín hiệu mới (5 độ dài, mỗi độ dài
+gồm im lặng, 220 Hz, 880 Hz và nhiễu giả ngẫu nhiên). Có chữ là dừng.
+
+## D-034 · Tách quyết định giữ nguyên khỏi xếp hạng khi thiếu đáp án
+
+Từ thư mục DATA ở trên, chạy riêng từng lệnh. Cả ba chế độ trả 1 khi trượt
+ngưỡng. Chế độ mặc định là `agreement` của D-033.
+
+```sh
+python3 "$ROOT/examples/stt-quality/pairwise.py" --policy conditional
+python3 "$ROOT/examples/stt-quality/pairwise.py" --policy blocked
+```
+
+Hai chế độ mới loại đường rỗng và chỉ học thứ tự khi danh sách có nhãn đúng.
+Khi đo, không dùng nhãn để lọc. Nếu chỉ còn một phương án có chữ thì không
+có biên để so sánh, vẫn phải kiểm từ điển. `conditional` bỏ yêu cầu trùng
+đường thắng rộng. `blocked` chặn mọi chuyển đổi từ ngoài vào trong danh sách.
+
+### Kết quả 02/01/2027
+
+Trong 200 mẫu phát triển, 52 bản gốc rỗng. Chỉ 5 trong 52 có đáp án trong
+danh sách và không đáp án nào đứng đầu lượt rộng. Điểm phát triển và biên
+được chọn lần lượt là 0 và 4 (agreement), −5 và 4 (conditional), 3 và 0
+(blocked). Cả ba đều giữ im lặng trên 20 tín hiệu không lời mới.
+
+| Chế độ | Đúng / 15.000 | Mất đúng | Lỗi từ / 35.244 | Đúng mục từ / 8.442 gốc | WER gốc | Rỗng / 10.000 | Nhầm / 148, 500, 500 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| b524ddd | 8.951 | 0 | 8.542 | 5.012 | 29,17% | 461 | 5, 43, 33 |
+| agreement | 8.951 | 0 | 8.542 | 5.012 | 29,17% | 461 | 5, 43, 33 |
+| conditional | 9.546 | 14 | 7.715 | 5.418 | 25,90% | 392 | 7, 52, 46 |
+| blocked | 8.897 | 144 | 8.560 | 4.967 | 29,30% | 400 | 5, 43, 33 |
+
+**Loại cả ba.** Conditional sửa đúng 609 và làm sai 14 trên 15.000.
+Trong 69 bản rỗng gốc được điền, chỉ 27 đúng. Còn thiếu 70 mục từ đúng và
+tăng nhầm vào bài trên cả ba nhóm. 1.177 câu gốc đúng và 589 lỗi từ được
+giữ nguyên. Nhóm mục từ bổ sung tăng từ 2.295 lên 2.484 đúng, nhóm truyện
+giữ 467 đúng. Blocked điền 61 bản rỗng gốc nhưng cả 61 đều sai. Kết quả
+cho thấy rủi ro khi chỉ theo dõi tỷ lệ rỗng. Chưa đo ARM64 hoặc người học.

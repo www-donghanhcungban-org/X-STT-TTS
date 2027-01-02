@@ -226,3 +226,17 @@
 - Chọn: Huấn luyện bộ chọn giả thuyết ngoại tuyến với từ độc lập và đối chứng ngoài bài
 - Lý do (tiêu chí chất lượng cuối): Có sẵn giả thuyết TinyASR và mốc cố định. Kiểm được sai lệch từ vựng, không thay trọng số dịch vụ hoặc học từ bộ nghiệm thu.
 - Đường lùi: Bỏ bộ chọn và giữ b524ddd.
+
+### D-033 · 2027-01-02T09:18:17+00:00 · Xử lý bản rỗng và từ ngắn sau D-032 thế nào?
+
+- Phương án: (1) Hạ ngưỡng điểm chung · (2) Học so sánh từng cặp, có lựa chọn giữ nguyên và tập phát triển riêng
+- Chọn: Học so sánh từng cặp, có lựa chọn giữ nguyên và tập phát triển riêng
+- Lý do (tiêu chí chất lượng cuối): D-032 không giảm rỗng. Huấn luyện với phương án giữ nguyên khi thiếu đáp án đúng và kiểm thử từ ngoài bài trước khi đổi dịch vụ.
+- Đường lùi: Chạy lại confidence.py không bật xếp hạng cặp, dịch vụ giữ nguyên.
+
+### D-034 · 2027-01-02T09:21:29+00:00 · D-033 không phục hồi ca rỗng, nên thử gì tiếp?
+
+- Phương án: (1) Dừng ở kết quả âm · (2) Học xếp hạng khi có đáp án trong danh sách, tách riêng quyết định từ chối
+- Chọn: Học xếp hạng khi có đáp án trong danh sách, tách riêng quyết định từ chối
+- Lý do (tiêu chí chất lượng cuối): Chỉ 5/52 ca rỗng tập phát triển có đáp án, cả 5 không phải đường thắng. Giữ D-033 để đối chiếu, thử riêng trên cùng dữ liệu với ngưỡng nghiệm thu không đổi.
+- Đường lùi: Bỏ chế độ conditional và giữ máy chủ hiện tại.

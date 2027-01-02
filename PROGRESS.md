@@ -2,7 +2,9 @@
 
 ## Đang làm
 
-D-032 · [Thử huấn luyện bộ chọn](examples/stt-quality/README.md) trên 2.000 từ tổng hợp riêng. Bộ 15.000 thêm ròng 239 mẫu đúng, ba nhóm đối chứng không tăng số nhầm vào bài. Bộ gốc chưa đạt ngưỡng, giữ b524ddd. Tiếp theo thử xếp hạng theo cặp và bổ sung cụm từ, ca rỗng vào tập phát triển.
+D-033 và D-034 · [Xếp hạng theo cặp](examples/stt-quality/README.md) đã đo ba chế độ. Conditional tăng ròng 595 mẫu đúng trên 15.000, WER gốc 25,90% và rỗng 3,92% nhưng thiếu 70 mục từ đúng, tăng nhầm vào bài. Giữ b524ddd. Bước tiếp theo cần tập phát triển có thêm từ ngoài bài gần âm, đo riêng số điền sai trên bản rỗng.
+
+D-032 · [Thử huấn luyện bộ chọn](examples/stt-quality/README.md) trên 2.000 từ tổng hợp riêng. Bộ 15.000 thêm ròng 239 mẫu đúng, ba nhóm đối chứng không tăng số nhầm vào bài. Bộ gốc chưa đạt ngưỡng, giữ b524ddd.
 
 [Kế hoạch nâng chất lượng STT tiếng Anh](docs/autopilot/STT-QUALITY.md) dùng mốc b524ddd. PR #79–#83 đã vào `main` (#83 tại 63eebd1): sửa từ ngắn bị bỏ trống, bộ đo 15.000 mẫu, xếp hạng lại có bảo vệ và công cụ xuất giả thuyết. [Kết quả](examples/stt-quality/README.md) chưa đạt ngưỡng triển khai: bộ 10.000 mẫu chỉ thêm 35 mục từ đúng (cần 476), 461 mẫu rỗng. Các công cụ đo không bật trên máy chủ. Bước 4 đã đo sáu mô hình nhỏ (D-031): Moonshine base.en thêm ròng 431 mục từ đúng (cần 476), WER 28,43% (cần 26%), và mọi mô hình đo đối chứng đều tăng nhầm từ ngoài bài vào danh sách. Không ứng viên nào đạt, giữ b524ddd. Bước 5 chưa chạy vì không có ứng viên.
 
