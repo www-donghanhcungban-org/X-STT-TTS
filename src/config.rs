@@ -186,9 +186,6 @@ impl Settings {
             Some("tinyasr") => Some(false),
             Some(_) => return invalid("SPEECH_ENGLISH_STT must be one of: tinyasr, whisper, ct2"),
         };
-        if !matches!(env.optional("SPEECH_ZIPFORMER"), None | Some("0")) {
-            return invalid("SPEECH_ZIPFORMER was removed. TinyASR hears Vietnamese. Unset it");
-        }
         let cuda = env.choice("SPEECH_DEVICE", false, &[("cpu", false), ("cuda", true)])?;
         let ct2_dir = env.optional("SPEECH_CT2_DIR").map(PathBuf::from);
         if profile != Profile::Compact && english == Some(true) {
@@ -295,9 +292,6 @@ mod tests {
             let message = load(&[(name, value)]).unwrap_err().0;
             assert!(message.contains("SPEECH_PROFILE=bilingual"), "{message}");
         }
-        // An old environment with the model switched off still starts. One that wants it is told.
-        assert!(load(&[("SPEECH_PROFILE", "vi-cpu"), ("SPEECH_ZIPFORMER", "0")]).is_ok());
-        assert!(load(&[("SPEECH_ZIPFORMER", "1")]).unwrap_err().0.contains("TinyASR"));
         let gpu = [("SPEECH_PROFILE", "bilingual"), ("SPEECH_DEVICE", "cuda")];
         assert!(load(&gpu).unwrap_err().0.contains("SPEECH_CT2_DIR"));
     }

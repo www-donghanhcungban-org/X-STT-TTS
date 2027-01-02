@@ -684,7 +684,6 @@ async fn an_unavailable_model_is_never_replaced_silently() {
     let fake = Fake::new(&["tinyasr"], &["vi-vais"]);
     let app = serve(&fake, &[]);
     assert_eq!(hear(&app, &[]).await.status, 200);
-    assert_eq!(hear(&app, &[("model", "zipformer-vi")]).await.status, 422, "a removed model");
     for name in ["whisper-1", TURBO, "whisper-local"] {
         assert_eq!(hear(&app, &[("model", name)]).await.code(), "model_not_enabled");
     }

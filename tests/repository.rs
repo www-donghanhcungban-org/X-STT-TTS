@@ -64,10 +64,7 @@ fn the_readme_explains_every_variable() {
         .collect();
     assert!(names.len() > 15, "{names:?}");
     for name in names {
-        // Removed. The code only refuses it.
-        if name != "SPEECH_ZIPFORMER" {
-            assert!(readme.contains(&format!("`{name}`")), "README.md does not explain {name}");
-        }
+        assert!(readme.contains(&format!("`{name}`")), "README.md does not explain {name}");
     }
 }
 
