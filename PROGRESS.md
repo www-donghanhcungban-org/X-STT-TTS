@@ -2,6 +2,8 @@
 
 ## Đang làm
 
+D-032 · [Thử huấn luyện bộ chọn](examples/stt-quality/README.md) trên 2.000 từ tổng hợp riêng. Bộ 15.000 thêm ròng 239 mẫu đúng, ba nhóm đối chứng không tăng số nhầm vào bài. Bộ gốc chưa đạt ngưỡng, giữ b524ddd. Tiếp theo thử xếp hạng theo cặp và bổ sung cụm từ, ca rỗng vào tập phát triển.
+
 [Kế hoạch nâng chất lượng STT tiếng Anh](docs/autopilot/STT-QUALITY.md) dùng mốc b524ddd. PR #79–#83 đã vào `main` (#83 tại 63eebd1): sửa từ ngắn bị bỏ trống, bộ đo 15.000 mẫu, xếp hạng lại có bảo vệ và công cụ xuất giả thuyết. [Kết quả](examples/stt-quality/README.md) chưa đạt ngưỡng triển khai: bộ 10.000 mẫu chỉ thêm 35 mục từ đúng (cần 476), 461 mẫu rỗng. Các công cụ đo không bật trên máy chủ. Bước 4 đã đo sáu mô hình nhỏ (D-031): Moonshine base.en thêm ròng 431 mục từ đúng (cần 476), WER 28,43% (cần 26%), và mọi mô hình đo đối chứng đều tăng nhầm từ ngoài bài vào danh sách. Không ứng viên nào đạt, giữ b524ddd. Bước 5 chưa chạy vì không có ứng viên.
 
 Máy chủ giọng nói viết bằng Rust đã vào `main` qua PR 55, đổi tên từ X-STT-TTS sang X-Speech qua PR 60: một tệp chạy `xspeech`, ba cấu hình `compact` (mặc định), `bilingual`, `vi-cpu`. API, biến môi trường, tên mô hình và giọng giữ nguyên. Đã nghiệm thu bản compact trên VPS ARM64. Xem GO-NO-GO.md và trạng thái triển khai thực tế trước khi chuyển lưu lượng. Xgold nằm trong archive/xgold, không có thao tác CSDL.
@@ -27,7 +29,7 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 - PR #90 đã vào `main` tại 9bc466d ngày 02/01/2027: CHANGELOG có mục 0.2.0, đã gỡ phần còn lại của mô hình tiếng Việt có trọng số cấm thương mại. DHCB miễn phí nhưng nhận donate, chỉ chọn mô hình và giọng có giấy phép cho dùng thương mại.
 - Cảnh báo CodeQL số 26 đã đóng là báo nhầm (giới tính của giọng tổng hợp trong danh mục).
 - Nhánh `release-please--branches--main--components--xgold` (753a63a) còn trên origin. Khung không cho phiên xóa, chủ dự án xóa nếu muốn.
-- Máy phát triển chưa cài cố định `cargo-deny` 0.22.3, thiếu nó thì BASE-DEP-005 đỏ khi chạy lại bằng chứng.
+- Đã cài cargo-deny 0.22.3 và chạy lại bằng chứng Blueprint ngày 02/01/2027. Tag v0.2.0 trên origin trỏ đúng 3524b95.
 - STT giữ b524ddd, từ điển phát âm giữ tắt.
 - PR #83–#88 đã vào `main` ngày 02/01/2027. Từ điển phát âm DongLao (D-030, #88) mặc định tắt. Cần nghe duyệt từng cách đọc trước khi bật trên máy đang chạy. Kiểm thử Python của `examples/stt-quality` đã chạy trong Gate và CI (#87).
 - STT cần chủ dự án: giọng người học được phép dùng và quyết định có chấp nhận tăng nhầm vào danh sách ở chế độ chỉ hiển thị hay không. Chưa đo ARM64.
