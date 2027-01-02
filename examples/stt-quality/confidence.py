@@ -75,10 +75,10 @@ def train(words, records, lesson, known, excluded):
     return fit(samples)
 
 
-def replay(weights, rows, beams, lesson, known):
+def replay(weights, rows, beams, lesson, known, *, selector=choose):
     if rows.keys() != beams.keys() or not rows:
         raise ValueError("Missing or extra fixtures")
-    return {key: dict(row, heard=choose(weights, normalize(row["heard"]), *beams[key],
+    return {key: dict(row, heard=selector(weights, normalize(row["heard"]), *beams[key],
                                         lesson, known)) for key, row in rows.items()}
 
 
@@ -103,7 +103,7 @@ def outside_errors(rows, trial, lesson):
     return len(outside), before, after
 
 
-def main():
+def main(trainer=train, selector=choose):
     verify(Path("manifest.csv"), MANIFEST_SHA256)
     verify(Path("results.csv"), BASELINE_SHA256)
     for line in Path(__file__).with_name("fixtures.sha256").read_text().splitlines():
@@ -119,19 +119,24 @@ def main():
     if len(words) != 2000 or any(not re.fullmatch("[a-z]{4,10}", w) for w in words):
         raise ValueError("Expected 2000 synthetic words")
     records = [json.loads(line) for line in Path("train/beams.jsonl").read_text().splitlines()]
-    weights = train(words, records, lesson, known, excluded)
+    weights = trainer(words, records, lesson, known, excluded)
     passed = True
     for name, rows in runs.items():
         filename = "beam12" if name == "results" else name
         with Path(filename + ".jsonl").open() as stream:
             beams = load_beams(stream, rows)
-        trial = replay(weights, rows, beams, lesson, known)
+        trial = replay(weights, rows, beams, lesson, known, selector=selector)
         if name == "results":
             stats = compare(read(Path("manifest.csv")), rows, trial)
             for group, counts in stats.items():
                 print(group, dict(counts))
             passed = eligible(stats)
             old = {key: rows[key] for key in list(read(Path("manifest.csv")))[:10000]}
+            blanks = [k for k, row in old.items() if not normalize(row["heard"])]
+            recovered = [k for k in blanks if normalize(trial[k]["heard"])]
+            correct = sum(normalize(trial[k]["heard"]) == normalize(old[k]["reference"])
+                          for k in recovered)
+            print("Old blanks filled", len(recovered), "correct", correct)
             print("Oracle old (exact items, errors)", ceiling(old, beams))
         count, before, after = outside_errors(rows, trial, lesson)
         print(name, "outside", count, "false inclusions", before, after)

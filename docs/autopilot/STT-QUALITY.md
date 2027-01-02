@@ -61,3 +61,24 @@ X-Speech thử hồi quy logistic nhỏ trên danh sách giả thuyết có sẵ
 3. Đo lại mốc 15.000 và từng nhóm đối chứng. Giữ nguyên các ngưỡng ở trên.
    Nếu tăng nhầm vào bài hoặc trượt điểm, loại ứng viên. Chỉ khi qua mới đo tín hiệu
    không lời, hiệu năng ARM64 và thực hiện bước 5. Không dùng điểm cho chấm phát âm.
+
+## D-033 · Từ ngắn và đầu ra rỗng, 02/01/2027
+
+- Bổ sung 600 từ 3–4 chữ và 400 cụm hai từ bằng Flite RMS và AWB.
+  Loại các từ thuộc D-032 và toàn bộ nhãn đánh giá. Dành 1/5 mỗi nhóm
+  làm tập phát triển. Cả hai giọng đều xuất hiện trong hai phần.
+- Học so sánh cặp từ 2.000 mẫu D-032 và 800 mẫu mới. Nếu danh sách không
+  có nhãn đúng, ưu tiên giữ nguyên. Chọn biên thắng trên 200 mẫu phát triển,
+  tối đa hóa số sửa đúng trừ hai lần số đúng bị mất và năm lần số nhầm mới
+  vào danh sách. Hòa thì lấy biên lớn hơn. Khóa trước khi đo hồi quy.
+- Áp dụng nguyên ngưỡng D-032, kiểm thêm số phục hồi đúng từ rỗng.
+  Không thay máy chủ nếu bất kỳ ngưỡng nào trượt.
+
+## D-034 · Thử xếp hạng có điều kiện
+
+Tách ca thiếu nhãn đúng khỏi việc học thứ tự. Đối với bản gốc rỗng,
+không coi đường rỗng là đối thủ của từ có chữ. Dùng từ điển và biên thắng
+để quyết định từ chối, vẫn tính đủ mọi mẫu khi chọn biên và nghiệm thu.
+Thử hai chính sách cố định. Một chính sách cho phép chọn mục từ trong bài,
+một chính sách chặn mọi chuyển đổi từ ngoài vào trong bài. Báo cáo cả hai
+kể cả khi trượt. Dùng cùng tập phát triển đã xem, không tuyên bố độc lập.
