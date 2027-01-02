@@ -219,3 +219,10 @@
 - Chọn: Chỉ đo các mô hình nhỏ chạy được trên sherpa-onnx 1.13.8 (Whisper tiny.en/base.en, Moonshine tiny/base, Parakeet 110M); gọi lần hai khi TinyASR rỗng hoặc ra từ ngoài DHCB+CMUdict, đoạn tối đa 2 giây
 - Lý do (tiêu chí chất lượng cuối): Giới hạn 3 GB dùng chung và sherpa 2.x làm hỏng VITS Việt. Luật phối hợp không dùng nhãn thật, chốt trước khi đo.
 - Đường lùi: Xóa công cụ đo ngoại tuyến, máy chủ không đổi.
+
+### D-032 · 2027-01-02T08:50:06+00:00 · Nâng chất lượng STT khi chưa có giọng học viên được phép dùng?
+
+- Phương án: (1) Tinh chỉnh âm học trên giọng tổng hợp · (2) Huấn luyện bộ chọn giả thuyết ngoại tuyến với từ độc lập và đối chứng ngoài bài
+- Chọn: Huấn luyện bộ chọn giả thuyết ngoại tuyến với từ độc lập và đối chứng ngoài bài
+- Lý do (tiêu chí chất lượng cuối): Có sẵn giả thuyết TinyASR và mốc cố định. Kiểm được sai lệch từ vựng, không thay trọng số dịch vụ hoặc học từ bộ nghiệm thu.
+- Đường lùi: Bỏ bộ chọn và giữ b524ddd.

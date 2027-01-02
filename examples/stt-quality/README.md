@@ -136,3 +136,55 @@ SHA-256 các gói đã đo:
 - moonshine-base-en-int8 `21870cecaa2e44e4e2bf63e02d1072bed183ccd10284871353bd9d24dad14e5e`
 - parakeet CTC 110M int8 `17f945007b52ccd8b7200ffc7c5652e9e8e961dfdf479cefcabd06cf5703630b`
 - parakeet transducer 110M int8 `f628312e9fdf8686374cb01a69425c41732529d540860311f16f37cbc32cfe9b`
+
+## D-032 · Học cách chọn từ trên các giả thuyết TinyASR
+
+Chạy từ gốc kho với Python 3.10 trở lên và FFmpeg có bộ lọc Flite.
+Đặt DATA trỏ tới thư mục riêng đã giải nén X-Speech-Research-15000.zip, bên ngoài Git.
+Giữ nguyên giấy phép CMUdict và DHCB trong thư mục đó. Chỉ dùng dữ liệu thử nội bộ tin cậy.
+
+```sh
+set -eu
+umask 077
+ROOT=$PWD
+cargo build --release --locked --example stt_candidates
+cd "$DATA"
+python3 "$ROOT/examples/stt-quality/synthesize.py"
+seq 0 1999 | "$ROOT/target/release/examples/stt_candidates" "$ROOT/models" train pcm train/beams.jsonl
+python3 "$ROOT/examples/stt-quality/confidence.py"
+```
+
+Tạo mới thư mục train cho mỗi lần chạy. Từ điển CMU được lọc theo chính tả ASCII
+4–10 chữ, loại từng từ trong nhãn đánh giá, sắp theo SHA-256 và lấy 2.000 từ đầu.
+Giọng kal16 và slt luân phiên. Từ điển huấn luyện gồm DHCB cộng hai từ đầu
+mỗi nhóm bốn từ. Khi đánh giá chỉ dùng danh sách DHCB gốc cùng CMUdict.
+Mô hình học lại trong bộ nhớ mỗi lần chạy. Đặc trưng không chứa nội dung từ,
+mã mẫu, giọng hoặc nhãn. Nhãn đúng được dùng để tính lỗi lúc huấn luyện.
+
+Giữ điểm cao nhất của các đường trùng nhau và bỏ đường cách đỉnh trên 5 điểm log.
+Huấn luyện 20 lượt theo thứ tự cố định. Chỉ xét thay bản rỗng hoặc một từ
+không có chữ số khi bộ giải mã rộng có chữ. Từ thắng phải thuộc một trong hai
+từ điển, đạt điểm logistic ít nhất 0,5 và hơn hạng nhì ít nhất 0,2 nếu có.
+Điểm chưa hiệu chuẩn trên người thật. Mã thoát 1 khi trượt ngưỡng ngoại tuyến.
+Kết quả PASS cũng cần các bước kiểm tra tiếp theo trong kế hoạch.
+
+### Kết quả ngày 02/01/2027
+
+| Nhóm | Đúng trước → sau | Rỗng trước → sau | Lỗi từ trước → sau |
+|---|---:|---:|---:|
+| 10.000 gốc | 6.189 → 6.339 | 461 → 461 | 5.030 → 4.880 |
+| 3.849 mục từ thêm | 2.295 → 2.384 | 215 → 215 | 2.024 → 1.935 |
+| 1.151 câu truyện | 467 → 467 | 0 → 0 | 1.488 → 1.488 |
+| Tổng | 8.951 → 9.190 | 676 → 676 | 8.542 → 8.303 |
+
+Sửa đúng 242, làm sai 3. WER tổng 24,24% → 23,56%. Số nhầm vào danh sách
+không đổi ở cả ba nhóm (5/148, 43/500, 33/500). Đây là số đếm gộp,
+chưa chứng minh an toàn cho từng từ hoặc trên giọng người học.
+
+**Loại ứng viên.** Bộ gốc thêm 150 mục từ đúng (5.012 → 5.162, cần 5.488),
+WER 28,30% và rỗng 4,61%. Cả ba chỉ số trượt. Không đổi dịch vụ.
+Để kiểm tra tiềm năng của danh sách, sau khi đo mới dùng nhãn chọn số lỗi
+nhỏ nhất giữa bản gốc, wide và mọi đường lưu được. Trần lý thuyết trên bộ gốc
+là 6.313 mục từ đúng, sàn 2.688 lỗi từ. Không thể dùng cách chọn này khi phục vụ.
+Lượt tới nên thử học xếp hạng theo cặp trên cụm từ và các trường hợp rỗng,
+với tập phát triển riêng trước khi thu thêm dữ liệu nghiệm thu độc lập.

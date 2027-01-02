@@ -46,3 +46,18 @@ Mỗi thay đổi mã có PR riêng. Thời lượng là ngày công ước tín
 Bắt đầu chuẩn bị tiêu chí ngay từ ngày 1. Chỉ sử dụng bản ghi có quyền và mục đích được duyệt. Xác định cách lưu, hạn xóa và quyền truy cập trước khi thu. Không đưa giọng người thật vào Git hay gửi dịch vụ ngoài. Tách người nói giữa tập phát triển và tập nghiệm thu. Đề xuất thí điểm 30 người, mỗi người 10 mục từ và 10 câu, báo cáo riêng theo người nói và trình độ. Nếu chưa có dữ liệu phù hợp, giữ cơ chế nhận dạng học viên hiện tại.
 
 Sau khi có dữ liệu, hai người chấm độc lập gán nhãn phát âm, âm cuối và trọng âm rồi đối chiếu bất đồng. Thử căn chỉnh âm vị, đo tỷ lệ chấp nhận sai và từ chối sai so với người chấm. Chốt ngưỡng với phụ trách chuyên môn trước khi mở tập nghiệm thu. Không suy điểm phát âm từ độ khớp văn bản. Chỉ đề xuất chuyển lưu lượng sau khi đo giọng thật, thử quay lui và có phê duyệt triển khai riêng.
+
+## D-032 · Huấn luyện bộ chọn ngoại tuyến, 02/01/2027
+
+[Seigel và cộng sự](https://www.isca-archive.org/interspeech_2011/seigel11_interspeech.pdf)
+nghiên cứu đặc trưng để ước lượng độ tin cậy của từ.
+[Lin và cộng sự](https://arxiv.org/abs/2505.23077) nghiên cứu khi nào kích hoạt từ vựng theo ngữ cảnh.
+X-Speech thử hồi quy logistic nhỏ trên danh sách giả thuyết có sẵn, không thay TinyASR.
+
+1. Tạo 2.000 từ CMUdict riêng bằng Flite. Loại mọi từ xuất hiện trong nhãn bộ chính và đối chứng.
+   Chia luân phiên hai giọng, thêm một nửa số từ vào từ điển mô phỏng trước giải mã.
+2. Học từ chênh điểm log, đồng thuận bộ giải mã, khoảng cách ký tự và trạng thái từ điển.
+   Khóa quy tắc trước khi đo. Không dùng nhãn, mã mẫu hoặc loại mẫu khi chọn.
+3. Đo lại mốc 15.000 và từng nhóm đối chứng. Giữ nguyên các ngưỡng ở trên.
+   Nếu tăng nhầm vào bài hoặc trượt điểm, loại ứng viên. Chỉ khi qua mới đo tín hiệu
+   không lời, hiệu năng ARM64 và thực hiện bước 5. Không dùng điểm cho chấm phát âm.
