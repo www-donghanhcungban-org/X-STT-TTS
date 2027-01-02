@@ -18,7 +18,7 @@ Người dùng cần STT và TTS dùng chung trên CPU hoặc GPU. Nhánh gốc 
 
 ## Quyết định
 
-Chọn phương án 1, giữ lựa chọn CT2 và VieNeu tự host. Cho phép chọn Zipformer chỉ khi bật rõ ràng. Mỗi tác vụ STT và TTS có một vị trí trong từng tiến trình vì nhận dạng thay đổi cấu hình ngôn ngữ và VAD có trạng thái. Tách khâu cấp phát trọng số khỏi suy luận. Xem [phép đo và nguồn](../research/models.md).
+Chọn phương án 1, giữ lựa chọn CT2 và VieNeu tự host. Mỗi tác vụ STT và TTS có một vị trí trong từng tiến trình vì nhận dạng thay đổi cấu hình ngôn ngữ và VAD có trạng thái. Tách khâu cấp phát trọng số khỏi suy luận. Xem [phép đo và nguồn](../research/models.md).
 
 ## Hệ quả và đường lùi
 
@@ -26,4 +26,4 @@ Không nạp lại model mỗi câu, đổi lại cần bộ nhớ thường tr�
 
 ## Cập nhật D-004
 
-Máy chỉ phục vụ tiếng Việt có thể bật `SPEECH_PROFILE=vi-cpu` cùng quyền chọn Zipformer. Không cài hoặc nạp Whisper và Kokoro. Từ chối yêu cầu rõ cho tiếng Anh và cấu hình CT2 trong chế độ này. Tránh nạp lười vì yêu cầu đầu tiên có thể chạm thời hạn của DHCB. Giữ song ngữ làm mặc định. Có thể khôi phục bằng cách chọn lại `bilingual`, cài bổ sung gói và khởi động lại.
+Máy chỉ phục vụ tiếng Việt có thể bật `SPEECH_PROFILE=vi-cpu`. Không cài hoặc nạp Whisper và Kokoro. Từ chối yêu cầu rõ cho tiếng Anh và cấu hình CT2 trong chế độ này. Tránh nạp lười vì yêu cầu đầu tiên có thể chạm thời hạn của DHCB. Giữ song ngữ làm mặc định. Có thể khôi phục bằng cách chọn lại `bilingual`, cài bổ sung gói và khởi động lại.

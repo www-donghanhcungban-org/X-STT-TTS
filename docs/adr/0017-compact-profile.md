@@ -8,7 +8,7 @@ date: 2026-12-31
 
 ## Bối cảnh
 
-Giọng Việt mặc định khó nghe rõ, Whisper Turbo chậm trên CPU và sai nhiều với tiếng Việt. Zipformer nhanh nhưng trọng số cấm dùng thương mại. X-Studio và DHCB cần cả tiếng Việt lẫn tiếng Anh trên máy không có GPU.
+Giọng Việt mặc định khó nghe rõ, Whisper Turbo chậm trên CPU và sai nhiều với tiếng Việt. X-Studio và DHCB cần cả tiếng Việt lẫn tiếng Anh trên máy không có GPU.
 
 ## Lựa chọn
 
@@ -26,4 +26,4 @@ Chọn phương án 1 làm cấu hình `compact`. Phương án này có WER th�
 
 ## Hệ quả và đường lùi
 
-Image cần thêm giai đoạn build Rust, chạy bằng Python cần Rust trên máy. Bên gọi đang dùng `whisper-1`, `vi-vais` hoặc giọng Kokoro phải đổi tên hoặc giữ `SPEECH_PROFILE=bilingual`. Máy chủ từ chối khởi động nếu còn `SPEECH_ZIPFORMER=1`, `SPEECH_CT2_DIR` hoặc CUDA mà chưa đặt cấu hình tương ứng, để tránh đổi mô hình âm thầm. Hai dự án còn mới nên có thể đổi API, việc ghim phiên bản giới hạn rủi ro này. Đặt lại `SPEECH_PROFILE=bilingual` và khởi động lại để quay về, không phải chuyển đổi dữ liệu.
+Image cần thêm giai đoạn build Rust, chạy bằng Python cần Rust trên máy. Bên gọi đang dùng `whisper-1`, `vi-vais` hoặc giọng Kokoro phải đổi tên hoặc giữ `SPEECH_PROFILE=bilingual`. Máy chủ từ chối khởi động nếu còn `SPEECH_CT2_DIR` hoặc CUDA mà chưa đặt cấu hình tương ứng, để tránh đổi mô hình âm thầm. Hai dự án còn mới nên có thể đổi API, việc ghim phiên bản giới hạn rủi ro này. Đặt lại `SPEECH_PROFILE=bilingual` và khởi động lại để quay về, không phải chuyển đổi dữ liệu.

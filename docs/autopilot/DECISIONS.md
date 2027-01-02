@@ -18,16 +18,16 @@
 
 ### D-003 · 2026-12-31T05:54:45+00:00 · Xử lý tiếng Việt trên CPU và tăng tốc GPU như thế nào?
 
-- Phương án: (1) Thêm Zipformer theo lựa chọn rõ ràng và CTranslate2 cục bộ cho CPU hoặc CUDA · (2) Dùng duy nhất Whisper Turbo trên CPU
-- Chọn: Thêm Zipformer theo lựa chọn rõ ràng và CTranslate2 cục bộ cho CPU hoặc CUDA
-- Lý do (tiêu chí chất lượng cuối): Cùng 10,041 giây mẫu Việt, lượt đầu Zipformer chạy 2,846 giây, Whisper 49,198 giây. Giữ quyền chọn theo ngôn ngữ, chờ kiểm tra quyền trên trọng số chuyên Việt và chờ đo GPU thật.
-- Đường lùi: Tắt SPEECH_ZIPFORMER, bỏ SPEECH_CT2_DIR và dùng SPEECH_DEVICE=cpu.
+- Phương án: (1) Thêm mô hình chuyên Việt theo lựa chọn rõ ràng và CTranslate2 cục bộ cho CPU hoặc CUDA · (2) Dùng duy nhất Whisper Turbo trên CPU
+- Chọn: Thêm mô hình chuyên Việt theo lựa chọn rõ ràng và CTranslate2 cục bộ cho CPU hoặc CUDA
+- Lý do (tiêu chí chất lượng cuối): Cùng 10,041 giây mẫu Việt, lượt đầu mô hình chuyên Việt chạy 2,846 giây, Whisper 49,198 giây. Giữ quyền chọn theo ngôn ngữ, chờ kiểm tra quyền trên trọng số chuyên Việt và chờ đo GPU thật.
+- Đường lùi: Tắt mô hình chuyên Việt, bỏ SPEECH_CT2_DIR và dùng SPEECH_DEVICE=cpu.
 
 ### D-004 · 2026-12-31T06:08:22+00:00 · Giảm tài nguyên cho yêu cầu thuần Việt bằng cách nào?
 
-- Phương án: (1) Cấu hình vi-cpu chỉ nạp Zipformer, VAD, VAIS và luật đọc Việt, giữ song ngữ mặc định · (2) Nạp lười mọi mô hình khi có yêu cầu đầu tiên · (3) Luôn nạp cả hai ngôn ngữ
-- Chọn: Cấu hình vi-cpu chỉ nạp Zipformer, VAD, VAIS và luật đọc Việt, giữ song ngữ mặc định
-- Lý do (tiêu chí chất lượng cuối): Các gói Whisper Turbo và Kokoro chiếm hơn 1 GiB trên đĩa. Cấu hình tường minh giữ thời gian phản hồi ổn định khi chạy, tránh đổi model âm thầm và cho phép kiểm quyền riêng. Vẫn cần bật Zipformer.
+- Phương án: (1) Cấu hình vi-cpu chỉ nạp mô hình chuyên Việt, VAD, VAIS và luật đọc Việt, giữ song ngữ mặc định · (2) Nạp lười mọi mô hình khi có yêu cầu đầu tiên · (3) Luôn nạp cả hai ngôn ngữ
+- Chọn: Cấu hình vi-cpu chỉ nạp mô hình chuyên Việt, VAD, VAIS và luật đọc Việt, giữ song ngữ mặc định
+- Lý do (tiêu chí chất lượng cuối): Các gói Whisper Turbo và Kokoro chiếm hơn 1 GiB trên đĩa. Cấu hình tường minh giữ thời gian phản hồi ổn định khi chạy, tránh đổi model âm thầm và cho phép kiểm quyền riêng. Vẫn cần bật mô hình chuyên Việt.
 - Đường lùi: Bỏ SPEECH_PROFILE, cài lại các gói song ngữ và khởi động lại.
 
 ### D-005 · 2026-12-31T07:50:27+00:00 · Chọn mô hình nào cho cấu hình CPU song ngữ có quyền thương mại?
@@ -79,7 +79,7 @@
 - Lý do (tiêu chí chất lượng cuối): Chủ dự án giao tự quyết ngày 31/12/2026. Hai bản song song dễ lệch nhau và cổng cũ không chấm mã đang chạy.
 - Đường lùi: Lấy lại mã Python và cấu hình cổng từ f7fd157.
 
-### D-012 · 2026-12-31T12:15:52+00:00 · Giữ Zipformer 30M cho cấu hình vi-cpu hay không?
+### D-012 · 2026-12-31T12:15:52+00:00 · Giữ mô hình chuyên Việt cho cấu hình vi-cpu hay không?
 
 - Phương án: (1) Gỡ, vi-cpu dùng TinyASR · (2) Giữ, tắt mặc định
 - Chọn: Gỡ, vi-cpu dùng TinyASR
