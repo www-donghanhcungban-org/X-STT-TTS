@@ -60,6 +60,7 @@ pub struct Settings {
     pub parallel: usize,
     pub cuda: bool,
     pub models: PathBuf,
+    pub pronunciations: Option<PathBuf>,
     pub bundles: Option<PathBuf>,
     pub ct2_dir: Option<PathBuf>,
     pub vieneu: Option<(String, Secret)>,
@@ -174,6 +175,10 @@ impl Settings {
             Profile::Compact,
             &[("bilingual", Profile::Bilingual), ("vi-cpu", Profile::ViCpu), ("compact", Profile::Compact)],
         )?;
+        let pronunciations = env.optional("SPEECH_PRONUNCIATIONS").map(PathBuf::from);
+        if pronunciations.is_some() && profile != Profile::Compact {
+            return invalid("SPEECH_PRONUNCIATIONS requires SPEECH_PROFILE=compact");
+        }
         let backend = env.optional("SPEECH_ENGLISH_STT");
         let english = match backend {
             None => None,
@@ -223,6 +228,7 @@ impl Settings {
             parallel: env.number("SPEECH_PARALLEL", 1, 1..=32)? as usize,
             cuda,
             models: env.text("SPEECH_MODELS").unwrap_or("models").into(),
+            pronunciations,
             bundles: env.optional("SPEECH_BUNDLES").map(PathBuf::from),
             ct2_dir,
             vieneu,
@@ -266,6 +272,8 @@ mod tests {
             assert!(load(&[(name, "0")]).unwrap_err().0.contains(name));
         }
         assert!(load(&[("SPEECH_HOST", "")]).is_err());
+        assert!(load(&[("SPEECH_PROFILE", "vi-cpu"), ("SPEECH_PRONUNCIATIONS", "dict")]).is_err());
+        assert!(load(&[("SPEECH_PRONUNCIATIONS", "")]).unwrap().pronunciations.is_none());
     }
 
     #[test]

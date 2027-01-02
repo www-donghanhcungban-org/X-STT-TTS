@@ -11,6 +11,7 @@ use crate::audio;
 use crate::engine::{Language, Listener, Narrator, Segment, TimedWord};
 use crate::error::{Error, Result};
 use crate::models;
+use crate::pronunciation::{Dictionary, Input};
 
 const VOICE_PREFIX: &str = "dl-";
 const PAUSE: f64 = 0.7;
@@ -213,6 +214,7 @@ fn join(pauses: &[usize], speak: &mut dyn FnMut(u64) -> Result<Spoken>) -> Resul
 
 /// Preset voices only. Their authors describe them as synthetic, not recordings of people.
 pub struct DongLao {
+    dictionary: Dictionary,
     engine: donglaotts::Engine,
     frontend: donglaotts::Frontend,
     voices: HashMap<String, donglaotts::Voice>,
@@ -231,7 +233,16 @@ impl DongLao {
         let frontend = donglaotts::Frontend::open(&file(models::DONGLAO_DICTIONARY)?).map_err(|_| damaged)?;
         let packed = std::fs::read(file(models::DONGLAO_VOICES)?).map_err(|_| damaged)?;
         let (names, voices) = presets(packed, &catalog(root)?).ok_or(damaged)?;
-        Ok(Self { engine, frontend, voices, names })
+        Ok(Self { engine, frontend, voices, names, dictionary: Dictionary::default() })
+    }
+
+    pub fn load_pronunciations(&mut self, path: &Path) -> Result<()> {
+        self.dictionary = Dictionary::open(
+            path,
+            |id| self.voices.contains_key(id),
+            |s| self.engine.tokens(s).len() == s.chars().count(),
+        )?;
+        Ok(())
     }
 
     pub fn voices(&self) -> &[String] {
@@ -252,8 +263,12 @@ impl DongLao {
 
 impl Narrator for DongLao {
     fn generate(&self, text: &str, voice: &str) -> Result<(Vec<u8>, usize)> {
+        let input = self.dictionary.apply(voice, text)?;
         let voice = self.voices.get(voice).ok_or(Error::Failed("Voice disabled"))?;
-        let (phonemes, pauses): (Vec<_>, Vec<_>) = self.pieces(text).into_iter().unzip();
+        let (phonemes, pauses): (Vec<_>, Vec<_>) = match input {
+            Input::Text(text) => self.pieces(&text).into_iter().unzip(),
+            Input::Phonemes(s) => (vec![s.to_owned()], vec![0]),
+        };
         let tokens: Vec<_> = phonemes.iter().map(|piece| self.engine.tokens(piece)).collect();
         if tokens.is_empty() {
             return Err(Error::Failed("Nothing to say"));

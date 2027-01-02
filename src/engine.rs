@@ -213,7 +213,10 @@ impl Engine {
         };
         if settings.profile == Profile::Compact {
             let tiny = TinyAsr::open(root, threads)?;
-            let donglao = DongLao::open(root, threads)?;
+            let mut donglao = DongLao::open(root, threads)?;
+            if let Some(path) = &settings.pronunciations {
+                donglao.load_pronunciations(path)?;
+            }
             let mut engine = Self {
                 stt_models: vec!["tinyasr"],
                 voices: with_names(donglao.voices()).into_iter().chain(remote_voices).collect(),

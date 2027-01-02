@@ -133,7 +133,7 @@ Lỗi theo RFC 9457 (`application/problem+json`), có `request_id` và `trace_id
 
 ## Biến môi trường
 
-Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến trình thoát với mã 2 và chỉ in tên biến. Danh sách nằm ở [src/config.rs](src/config.rs).
+Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến trình thoát với mã 2 và chỉ in tên biến. Lỗi nội dung tệp từ điển phát âm thoát với mã 1. Danh sách nằm ở [src/config.rs](src/config.rs).
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
@@ -145,10 +145,27 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_QUEUE`, `SPEECH_QUEUE_SECONDS` | `4`, `10` | Số yêu cầu chờ mỗi tuyến và thời gian chờ tối đa. `0` là từ chối ngay |
 | `SPEECH_RATE_PER_MINUTE` | `120` | Hạn mức mỗi địa chỉ IP mỗi phút |
 | `SPEECH_DRAIN_SECONDS` | `60` | Thời gian chờ yêu cầu đang chạy khi nhận SIGTERM |
+| `SPEECH_PRONUNCIATIONS` | trống | Tệp từ điển phát âm, chỉ cho `compact` |
 | `SPEECH_MODELS`, `SPEECH_BUNDLES` | `models`, trống | Thư mục trọng số và thư mục gói tải sẵn |
 | `SPEECH_ENGLISH_STT` | `whisper` | Với `compact`, chọn `tinyasr` để bỏ Whisper hoặc `ct2` để dùng CTranslate2 với `SPEECH_CT2_DIR` |
 | `SPEECH_CT2_DIR`, `SPEECH_DEVICE` | trống, `cpu` | Backend tùy chọn |
 | `VIENEU_URL`, `VIENEU_API_KEY` | trống | Máy chủ VieNeu nội bộ. Dùng `http` được với loopback, mạng riêng hoặc tên không có dấu chấm, còn lại phải là `https` |
+
+## Từ điển phát âm cho DongLao
+
+Chỉ dùng với cấu hình `compact`. Đặt `SPEECH_PRONUNCIATIONS` trỏ tới tệp JSON UTF-8 do quản trị viên quản lý, tối đa 1 MiB. Nếu dùng Compose, gắn tệp chỉ đọc và đặt biến trong dịch vụ `speech` qua tệp ghi đè riêng. Khởi động lại sau khi thay đổi. Bỏ biến để quay về cách đọc cũ.
+
+```json
+[
+  {"voice":"dl-nora-grant","term":"OTP","say":"oh tee pee"},
+  {"voice":"dl-an-duyen","term":"HaNoi","say":"Hà Nội"}
+]
+```
+
+- Dùng mã `dl-...` từ `xspeech voices`. Ví dụ `anna` dùng quy tắc của `dl-nora-grant`, `my-duyen` dùng `dl-an-duyen`. Không gửi từ điển qua HTTP.
+- `term` gồm 1–64 chữ hoặc số, phân biệt hoa thường. `say` thay một lần trước khi chia câu, chỉ chứa chữ, số, dấu cách. Chỉ khớp từ đứng riêng giữa khoảng trắng hoặc các dấu `, ; : ! ? … ( ) [ ] “ ” « » — "`, kể cả dấu chấm cuối từ. Nháy đơn, gạch nối và gạch chéo không tách từ. Dấu phẩy và hai chấm nằm giữa hai chữ số thuộc về số, ví dụ `1,5kg`. Với giọng Anh, `say` có dấu tiếng Việt làm cả đoạn chứa nó đọc theo tiếng Việt. Không thay trong từ ghép có gạch nối. Sau thay thế, giới hạn 4.000 ký tự, quá giới hạn trả HTTP 413.
+- Với từ vựng đọc riêng, có thể dùng `phonemes` thay `say`. Giá trị là chuỗi âm vị DongLao, bao gồm dấu kết câu nếu cần. Quy tắc này chỉ áp dụng khi toàn bộ đầu vào sau cắt khoảng trắng bằng đúng `term`. Có thể lấy chuỗi tham khảo từ `DongLao::pieces` trong Rust. Kiểm tra ký tự theo bộ từ vựng của trọng số, cần nghe duyệt cách đọc thực tế.
+- Mỗi cách đọc dài 1–96 ký tự. Máy chủ từ chối khởi động nếu tệp rỗng, mục trùng trong cùng giọng, giọng không có, hoặc quy tắc sai. Lưu tệp bên ngoài Git và làm mới bộ nhớ đệm âm thanh ở ứng dụng khi thay đổi cách đọc.
 
 ## Cấu hình tăng chất lượng
 

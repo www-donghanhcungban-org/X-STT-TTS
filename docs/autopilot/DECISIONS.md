@@ -206,6 +206,13 @@
 - Đường lùi: Bỏ công cụ đo và không thu ứng viên, giữ bộ giải mã mặc định.
 - Đính chính (rà PR #83): `--confirmed` chỉ đối chiếu với đường thắng độ rộng 12 của cùng lần giải mã, không dùng âm thanh biến đổi để đổi bản chép.
 
+### D-030 · 2027-01-01T15:15:35+00:00 · Cấu hình cách đọc tên riêng và chữ viết tắt cho DongLao ở đâu?
+
+- Phương án: (1) Thay toàn cục hoặc cho khách HTTP truyền lệnh phát âm · (2) Từ điển cục bộ do quản trị viên nạp, tách theo giọng, không đổi API
+- Chọn: Từ điển cục bộ do quản trị viên nạp, tách theo giọng, không đổi API
+- Lý do (tiêu chí chất lượng cuối): Các giọng Việt và Anh đọc cùng chữ khác nhau. Kiểm tra kích thước, giọng và ký tự lúc khởi động. Mặc định tắt để giữ hành vi cũ.
+- Đường lùi: Bỏ SPEECH_PRONUNCIATIONS rồi khởi động lại.
+
 ### D-031 · 2027-01-01T16:44:47+00:00 · STT bước 4: thử mô hình thứ hai nào và phối hợp với TinyASR ra sao?
 
 - Phương án: (1) Chỉ đo các mô hình nhỏ chạy được trên sherpa-onnx 1.13.8 (Whisper tiny.en/base.en, Moonshine tiny/base, Parakeet 110M); gọi lần hai khi TinyASR rỗng hoặc ra từ ngoài DHCB+CMUdict, đoạn tối đa 2 giây · (2) Đo cả mô hình 0.6B hoặc nâng sherpa-onnx

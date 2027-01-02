@@ -249,3 +249,17 @@ Ngày 01/01/2027, image ARM64 từ `3524b95` trên Oracle Linux 9, Podman rootle
 | Anh | dl-nora-grant | 4,944 | 2,403 | 0,344 | 0/11 |
 
 Qua [adapter DHCB](../../examples/dhcb.mjs), gọi `generateAudio` rồi gửi MP3 vào `transcribeAudio`. Tiếng Việt mất 2.049 ms và 434 ms, tiếng Anh 2.398 ms và 341 ms. Hai câu đều được nhận dạng đúng khi bỏ qua dấu câu và chữ hoa. Truy vấn danh sách mô hình thiếu khóa trả HTTP 401. Lượt thử không dùng dữ liệu học viên. Mẫu quá nhỏ để ước lượng p95 hay độ chính xác trên giọng người thật.
+
+### D-030 · Kiểm tra từ điển phát âm cục bộ, 01/01/2027
+
+Đo qua HTTP cục bộ với DongLao F16, giọng `my-duyen` và `anna`, WAV tốc độ 1. Mỗi nhóm có bốn mục từ và mười mẫu câu. Mỗi câu tổng hợp ba lượt với cùng hạt ngẫu nhiên. Lượt đầu đọc nguyên văn khi tắt từ điển. Lượt thứ hai đọc cùng văn bản khi bật từ điển. Lượt đối chiếu đọc câu đã viết ra cách phát âm khi tắt từ điển.
+
+| Nhóm | Trùng từng byte với lượt đối chiếu khi tắt | Khi bật |
+|---|---:|---:|
+| Tên địa danh viết liền, không dấu | 0/40 | 40/40 |
+| Từ Anh trong câu Việt | 0/40 | 40/40 |
+| Chữ viết tắt trong câu Anh | 0/40 | 40/40 |
+| Số kèm đơn vị trong câu Việt | 40/40 | 40/40 |
+| Từ Anh không có trong từ điển riêng | 40/40 | 40/40 |
+
+Phép đo xác nhận cách thay văn bản, không chứng minh giọng tự nhiên hơn. Bộ chuẩn hóa sẵn có đã đọc được cả bốn đơn vị trong phép thử. Cần nghe duyệt từng mục và các ngữ cảnh dễ đọc nhầm trước khi bật. Kiểm thử trọng số trong `tests/weights.rs` đối chiếu thêm chuỗi âm vị trực tiếp cho mục từ riêng và giọng khác không có quy tắc.
