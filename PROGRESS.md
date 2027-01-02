@@ -24,10 +24,8 @@ Theo [kế hoạch](docs/autopilot/PLAN.md), D-024 tách kiểm tra hợp đồn
 
 ## Tiếp theo
 
-- PR #88 thêm từ điển phát âm DongLao (D-030), mặc định tắt, chờ chủ dự án merge. Cần nghe duyệt từng cách đọc trước khi bật trên máy đang chạy.
-- PR #87 đưa kiểm thử Python của `examples/stt-quality` vào Gate, chờ chủ mã duyệt. PR #86 đã vào `main`.
+- PR #83–#88 đã vào `main` ngày 02/01/2027. Từ điển phát âm DongLao (D-030, #88) mặc định tắt. Cần nghe duyệt từng cách đọc trước khi bật trên máy đang chạy. Kiểm thử Python của `examples/stt-quality` đã chạy trong Gate và CI (#87).
 - STT cần chủ dự án: giọng người học được phép dùng và quyết định có chấp nhận tăng nhầm vào danh sách ở chế độ chỉ hiển thị hay không. Chưa đo ARM64.
-- Gợi ý rà PR #83 còn mở: `.gitignore` chưa chặn `*.pcm`, `*.jsonl`. `stt_candidates` không nêu mã mẫu khi lỗi. Kiểm thử Python của `examples/stt-quality` chưa chạy trong Gate hay CI.
 - Đã thử [GPU, DHCB và X-Studio](docs/ops/local-server.md) bằng câu tự tạo. Đã đo [compact trên VPS ARM64](docs/research/models.md) với câu tự tạo. Còn xác nhận trên dữ liệu ứng dụng được phép.
 - BASE-CFG-003 đã có mẫu compact và kiểm thử khớp 18 biến của máy chủ.
 - D-026 áp dụng riêng Rust. Bản ghim và tag v0.2.0 khớp stable 1.101.0 ngày 01/01/2027. Đã kiểm tag có chú thích v0.2.0 tại 3524b95 ở bản clone phát hành. Khi công bố, xác nhận lại SHA của tag trên GitHub.
