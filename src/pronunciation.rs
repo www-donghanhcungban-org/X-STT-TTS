@@ -9,7 +9,10 @@ use unicode_normalization::UnicodeNormalization;
 
 use crate::error::{Error, Result};
 
-const INVALID: Error = Error::Failed("Invalid SPEECH_PRONUNCIATIONS");
+const INVALID: Error = Error::Failed("Invalid SPEECH_PRONUNCIATIONS entry");
+const UNREADABLE: Error = Error::Failed("Cannot read SPEECH_PRONUNCIATIONS");
+const OVERSIZE: Error = Error::Failed("SPEECH_PRONUNCIATIONS is over 1 MiB");
+const NOT_A_LIST: Error = Error::Failed("SPEECH_PRONUNCIATIONS is not a JSON list of entries");
 const LIMIT: u64 = 1024 * 1024;
 
 #[derive(Deserialize)]
@@ -39,11 +42,11 @@ impl Dictionary {
         let mut data = Vec::new();
         std::fs::File::open(path)
             .and_then(|f| f.take(LIMIT + 1).read_to_end(&mut data))
-            .map_err(|_| INVALID)?;
+            .map_err(|_| UNREADABLE)?;
         if data.len() as u64 > LIMIT {
-            return Err(INVALID);
+            return Err(OVERSIZE);
         }
-        let entries: Vec<Entry> = serde_json::from_slice(&data).map_err(|_| INVALID)?;
+        let entries: Vec<Entry> = serde_json::from_slice(&data).map_err(|_| NOT_A_LIST)?;
         if entries.is_empty() {
             return Err(INVALID);
         }
@@ -85,7 +88,7 @@ impl Dictionary {
         // Keep separators. Do not expand a replacement a second time.
         let mut output = String::new();
         let mut count = 0;
-        let boundary = |c: char| c.is_whitespace() || ",;:!?…()[]“”\"".contains(c);
+        let boundary = |c: char| c.is_whitespace() || ",;:!?…()[]“”«»—\"".contains(c);
         // A comma or colon between digits belongs to the number: 1,5kg or 10:30.
         let digit = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit());
         let mut previous = None;
@@ -106,7 +109,7 @@ impl Dictionary {
         for part in parts {
             // Only the last character of a part can be a boundary.
             let core = part.strip_suffix(boundary).unwrap_or(part);
-            let word = core.strip_suffix('.').unwrap_or(core);
+            let word = core.trim_end_matches('.');
             let spelling = match entries.get(word) {
                 Some(Reading::Spelling(s)) => s.as_str(),
                 _ => word,
@@ -157,6 +160,15 @@ mod tests {
     }
 
     #[test]
+    fn trailing_dots_and_quotes_end_a_word() {
+        let dict = parse(br#"[{"voice":"en","term":"OTP","say":"code"}]"#).unwrap();
+        let Input::Text(s) = dict.apply("en", "OTP... \u{ab}OTP\u{bb} OTP\u{2014}OTP").unwrap() else {
+            panic!()
+        };
+        assert_eq!(s, "code... \u{ab}code\u{bb} code\u{2014}code");
+    }
+
+    #[test]
     fn numbers_stay_whole() {
         let dict =
             parse(br#"[{"voice":"en","term":"5kg","say":"five"},{"voice":"en","term":"30","say":"x"}]"#)
@@ -179,7 +191,6 @@ mod tests {
     fn reject_ambiguous_or_unsupported_rules() {
         for data in [
             "[]",
-            "bad",
             r#"[{"voice":"en","term":"A","say":"a"},{"voice":"en","term":"A","say":"b"}]"#,
             r#"[{"voice":"xx","term":"A","say":"a"}]"#,
             r#"[{"voice":"en","term":"x x","say":"a"}]"#,
@@ -189,6 +200,9 @@ mod tests {
         ] {
             assert!(matches!(parse(data.as_bytes()), Err(INVALID)))
         }
-        assert!(matches!(parse(&vec![0; LIMIT as usize + 1]), Err(INVALID)));
+        assert!(matches!(parse(b"bad"), Err(NOT_A_LIST)));
+        assert!(matches!(parse(&vec![0; LIMIT as usize + 1]), Err(OVERSIZE)));
+        let missing = Dictionary::open(Path::new("/nonexistent"), |_| true, |_| true);
+        assert!(matches!(missing, Err(UNREADABLE)));
     }
 }

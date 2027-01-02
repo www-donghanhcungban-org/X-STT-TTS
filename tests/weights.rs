@@ -315,3 +315,15 @@ fn donglao_applies_local_pronunciations_per_voice() {
     assert!(tts.generate("Please check the OTP.", other).unwrap() == original);
     assert!(tts.generate("testword", voice).unwrap() == isolated);
 }
+
+#[test]
+fn the_engine_loads_the_pronunciation_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("rules.json");
+    let voice = "dl-nora-grant";
+    std::fs::write(&file, serde_json::json!([{"voice":voice,"term":"OTP","say":"code"}]).to_string())
+        .unwrap();
+    let engine = open(&[("SPEECH_PRONUNCIATIONS", file.to_str().unwrap())]);
+    let speak = |engine: &Engine, text| engine.speak(text, voice, Format::Wav, 1.0).unwrap();
+    assert!(speak(&engine, "The OTP.") == speak(compact(), "The code."));
+}
