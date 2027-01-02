@@ -38,7 +38,11 @@ fn decode(
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let mut args: Vec<_> = std::env::args_os().skip(1).collect();
+    let acoustic = args.len() == 5 && args[4] == "--acoustic";
+    if acoustic {
+        args.pop();
+    }
     let [root, dir, suffix, output] = args.as_slice() else {
         return Err("Expected MODELS AUDIO_DIR EXTENSION OUTPUT, one ID per line on stdin".into());
     };
@@ -68,6 +72,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         } else {
             audio::decode(&data).map_err(|_| format!("Cannot decode fixture {id}"))?
         });
+        if acoustic {
+            let values = if samples.len() <= 32000 {
+                model.offline_frames(&samples, "en")?.and_then(|(v, n)| pool(&v, n))
+            } else {
+                None
+            };
+            writeln!(out, "{}", json!({"id":id, "features":values}))?;
+            continue;
+        }
         let (wide, alternatives) =
             if samples.len() <= 32000 { decode(&model, &samples, 12, false)? } else { Default::default() };
         // D-027 counts the padding toward its two-second limit, so longer clips would lose it.
@@ -85,4 +98,39 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     out.flush()?;
     Ok(())
+}
+
+// Mean activations in four consecutive windows. Reject incomplete encoder outputs.
+fn pool(values: &[f32], frames: usize) -> Option<Vec<f32>> {
+    if frames < 4
+        || values.is_empty()
+        || !values.len().is_multiple_of(frames)
+        || !values.iter().all(|x| x.is_finite())
+    {
+        return None;
+    }
+    let width = values.len() / frames;
+    let mut result = vec![0.; width * 4];
+    for i in 0..4 {
+        let start = i * frames / 4;
+        let end = (i + 1) * frames / 4;
+        for frame in values[start * width..end * width].chunks_exact(width) {
+            for (dest, value) in result[i * width..(i + 1) * width].iter_mut().zip(frame) {
+                *dest += value / (end - start) as f32;
+            }
+        }
+    }
+    Some(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn windows_cover_the_tail() {
+        assert_eq!(pool(&[1., 2., 3., 4., 6.], 5), Some(vec![1., 2., 3., 5.]));
+        assert_eq!(pool(&[], 0), None);
+        assert_eq!(pool(&[1.; 5], 4), None);
+        assert_eq!(pool(&[f32::NAN; 4], 4), None);
+    }
 }

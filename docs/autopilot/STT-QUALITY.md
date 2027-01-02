@@ -105,3 +105,25 @@ Giữ D-032 trừ khi nó chuyển vào bài mà conditional không đồng ý, 
 giữ bản gốc. Không đổi ngưỡng. Đo cả D-032 trên các cặp gần âm để biết
 phần thay đổi do yêu cầu đồng thuận. Đã xem kết quả D-035 nên tập này
 là hồi quy khi so D-036. Hai bộ chọn dùng chung một phần dữ liệu học.
+
+## D-037 · Học lớp âm vị trên bộ mã hóa cố định
+
+- Đóng băng TinyASR. Tính trung bình đầu ra bộ mã hóa theo bốn khoảng
+  liên tiếp. Học hồi quy ridge dự đoán âm vị đầu, cuối và các âm có mặt
+  theo CMUdict từ 2.000 đoạn train của D-032. Không căn chỉnh âm vị.
+- Khai thác mẫu khó từ 800 đoạn short và 1.000 đoạn near dành cho học.
+  Với mỗi đoạn, lấy nhãn đúng và phương án sai trong từ điển có điểm
+  giải mã cao nhất. Huấn luyện logistic phân biệt hai loại dựa vào độ
+  khớp âm học. Không dùng nhãn hoặc loại mẫu khi ra quyết định.
+- Chọn ngưỡng trên 200 đoạn short và 300 đoạn near phát triển. Chỉ lọc
+  thay đổi từ ngoài vào bài của conditional, tối đa số sửa đúng trừ hai lần
+  số đúng mất, không cho tăng nhầm vào bài. Hòa chọn ngưỡng cao hơn.
+- Kiểm lại 300 đoạn near cuối, ba nhóm cũ, 20 tín hiệu không lời và toàn bộ
+  15.000 mẫu. Không điều chỉnh theo kết quả hồi quy và không đổi cổng.
+  Các giọng tổng hợp từng dùng ở vòng trước, chưa đánh giá người học.
+
+## D-038 · Kết hợp với D-032
+
+Sau D-037, thử giữ thay đổi của D-032. Khi D-032 giữ nguyên, chỉ bổ sung
+đề xuất chuyển vào bài có xác nhận âm học vượt ngưỡng D-037. Không đổi
+ngưỡng. Báo cáo hồi quy, không coi tập đã xem là kiểm tra độc lập.

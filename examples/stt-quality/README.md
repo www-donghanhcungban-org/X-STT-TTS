@@ -321,3 +321,73 @@ Cần tập phát triển có nhiều đề xuất chuyển vào bài hơn. Có 
 các lỗi từ một tập tổng hợp riêng, giữ cả các ca đúng làm đối chứng và
 đo lại trên tập chưa dùng chọn mẫu. Không ước lượng tỷ lệ lỗi thực tế
 từ tập được chọn theo lỗi.
+
+## D-037 và D-038 · Học lớp dự đoán âm vị trên đầu ra TinyASR
+
+Dùng lại DATA của D-035 gồm thư mục train, short, near, audio và controls
+từ đúng bộ thử. Chỉ dùng dữ liệu tổng hợp nội bộ đáng tin cậy. Giữ đặc trưng
+âm thanh trong thư mục riêng như bản ghi gốc. Chạy từ gốc kho trên Linux.
+Dùng Python 3.12 và NumPy 2.4.2 (BSD-3-Clause) trong môi trường riêng cho
+hồi quy ridge. Máy chủ không dùng NumPy.
+
+```sh
+set -eu
+umask 077
+ROOT=$PWD
+cargo test --locked --example stt_candidates
+cargo build --release --locked --example stt_candidates
+BIN="$ROOT/target/release/examples/stt_candidates"
+MODELS="${SPEECH_MODELS:-$ROOT/models}"
+cd "$DATA"
+python3.12 -m venv .acoustic-env
+.acoustic-env/bin/python -m pip install numpy==2.4.2
+mkdir acoustic
+export OPENBLAS_NUM_THREADS=2
+PY=.acoustic-env/bin/python
+TOOL="$ROOT/examples/stt-quality/acoustic.py"
+"$PY" "$TOOL" --prepare
+for d in train short near; do
+  seq 0 $(( $(wc -l < "$d/beams.jsonl") - 1 )) |
+    "$BIN" "$MODELS" "$d" pcm "acoustic/$d.jsonl" --acoustic
+done
+"$BIN" "$MODELS" audio mp3 acoustic/results.jsonl --acoustic < acoustic/results.ids
+for d in extra fresh; do
+  "$BIN" "$MODELS" controls wav "acoustic/$d.jsonl" --acoustic < "acoustic/$d.ids"
+done
+```
+
+Sau đó chạy riêng từng lệnh, mã thoát 1 khi trượt ngưỡng.
+
+```sh
+"$PY" "$TOOL"
+"$PY" "$TOOL" --combine
+```
+
+Bước chuẩn bị kiểm SHA-256 của từng MP3 và WAV cần đọc rồi xuất ID các
+đề xuất thay đổi của conditional D-034, không dùng đáp án để chọn ID.
+Lần đo này cần 897 MP3 và 89 WAV. Điểm vẫn tính trên toàn bộ các nhóm.
+Đoạn dài trên 2 giây hoặc không đủ 4 khung sẽ thiếu đặc trưng. Khi thiếu
+tín hiệu hoặc phát âm CMUdict, bộ lọc từ chối thay đổi từ ngoài vào bài.
+
+Lớp âm học dùng 1.998/2.000 đoạn train đủ dữ liệu. Đầu vào gồm trung bình
+512 kênh trong mỗi phần tư thời gian. Chuẩn hóa theo tập học, dự đoán 108
+chỉ báo âm vị đầu, cuối và âm có mặt, hệ số ridge bằng 0,25 lần số chiều.
+Khai thác 1.548 cặp từ 1.800 đoạn short và near dành cho học. Mỗi cặp gồm
+nhãn đúng và đường có điểm cao nhất đọc khác theo CMUdict, bỏ từ không có
+phát âm. Huấn luyện logistic với độ khớp âm đầu, cuối, trung bình và nhỏ nhất.
+27 đề xuất phát triển có tín hiệu, ngưỡng chọn 0,8. Không cập nhật trọng số
+bộ mã hóa. D-038 ưu tiên bản sửa D-032 và chỉ bổ sung từ D-037 khi điểm
+vượt ngưỡng cho một lần chuyển vào bài. Cùng tập hồi quy đã xem trước đó.
+
+| Phương án | Đúng / 15.000 | Lỗi từ / 35.244 | Đúng mục từ / 8.442 | WER gốc | Rỗng / 10.000 | Đúng gần âm / 300 |
+|---|---:|---:|---:|---:|---:|---:|
+| b524ddd | 8.951 | 8.542 | 5.012 | 29,17% | 461 | 33 |
+| D-032 | 9.190 | 8.303 | 5.162 | 28,30% | 461 | 33 |
+| D-037 | 8.976 | 8.504 | 5.033 | 29,00% | 440 | 37 |
+| D-038 | 9.209 | 8.276 | 5.177 | 28,19% | 459 | 33 |
+
+**Loại cả hai ứng viên ngày 02/01/2027.** D-037 điền đúng 2/21 bản rỗng
+gốc. D-038 điền đúng 2/2, sửa đúng 261 và làm sai 3 trên 15.000. Cả hai
+giữ nguyên số nhầm vào danh sách (5/148, 43/500, 33/500, 20/150) và
+không sinh chữ trên 20 tín hiệu không lời. D-038 vẫn thiếu 311 mục từ
+đúng, WER và tỷ lệ rỗng đều vượt ngưỡng. Chưa đo trên giọng người học.

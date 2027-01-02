@@ -2,7 +2,9 @@
 
 ## Đang làm
 
-D-035 và D-036 · [Đã đo 800 cặp gần âm](examples/stt-quality/README.md). Chỉ 55 đề xuất cần lọc trên 1.000 đoạn học. D-035 chặn mọi chuyển đổi vào bài, D-036 tăng ròng 198 mẫu đúng trên 15.000, thấp hơn D-032. Cả hai trượt cổng. Giữ b524ddd. Bước tiếp theo là tăng số đề xuất khó trong tập phát triển riêng.
+D-037 và D-038 · [Lớp dự đoán âm vị](examples/stt-quality/README.md) học trên đầu ra TinyASR cố định. Khai thác 1.548 cặp đúng–sai. D-038 thêm ròng 258 mẫu đúng trên 15.000, không tăng số nhầm ở bốn nhóm. Bộ gốc còn thiếu 311 mục từ đúng, WER 28,19% và rỗng 4,59%. Giữ b524ddd. Cần thêm ca chuyển vào bài ở tập phát triển và đánh giá độc lập.
+
+D-035 và D-036 · [Đã đo 800 cặp gần âm](examples/stt-quality/README.md). Chỉ 55 đề xuất cần lọc trên 1.000 đoạn học. D-035 chặn mọi chuyển đổi vào bài, D-036 tăng ròng 198 mẫu đúng trên 15.000, thấp hơn D-032. Cả hai trượt cổng. Giữ b524ddd.
 
 D-033 và D-034 · [Xếp hạng theo cặp](examples/stt-quality/README.md) đã đo ba chế độ. Conditional tăng ròng 595 mẫu đúng trên 15.000, WER gốc 25,90% và rỗng 3,92% nhưng thiếu 70 mục từ đúng, tăng nhầm vào bài. Giữ b524ddd.
 
