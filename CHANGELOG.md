@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Thêm
+
+- `SPEECH_PRONUNCIATIONS`: từ điển phát âm do quản trị viên nạp cho giọng DongLao.
+
 ### Bảo mật
 
 - Ghi rõ trọng số Zipformer 30M cấm dùng thương mại (CC BY-NC-ND 4.0).

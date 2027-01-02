@@ -59,9 +59,11 @@ impl Dictionary {
             let clean = |s: &str| {
                 !s.is_empty() && s.trim() == s && s.chars().count() <= 96 && !s.chars().any(char::is_control)
             };
-            let reading = match (entry.say, entry.phonemes) {
+            // Compose before checking: combining marks alone are not alphanumeric.
+            let say: Option<String> = entry.say.map(|s| s.nfc().collect());
+            let reading = match (say, entry.phonemes) {
                 (Some(s), None) if clean(&s) && s.chars().all(|c| c.is_alphanumeric() || c == ' ') => {
-                    Reading::Spelling(s.nfc().collect())
+                    Reading::Spelling(s)
                 }
                 (None, Some(s)) if clean(&s) && s.chars().any(char::is_alphabetic) && supported(&s) => {
                     Reading::Isolated(s)
@@ -84,8 +86,26 @@ impl Dictionary {
         let mut output = String::new();
         let mut count = 0;
         let boundary = |c: char| c.is_whitespace() || ",;:!?…()[]“”\"".contains(c);
-        for part in text.split_inclusive(boundary) {
-            let core = part.trim_end_matches(boundary);
+        // A comma or colon between digits belongs to the number: 1,5kg or 10:30.
+        let digit = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit());
+        let mut previous = None;
+        let mut chars = text.char_indices().peekable();
+        let mut start = 0;
+        let parts = std::iter::from_fn(|| {
+            while let Some((at, c)) = chars.next() {
+                let next = chars.peek().map(|&(_, c)| c);
+                let number = matches!(c, ',' | ':') && digit(previous) && digit(next);
+                previous = Some(c);
+                if boundary(c) && !number {
+                    let end = at + c.len_utf8();
+                    return Some(&text[std::mem::replace(&mut start, end)..end]);
+                }
+            }
+            (start < text.len()).then(|| &text[std::mem::replace(&mut start, text.len())..])
+        });
+        for part in parts {
+            // Only the last character of a part can be a boundary.
+            let core = part.strip_suffix(boundary).unwrap_or(part);
             let word = core.strip_suffix('.').unwrap_or(core);
             let spelling = match entries.get(word) {
                 Some(Reading::Spelling(s)) => s.as_str(),
@@ -134,6 +154,25 @@ mod tests {
         assert_eq!(apply("vi", "API"), "API");
         assert!(matches!(dict.apply("en", "read"), Ok(Input::Phonemes("red"))));
         assert!(matches!(dict.apply("en", &"API ".repeat(900)), Err(Error::TooLong)));
+    }
+
+    #[test]
+    fn numbers_stay_whole() {
+        let dict =
+            parse(br#"[{"voice":"en","term":"5kg","say":"five"},{"voice":"en","term":"30","say":"x"}]"#)
+                .unwrap();
+        let Input::Text(s) = dict.apply("en", "1,5kg 10:30 5kg, 30: 30").unwrap() else { panic!() };
+        assert_eq!(s, "1,5kg 10:30 five, x: x");
+    }
+
+    #[test]
+    fn decomposed_unicode_is_composed_first() {
+        let dict = parse(
+            "[{\"voice\":\"en\",\"term\":\"Ha\u{300}\",\"say\":\"Ha\u{300} N\u{f4}\u{323}i\"}]".as_bytes(),
+        )
+        .unwrap();
+        let Input::Text(s) = dict.apply("en", "H\u{e0}").unwrap() else { panic!() };
+        assert_eq!(s, "H\u{e0} N\u{1ed9}i");
     }
 
     #[test]

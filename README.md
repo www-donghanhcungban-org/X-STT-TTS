@@ -145,6 +145,7 @@ Máy chủ kiểm mọi biến lúc khởi động. Giá trị sai làm tiến t
 | `SPEECH_QUEUE`, `SPEECH_QUEUE_SECONDS` | `4`, `10` | Số yêu cầu chờ mỗi tuyến và thời gian chờ tối đa. `0` là từ chối ngay |
 | `SPEECH_RATE_PER_MINUTE` | `120` | Hạn mức mỗi địa chỉ IP mỗi phút |
 | `SPEECH_DRAIN_SECONDS` | `60` | Thời gian chờ yêu cầu đang chạy khi nhận SIGTERM |
+| `SPEECH_PRONUNCIATIONS` | trống | Tệp từ điển phát âm, chỉ cho `compact` |
 | `SPEECH_MODELS`, `SPEECH_BUNDLES` | `models`, trống | Thư mục trọng số và thư mục gói tải sẵn |
 | `SPEECH_ENGLISH_STT` | `whisper` | Với `compact`, chọn `tinyasr` để bỏ Whisper hoặc `ct2` để dùng CTranslate2 với `SPEECH_CT2_DIR` |
 | `SPEECH_CT2_DIR`, `SPEECH_DEVICE` | trống, `cpu` | Backend tùy chọn |
@@ -162,7 +163,7 @@ Chỉ dùng với cấu hình `compact`. Đặt `SPEECH_PRONUNCIATIONS` trỏ t�
 ```
 
 - Dùng mã `dl-...` từ `xspeech voices`. Ví dụ `anna` dùng quy tắc của `dl-nora-grant`, `my-duyen` dùng `dl-an-duyen`. Không gửi từ điển qua HTTP.
-- `term` gồm 1–64 chữ hoặc số, phân biệt hoa thường. `say` thay một lần trước khi chia câu, chỉ chứa chữ, số, dấu cách. Chỉ khớp từ đứng riêng giữa khoảng trắng hoặc các dấu câu thông dụng, kể cả dấu chấm cuối từ. Không thay trong từ ghép có gạch nối. Sau thay thế, giới hạn 4.000 ký tự, quá giới hạn trả HTTP 413.
+- `term` gồm 1–64 chữ hoặc số, phân biệt hoa thường. `say` thay một lần trước khi chia câu, chỉ chứa chữ, số, dấu cách. Chỉ khớp từ đứng riêng giữa khoảng trắng hoặc các dấu câu thông dụng, kể cả dấu chấm cuối từ. Dấu phẩy và hai chấm nằm giữa hai chữ số thuộc về số, ví dụ `1,5kg`. Với giọng Anh, `say` có dấu tiếng Việt làm cả đoạn chứa nó đọc theo tiếng Việt. Không thay trong từ ghép có gạch nối. Sau thay thế, giới hạn 4.000 ký tự, quá giới hạn trả HTTP 413.
 - Với từ vựng đọc riêng, có thể dùng `phonemes` thay `say`. Giá trị là chuỗi âm vị DongLao, bao gồm dấu kết câu nếu cần. Quy tắc này chỉ áp dụng khi toàn bộ đầu vào sau cắt khoảng trắng bằng đúng `term`. Có thể lấy chuỗi tham khảo từ `DongLao::pieces` trong Rust. Kiểm tra ký tự theo bộ từ vựng của trọng số, cần nghe duyệt cách đọc thực tế.
 - Mỗi cách đọc dài 1–96 ký tự. Máy chủ từ chối khởi động nếu tệp rỗng, mục trùng trong cùng giọng, giọng không có, hoặc quy tắc sai. Lưu tệp bên ngoài Git và làm mới bộ nhớ đệm âm thanh ở ứng dụng khi thay đổi cách đọc.
 
